@@ -59,7 +59,7 @@ bin/rubocop -A          # style auto-fix
 
 Notice that the commands say how to read their result, not only how to run them: an agent that pipes test output through `tail` can lose the exit code and report a failure as a pass. Boswell makes CLAUDE.md a link to AGENTS.md, so every coding tool reads the same file. Newer versions of Claude Code can read AGENTS.md without the link, but by default only when there is no CLAUDE.md in the folder it was started in or above it. Boswell generates the standards index from a one-line description at the top of each standards document, so the index never falls out of date. A new repo can write the index by hand until it has a script for that.
 
-The folder [examples/agent-session/instructions-first/](../examples/agent-session/instructions-first/) has templates for the root AGENTS.md, a sub-folder's AGENTS.md, a standards document and a skill, and excerpts of Boswell's standards index and of one sub-folder AGENTS.md.
+The folder [examples/agent-session/instructions-first/](../examples/agent-session/instructions-first/) has templates for the root AGENTS.md, a sub-folder's AGENTS.md, a standards document and a skill, a short standards document about [the harness itself](../examples/agent-session/instructions-first/harness.template.md), and excerpts of Boswell's standards index and of one sub-folder AGENTS.md.
 
 ## What follows
 
