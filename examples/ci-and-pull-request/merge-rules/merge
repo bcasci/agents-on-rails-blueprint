@@ -7,17 +7,16 @@
 #   - a required status is not a pass on that commit (pending, failure, error and missing all refuse);
 #   - the acceptance checklist in the description is not finished (the same count the review runs);
 #   - the pull request changes a rule file, or carries the owner-merges label (only the owner merges it);
+#     the rule files are the `owner_files` patterns of config/harness.yml, read from the base branch;
 #   - the branch is behind its base (the checks ran against an older base);
 # and then asks GitHub to merge that exact commit, which GitHub refuses if a newer commit arrived.
 # It never deploys.
 set -euo pipefail
 
 REPO="${REPO:?set REPO to owner/name}"
-# Set for your repo: the statuses CI posts (see ci.yml and review.yml), and the rule files: the instruction
-# files, REVIEW.md and the review's rules, the limits, the recorded problems, the agent hooks with the coding
-# tool's settings, and the git hooks (chapter 07, "Merge rules").
+# Set for your repo: the statuses CI posts (see ci.yml and review.yml). The rule files are listed in
+# config/harness.yml, under owner_files (chapter 07, "Merge rules").
 REQUIRED_STATUSES=(ci review)
-RULE_FILES='(^|/)(AGENTS|CLAUDE)\.md$|^REVIEW\.md$|^\.github/review/|^config/limits\.yml$|^\.rubocop_todo\.yml$|^\.claude/(hooks/|settings\.json$)|^\.githooks/'
 OWNER_LABEL=owner-merges
 
 [ $# -eq 2 ] && [[ "$2" =~ ^[0-9a-f]{40}$ ]] || { echo "usage: merge <pr> <40-character sha>" >&2; exit 2; }
@@ -37,17 +36,24 @@ info=$(gh api "repos/$REPO/pulls/$pr")
 count=$(jq -r '.body // ""' <<<"$info" | "$(git rev-parse --show-toplevel)/.github/review/count-checklist" -) ||
   refuse "the acceptance checklist is not finished: $count"
 
-# 3. Rule files belong to the owner.
+# 3. Rule files belong to the owner. The patterns come from the base branch, so a pull request cannot
+#    shorten the list that judges it.
+base=$(jq -r .base.ref <<<"$info")
+git fetch -q origin "$base" || refuse "cannot fetch $base to read its config/harness.yml."
+harness=$(git show FETCH_HEAD:config/harness.yml) || refuse "$base has no config/harness.yml, so the rule files are unknown."
 jq -e --arg l "$OWNER_LABEL" '[.labels[].name] | index($l)' <<<"$info" >/dev/null &&
   refuse "the pull request has the label $OWNER_LABEL. Only the owner merges it."
 files=$(gh api --paginate "repos/$REPO/pulls/$pr/files?per_page=100" --jq '.[] | .filename, (.previous_filename // empty)')
 listed=$(gh api --paginate "repos/$REPO/pulls/$pr/files?per_page=100" --jq '.[].filename' | wc -l)
 [ "$listed" -ge "$(jq -r .changed_files <<<"$info")" ] || refuse "GitHub did not list every changed file. Merge it by hand."
-owned=$(grep -E "$RULE_FILES" <<<"$files" || true)
+owned=$(HARNESS="$harness" ruby -ryaml -rdate -e '
+  patterns = YAML.safe_load(ENV.fetch("HARNESS"), permitted_classes: [Date]).fetch("owner_files")
+  flags = File::FNM_PATHNAME | File::FNM_EXTGLOB | File::FNM_DOTMATCH
+  $stdin.each_line(chomp: true) { |f| puts f if patterns.any? { |p| File.fnmatch?(p, f, flags) } }' <<<"$files") ||
+  refuse "the owner_files list in config/harness.yml on $base cannot be read."
 [ -z "$owned" ] || refuse "the pull request changes rule files ($(tr '\n' ' ' <<<"$owned")). Only the owner merges it; add the label $OWNER_LABEL."
 
 # 4. The branch holds the latest base.
-base=$(jq -r .base.ref <<<"$info")
 behind=$(gh api "repos/$REPO/compare/$base...$sha" --jq .behind_by)
 [ "$behind" = 0 ] || refuse "the branch is $behind commits behind $base. Merge $base into it, push, and wait for the statuses."
 

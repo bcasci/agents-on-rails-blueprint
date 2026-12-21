@@ -11,6 +11,7 @@ The first version.
 - The grid: four columns (the agent session, agent hooks, git hooks, and CI and the pull request), the eight steps of one change, and a weekly job. It is drawn in `docs/grid.svg` and written as data in `grid.yml`.
 - Ten chapters, from the principles to getting started, and a list of terms in `docs/terms.md`.
 - Examples for each concept in `examples/`: short excerpts from Boswell, templates, starter files, and four rules with example inputs (RULE.md and cases.yml).
-- One list of checks, `config/checks.yml`, run by one small runner, `bin/checks`, at commit, at push and in CI. Rails' own `bin/ci` reads the same list through `config/ci.rb`.
+- One settings file, `config/harness.yml`, for the blueprint's own concepts: the checks, the limits, the approved exceptions, the rule files and the kinds of files that come from a generator. Only the owner merges a change to it. Tools keep their own settings files.
+- One list of checks, the `checks` section of `config/harness.yml`, run by one small runner, `bin/checks`, at commit, at push and in CI. Rails' own `bin/ci` reads the same list through `config/ci.rb`.
 - `AGENTS.md` for AI agents, with two guides: applying the blueprint to a Rails repo, and maintaining this repo.
 - Proved by an AI agent (Claude Code) that applied the First stage to a new Rails 8.1 app. The result is [agents-on-rails-example v0.1.0](https://github.com/bcasci/agents-on-rails-example/tree/v0.1.0). Other coding tools are marked "To be explored".

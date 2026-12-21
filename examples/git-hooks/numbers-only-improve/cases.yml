@@ -73,7 +73,7 @@ cases:
   # Limits where a lower number is better
   - name: a number under its limit passes
     input:
-      name: lines of test per line of code (config/test_ratio.yml)
+      name: lines of test per line of code (limits.test_ratio in config/harness.yml)
       better: lower
       limit_before: 1.65
       limit_after: 1.65
@@ -83,7 +83,7 @@ cases:
 
   - name: a number equal to its limit passes
     input:
-      name: lines of test per line of code (config/test_ratio.yml)
+      name: lines of test per line of code (limits.test_ratio in config/harness.yml)
       better: lower
       limit_before: 1.65
       limit_after: 1.65
@@ -93,29 +93,29 @@ cases:
 
   - name: a number over its limit fails
     input:
-      name: lines of test per line of code (config/test_ratio.yml)
+      name: lines of test per line of code (limits.test_ratio in config/harness.yml)
       better: lower
       limit_before: 1.65
       limit_after: 1.65
       measured: 1.67
     expected:
       decision: fail
-      message: "Lines of test per line of code is 1.67, over its limit of 1.65 (config/test_ratio.yml). Bring the number down; do not change the limit."
+      message: "Lines of test per line of code is 1.67, over its limit of 1.65 (limits.test_ratio in config/harness.yml). Bring the number down; do not change the limit."
 
   - name: raising a limit fails, even when the number then fits
     input:
-      name: lines of test per line of code (config/test_ratio.yml)
+      name: lines of test per line of code (limits.test_ratio in config/harness.yml)
       better: lower
       limit_before: 1.65
       limit_after: 1.72
       measured: 1.67
     expected:
       decision: fail
-      message: "The change raises the limit of lines of test per line of code from 1.65 to 1.72 (config/test_ratio.yml). Only the owner may loosen a limit. Bring the number down instead."
+      message: "The change raises the limit of lines of test per line of code from 1.65 to 1.72 (limits.test_ratio in config/harness.yml). Only the owner may loosen a limit. Bring the number down instead."
 
   - name: a raise the owner approved passes
     input:
-      name: lines of test per line of code (config/test_ratio.yml)
+      name: lines of test per line of code (limits.test_ratio in config/harness.yml)
       better: lower
       limit_before: 1.65
       limit_after: 1.72
@@ -126,7 +126,7 @@ cases:
 
   - name: lowering a limit to the new number passes
     input:
-      name: lines of test per line of code (config/test_ratio.yml)
+      name: lines of test per line of code (limits.test_ratio in config/harness.yml)
       better: lower
       limit_before: 1.65
       limit_after: 1.58
@@ -136,34 +136,34 @@ cases:
 
   - name: lowering a limit below the number fails
     input:
-      name: lines of test per line of code (config/test_ratio.yml)
+      name: lines of test per line of code (limits.test_ratio in config/harness.yml)
       better: lower
       limit_before: 1.65
       limit_after: 1.52
       measured: 1.58
     expected:
       decision: fail
-      message: "Lines of test per line of code is 1.58, over its limit of 1.52 (config/test_ratio.yml). Bring the number down; do not change the limit."
+      message: "Lines of test per line of code is 1.58, over its limit of 1.52 (limits.test_ratio in config/harness.yml). Bring the number down; do not change the limit."
 
   # Limits where a higher number is better
   - name: coverage under its floor fails
     input:
-      name: test coverage percent (config/coverage.yml)
+      name: test coverage percent (limits.coverage in config/harness.yml)
       better: higher
       limit_before: 92
       limit_after: 92
       measured: 91.4
     expected:
       decision: fail
-      message: "Test coverage percent is 91.4, under its limit of 92 (config/coverage.yml). Bring the number up; do not change the limit."
+      message: "Test coverage percent is 91.4, under its limit of 92 (limits.coverage in config/harness.yml). Bring the number up; do not change the limit."
 
   - name: lowering a coverage floor fails
     input:
-      name: test coverage percent (config/coverage.yml)
+      name: test coverage percent (limits.coverage in config/harness.yml)
       better: higher
       limit_before: 92
       limit_after: 90
       measured: 91.4
     expected:
       decision: fail
-      message: "The change lowers the limit of test coverage percent from 92 to 90 (config/coverage.yml). Only the owner may loosen a limit. Bring the number up instead."
+      message: "The change lowers the limit of test coverage percent from 92 to 90 (limits.coverage in config/harness.yml). Only the owner may loosen a limit. Bring the number up instead."

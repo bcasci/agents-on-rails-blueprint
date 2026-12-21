@@ -25,12 +25,12 @@ Stack: [FILL: Rails version, database, front end, and the main gems an agent wil
 - Before you design or write code, read `docs/standards/INDEX.md` and open each standard the change touches.
 - Write the acceptance checklist before you edit code. Tick each line only with proof.
 - Build it the Rails way. A design that needs a workaround of the framework is wrong; change the design.
-- Create each new file of the kinds in [FILL: the generator list, such as .claude/create-blocks.yml] with its generator.
+- Create each new file of the kinds in [FILL: the generator list, such as the generators section of config/harness.yml] with its generator.
 - [FILL: a rule that applies to every change in this repo, in one sentence]
 - [FILL: the rule for data that must never leak, such as "every query on customer data is limited to the current account"]
 
 ## Merging
 
 - A pull request merges only when [FILL: each required status, by name: `ci` alone at first, `ci` and `review` once the review runs in CI] passes on its latest commit.
-- A change to [FILL: the rule files: this file, REVIEW.md, the limits, the approved exceptions, the agent hooks with their settings, the git hooks] merges only by the owner.
+- A change to [FILL: the rule files: this file, REVIEW.md, config/harness.yml, the agent hooks with their settings, the git hooks] merges only by the owner.
 - A merge never deploys. [FILL: the deploy command and who runs it.]

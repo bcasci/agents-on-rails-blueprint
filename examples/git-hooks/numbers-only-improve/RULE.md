@@ -20,7 +20,7 @@ A problem is a file and a rule, such as `app/models/order.rb: NoValidateFalse`. 
 
 For a limit:
 
-- `name`: what is measured, and the file the limit is in.
+- `name`: what is measured, and where the limit is: its entry in the `limits` section of `config/harness.yml`.
 - `better`: `lower` when a smaller number is better, such as lines of test per line of code; `higher` when a larger number is better, such as test coverage.
 - `limit_before`: the limit on the main branch.
 - `limit_after`: the limit in the change being checked.
@@ -41,7 +41,7 @@ For a limit, the check fails when:
 1. The limit moved in the wrong direction (raised when lower is better, lowered when higher is better), and the owner has not approved it. The message gives both values and says only the owner may loosen a limit.
 2. Otherwise, the measured number is on the wrong side of `limit_after`. A number equal to the limit passes. The message gives the measured number, the limit and the file, and says to improve the number, not to change the limit.
 
-When the check passes after a change made the number better, the agent should tighten the limit to the new number in the same change. The check does not require it.
+When the check passes after a change made the number better, the agent should tighten the limit to the new number in the same change. The check does not require it. The limits are in `config/harness.yml`, a rule file, so a change that tightens one also merges only by the owner.
 
 ## Messages
 

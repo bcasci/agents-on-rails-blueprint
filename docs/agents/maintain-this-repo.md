@@ -19,7 +19,7 @@ It has two kinds of readers. People read the README and the chapters to understa
 | [docs/CONVENTIONS.md](../CONVENTIONS.md) | The IDs, file paths, heading layout, example forms and writing style that every chapter and example follows. Read it before your first change. |
 | [examples/](../../examples/) | Excerpts from Boswell, templates, configuration snippets and the four rules with example inputs, in `examples/<column id>/<concept id>/`. |
 | [bin/check-blueprint](../../bin/check-blueprint) | The self-check, which keeps the documents consistent with grid.yml. Its tests are in `test/check_blueprint_test.rb`. |
-| `test/checks_runner_test.rb` | Tests of the starter checks runner and the starter git hooks, which are working code. |
+| `test/checks_runner_test.rb` | Tests of the starter checks runner, the starter `config/harness.yml` it reads, and the starter git hooks, which are working code. |
 
 ## How to write
 
@@ -40,7 +40,7 @@ Run these from the repo root before you push. Each one must exit with status 0.
 ```bash
 ruby bin/check-blueprint            # the self-check: grid.yml, diagram, chapters, terms, links, rule examples
 ruby test/check_blueprint_test.rb   # needed when you change bin/check-blueprint
-ruby test/checks_runner_test.rb     # needed when you change the starter checks runner or git hooks (needs the activesupport gem)
+ruby test/checks_runner_test.rb     # needed when you change the starter checks runner, harness.yml or git hooks (needs the activesupport gem)
 ```
 
 CI runs all three on every pull request, in `.github/workflows/check.yml`. When you change the self-check, add a test for the new rule. When you add a file, the self-check already covers it if it is a Markdown file (links and words to avoid) or a `cases.yml` under `examples/`.

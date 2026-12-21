@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Tests for the starter runner and hooks: bin/checks and config/checks.yml from
+# Tests for the starter runner and hooks: bin/checks and config/harness.yml from
 # examples/ci-and-pull-request/one-command-runs-every-check/, and the git hooks from
 # examples/git-hooks/checks-at-commit-and-push/. Each test builds a throwaway git repo with them and
 # commits, pushes or runs bin/ci in it. A fake linter on PATH stands in for real tools, so the
@@ -9,6 +9,7 @@
 # Run: ruby test/checks_runner_test.rb
 
 require "minitest/autorun"
+require "date"
 require "fileutils"
 require "open3"
 require "tmpdir"
@@ -152,8 +153,34 @@ class ChecksRunnerTest < Minitest::Test
     assert_includes output, "step broken: `when` must be a list of moments"
   end
 
+  def test_exit_2_for_a_harness_without_a_checks_section
+    write "config/harness.yml", "limits: {}\n"
+    output, status = run_in_repo("bin/checks", "ci")
+
+    assert_equal 2, status.exitstatus, output
+    assert_includes output, "config/harness.yml needs a `checks` section"
+  end
+
+  # The starter harness.yml is the list the runner reads, and its other sections, a date included,
+  # do not stop bin/checks or Rails' bin/ci from reading the checks.
+  def test_the_starter_harness_and_its_other_sections_are_read
+    starter = YAML.safe_load_file(File.join(RUNNER, "harness.yml"), permitted_classes: [Date])
+    assert_equal %w[checks limits exceptions owner_files generators], starter.keys
+    assert_includes starter["owner_files"], "config/harness.yml"
+
+    list = { "checks" => [{ "name" => "ruby", "command" => "fake-lint", "files" => ["*.rb"], "when" => %w[ci] }],
+             "exceptions" => [{ "check" => "fake-lint", "subject" => "a.rb", "reason" => "kept", "until" => Date.new(2027, 1, 1) }] }
+    write "config/harness.yml", list.to_yaml
+    assert_includes read("config/harness.yml"), "until: 2027-01-01"
+    output, status = run_in_repo("bin/checks", "ci")
+    assert status.success?, output
+    output, status = run_in_repo("bin/ci")
+    assert status.success?, output
+    assert_includes output, "ruby"
+  end
+
   def test_exit_2_and_what_to_write_for_a_command_yaml_reads_as_a_boolean
-    write "config/checks.yml", "steps:\n  - name: broken\n    command: false\n    when: [ci]\n"
+    write "config/harness.yml", "checks:\n  - name: broken\n    command: false\n    when: [ci]\n"
     output, status = run_in_repo("bin/checks", "ci")
 
     assert_equal 2, status.exitstatus, output
@@ -360,14 +387,14 @@ class ChecksRunnerTest < Minitest::Test
   end
 
   def test_a_commit_without_the_list_says_how_to_fix_it
-    git "rm", "-q", "--cached", "config/checks.yml"
+    git "rm", "-q", "--cached", "config/harness.yml"
     git "commit", "-q", "--no-verify", "-m", "the list is not committed yet"
     write "app/models/visit.rb", "class Visit; end\n"
     git "add", "app"
     output, status = commit
 
     refute status.success?, "the commit should be refused"
-    assert_includes output, "Stage it with the commit (git add config/checks.yml)"
+    assert_includes output, "Stage it with the commit (git add config/harness.yml)"
   end
 
   def test_an_unstaged_edit_does_not_decide_the_commit
@@ -382,11 +409,11 @@ class ChecksRunnerTest < Minitest::Test
   private
 
   def steps(list)
-    write "config/checks.yml", { "steps" => list }.to_yaml
+    write "config/harness.yml", { "checks" => list }.to_yaml
   end
 
   def add_step(step)
-    steps(YAML.safe_load_file(File.join(@repo, "config/checks.yml"))["steps"] + [step])
+    steps(YAML.safe_load_file(File.join(@repo, "config/harness.yml"))["checks"] + [step])
   end
 
   def with_remote

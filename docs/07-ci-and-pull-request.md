@@ -21,8 +21,8 @@ A second mistake is a status that does not say what it covers. If each CI job po
 
 ### Keep as is
 
-- One list of checks, one command. Each check is a step with a name, a command, the moments it runs at (commit, push, CI) and, optionally, the kinds of files it checks. The list is a YAML file, `config/checks.yml`, so the git hooks can read it as well as CI.
-- The one command is Rails' own `bin/ci`. Rails 8.1 and later generate it, and it runs `config/ci.rb`. The starter `config/ci.rb` reads the `ci` steps of `config/checks.yml` and gives each one to Rails as a step, so `bin/ci` stays as Rails made it and there is still only one list. Each step runs through `bin/checks`, a small script that also runs the commit and push steps for the git hooks.
+- One list of checks, one command. Each check is a step with a name, a command, the moments it runs at (commit, push, CI) and, optionally, the kinds of files it checks. The list is the `checks` section of `config/harness.yml`, the one file of the blueprint's own settings ([terms](terms.md)), so the git hooks can read it as well as CI. The harness file is a rule file, so a new step merges only by the owner: the agent proposes it, and the owner merges it.
+- The one command is Rails' own `bin/ci`. Rails 8.1 and later generate it, and it runs `config/ci.rb`. The starter `config/ci.rb` reads the `ci` steps of that list and gives each one to Rails as a step, so `bin/ci` stays as Rails made it and there is still only one list. Each step runs through `bin/checks`, a small script that also runs the commit and push steps for the git hooks.
 - Every step runs, even after one fails, so one run reports every problem, and the run fails at the end. A step that is slow or that later steps depend on can be marked to stop the run when it fails.
 - Each step's output goes to a file, one per step: the tool's own structured report in whatever format it supports (JSON, XML, SARIF and so on), or else everything it printed. The screen shows only pass or fail and the file's path, so the agent reads the exact findings without searching a long log.
 - `bin/ci` exits 0 when every step passed and 1 when any step failed. `bin/checks`, which the git hooks call, also exits 2 when it was called wrongly or the list cannot be read.
@@ -49,9 +49,9 @@ A second mistake is a status that does not say what it covers. If each CI job po
 
 - **Brakeman.** A security scanner for Rails. It is one step in the command, like any other.
 - **reek.** A tool that points out design problems in Ruby code. Boswell runs it as advice only.
-- **Any other tool.** Each tool is one more step in `config/checks.yml`. CI and the git hooks pick it up with no change to the workflow file or the hooks.
+- **Any other tool.** Each tool is one more step in the `checks` section of `config/harness.yml`. Its own settings stay in its own file, such as `.rubocop.yml`. CI and the git hooks pick it up with no change to the workflow file or the hooks.
 
-If the full run gets slow, split it into groups that CI runs side by side, as Boswell does. Give a step a `group` in `config/checks.yml`; a step without one is in the group `checks`. `bin/ci` still runs every group, and `bin/ci --group tests` runs one. In the workflow, run one job per group with `bin/ci --group <name>`, and add a final job that waits for all of them and posts the one status.
+If the full run gets slow, split it into groups that CI runs side by side, as Boswell does. Give a step a `group`; a step without one is in the group `checks`. `bin/ci` still runs every group, and `bin/ci --group tests` runs one. In the workflow, run one job per group with `bin/ci --group <name>`, and add a final job that waits for all of them and posts the one status.
 
 ### In Boswell
 
@@ -70,7 +70,7 @@ def lint_steps
 end
 ```
 
-Notice that the repo's own checks, such as the policy test check, sit beside the standard tools as ordinary steps. In CI, Boswell runs each group of steps as its own job, and a final job that waits for all of them posts the single status `boswell/all-ci-jobs`. The starter list `checks.yml`, the script that runs it (`checks`), the `config/ci.rb` that hands its `ci` steps and groups to Rails' `bin/ci`, a starter workflow and the Boswell excerpt are in [examples/ci-and-pull-request/one-command-runs-every-check/](../examples/ci-and-pull-request/one-command-runs-every-check/).
+Notice that the repo's own checks, such as the policy test check, sit beside the standard tools as ordinary steps. In CI, Boswell runs each group of steps as its own job, and a final job that waits for all of them posts the single status `boswell/all-ci-jobs`. The starter `harness.yml` with its list of checks, the script that runs it (`checks`), the `config/ci.rb` that hands its `ci` steps and groups to Rails' `bin/ci`, a starter workflow and the Boswell excerpt are in [examples/ci-and-pull-request/one-command-runs-every-check/](../examples/ci-and-pull-request/one-command-runs-every-check/).
 
 ## Review by a second agent
 <!-- concept: review-by-second-agent -->
@@ -147,13 +147,13 @@ Without the last rule, merging is also releasing. An agent that may merge would 
 - Merge only when every required status is a pass on the latest commit of the pull request. Pending, failed, error and missing all refuse.
 - Read the statuses at the moment of the merge, and merge that exact commit. If a new commit arrived in between, the merge is refused.
 - The pull request is up to date with its base branch, so the checks ran against the code it will merge into.
-- A pull request that changes a rule file is marked for the owner, and no script or agent merges it. The rule files are the instruction files, REVIEW.md, the limits, the list of approved exceptions to linter rules, and the checks that act on the agent's own machine: the agent hooks with the coding tool's settings file (`.claude/`), and the git hooks (`.githooks/`).
+- A pull request that changes a rule file is marked for the owner, and no script or agent merges it. The rule files are the instruction files, REVIEW.md, the harness file `config/harness.yml` (the checks, the limits and the approved exceptions to linter rules), and the checks that act on the agent's own machine: the agent hooks with the coding tool's settings file (`.claude/`), and the git hooks (`.githooks/`).
 - The merge script enforces these rules for every caller, so no agent has to remember them.
 - Merging never deploys. Deploying is a separate command, run on the main branch, and only on a commit whose checks passed.
 
 ### Set for your repo
 
-- **Which files only the owner may merge.** List the files whose change would loosen a rule: your AGENTS.md files, REVIEW.md, any file of limits, any list of approved exceptions, the agent hooks and the coding tool's settings file, and the git hooks. Without the last two, an agent can delete the hook that refuses it. Boswell's own list, in the excerpt below, leaves the hooks out; its weekly cleanup refuses any change to `.claude/` instead. Match them by path. Check the old path of a renamed file too, so that renaming a rule file does not slip past the rule.
+- **Which files only the owner may merge.** List them as path patterns in the `owner_files` section of `config/harness.yml`: the files whose change would loosen a rule, such as your AGENTS.md files, REVIEW.md, the harness file itself, the agent hooks and the coding tool's settings file, and the git hooks. The starter merge script reads this list from the base branch, so a pull request cannot shorten the list that judges it. Without the last two, an agent can delete the hook that refuses it. Boswell's own list, in the excerpt below, leaves the hooks out; its weekly cleanup refuses any change to `.claude/` instead. Match them by path. Check the old path of a renamed file too, so that renaming a rule file does not slip past the rule.
 - **Who merges.** Choose whether the agent merges a green pull request by itself, or stops at green and waits for a person. Boswell's agents merge their own green pull requests into feature branches, and wait for the owner's go-ahead to merge into main.
 
 ### Add your own

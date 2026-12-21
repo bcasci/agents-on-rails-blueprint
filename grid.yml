@@ -150,7 +150,7 @@ concepts:
     name: New files come from generators
     column: agent-hooks
     chapter: agent-hooks
-    keep_as_is: For chosen kinds of files, a hook refuses a hand-written new file and names the generator to run. The generated file marks each decision the agent must still make, and CI fails while any mark remains.
+    keep_as_is: For the kinds of files in the generators section of config/harness.yml, a hook refuses a hand-written new file and names the generator to run. The generated file marks each decision the agent must still make, and CI fails while any mark remains.
     set_for_your_repo: [which kinds of files, your templates]
     add_your_own: [your own generators]
     boswell_example: [.claude/hooks/pre-edit-create-block.rb, .claude/create-blocks.yml]
@@ -178,7 +178,7 @@ concepts:
     name: Numbers that only improve
     column: git-hooks
     chapter: git-hooks
-    keep_as_is: Existing problems are recorded in a list, so only new problems fail. A limit, such as lines of test per line of code, can be lowered but never raised.
+    keep_as_is: Existing problems are recorded in a list, so only new problems fail. A limit, such as lines of test per line of code, is kept in the limits section of config/harness.yml and can be lowered but never raised.
     set_for_your_repo: [which numbers, their starting values]
     add_your_own: [test coverage, known slow queries]
     boswell_example: [.rubocop_todo.yml, .claude/build/ceilings.yml]
@@ -188,7 +188,7 @@ concepts:
     name: One command runs every check
     column: ci-and-pull-request
     chapter: ci-and-pull-request
-    keep_as_is: One list of checks. The git hooks run its commit and push steps; CI runs every step with one command, the CI run, which the agent can also run to repeat a failure. Every step runs and each writes its output to a file. CI posts the result as the first status.
+    keep_as_is: One list of checks, the checks section of config/harness.yml. The git hooks run its commit and push steps; CI runs every step with one command, the CI run, which the agent can also run to repeat a failure. Every step runs and each writes its output to a file. CI posts the result as the first status.
     set_for_your_repo: [which checks it includes]
     add_your_own: [Brakeman, reek, any other tool]
     boswell_example: [bin/ci, config/ci.rb, .github/workflows/ci.yml]
@@ -206,7 +206,7 @@ concepts:
     name: Merge rules
     column: ci-and-pull-request
     chapter: ci-and-pull-request
-    keep_as_is: A pull request merges only when both statuses pass on its latest commit. Changes to rule files need the owner. Merging never deploys.
+    keep_as_is: A pull request merges only when both statuses pass on its latest commit. Changes to rule files, listed in the owner_files section of config/harness.yml, need the owner. Merging never deploys.
     set_for_your_repo: [which files only the owner may merge, who merges]
     add_your_own: [more required statuses, GitHub branch protection, CODEOWNERS]
     boswell_example: [.claude/scripts/build-gh]

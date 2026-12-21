@@ -1,0 +1,137 @@
+# config/harness.yml: a starter. The settings of the harness, the checks and rules that steer the agent,
+# in one file. Each section belongs to one concept of the blueprint, and its comment links the chapter.
+# Tools that have their own settings file keep it where the tool expects it: .rubocop.yml, .standard.yml,
+# the ERB linter's settings, .claude/settings.json, the CI workflows.
+#
+# The whole file is a rule file: only the owner merges a change to it, so it lists itself under owner_files.
+# An agent may propose a change, such as a new check; the owner merges it.
+#
+# Sections: checks, limits, exceptions, owner_files, generators. Leave out a section you do not use yet.
+
+# --- checks ---------------------------------------------------------------------------------------
+# The one list of every check the repo runs (docs/07-ci-and-pull-request.md, "One command runs every
+# check"). bin/checks reads it, the git hooks run its commit and push steps, and Rails' bin/ci runs its
+# ci steps (see ci.rb). Add a check by adding a step.
+#
+# Each step:
+#   name:      a short name. Its output goes to tmp/checks/<name>.<format> or tmp/checks/<name>.log.
+#   command:   the command and its arguments, as you would type them.
+#   when:      the moments it runs at: commit, push, ci.
+#   files:     optional. Patterns such as "*.rb". At commit and push the step runs only when a changed
+#              file matches, and gets those files as arguments. In CI it checks the whole repo.
+#              Leave it out for a step that always checks the whole repo.
+#   output:    optional. The tool's own structured report, in any format it supports.
+#     format:  the report's file extension: json, xml, sarif, html, ...
+#     args:    the arguments that make the tool write it. {output} is replaced by the report's path.
+#              Without {output}, the tool's standard output is saved as the report.
+#   group:     optional. The group the step runs in on CI. `bin/ci --group NAME` runs one group, so
+#              CI can run the groups side by side, as separate jobs. Without it the step is in "checks".
+#   fail_fast: optional. true stops the run when this step fails. Otherwise every step runs, so one run
+#              reports every problem, and the run fails at the end.
+
+checks:
+  - name: rubocop
+    command: bin/rubocop --force-exclusion
+    files: ["*.rb", "*.rake", "Gemfile"]
+    when: [commit, push, ci]
+    output:
+      format: json
+      args: --format json --out {output}
+
+  - name: erb-lint
+    command: "[FILL: your ERB linter, such as npx --yes @herb-tools/linter]"
+    files: ["*.erb"]
+    when: [commit, push, ci]
+
+  - name: brakeman
+    command: bin/brakeman --quiet --no-pager --exit-on-warn --exit-on-error
+    when: [ci]
+    output:
+      format: sarif
+      args: --format sarif --output {output}
+
+  # Rails' own bin/bundler-audit reads config/bundler-audit.yml, the list of ignored advisories, only
+  # when it gets no arguments or just `check`. So give it no output args: they would drop that list.
+  - name: bundler-audit
+    command: bin/bundler-audit check
+    when: [ci]
+
+  - name: importmap-audit
+    command: bin/importmap audit
+    when: [ci]
+
+  # A new app has no db/schema.rb until its first migration. Run bin/rails db:migrate once and
+  # commit db/schema.rb, or bin/rails test hangs with no message once it runs tests in parallel.
+  - name: tests
+    group: tests
+    command: bin/rails test
+    when: [ci]
+
+  - name: system-tests
+    group: tests
+    command: bin/rails test:system
+    when: [ci]
+
+  # [FILL: one step for each other check: i18n-tasks, Prettier, your own scripts.]
+  # An advice-only step prints findings and never fails: pass the tool's own flag for that, and
+  # say so in a comment, for example:
+  # - name: reek            # advice only
+  #   command: bin/reek --failure-exit-code 0 app
+  #   when: [ci]
+
+# --- limits ---------------------------------------------------------------------------------------
+# Numbers that only improve (docs/06-git-hooks.md, "Numbers that only improve"). One entry per number a
+# check measures. The check reads its limit here and fails when the number is on the wrong side of it.
+#   value:  the limit.
+#   better: lower or higher: the direction the number may move in. A change may tighten a limit; only
+#           the owner loosens one.
+# For example:
+#   test_ratio:           # lines of test per line of code, measured by a ci step
+#     value: 1.65
+#     better: lower
+limits: {}
+
+# --- exceptions -----------------------------------------------------------------------------------
+# Findings kept on purpose: a linter rule turned off in one file, or a weekly cleanup finding
+# (docs/08-weekly.md, "Weekly cleanup"). The check that reports the finding skips it until `until`;
+# after that date it counts again, unless the owner renews it.
+#   check:   the check or linter rule, as its finding names it.
+#   subject: the file or place, as the finding gives it.
+#   reason:  one line on why it stays.
+#   until:   the end date, at most 90 days ahead.
+# For example:
+#   - check: rubocop Rails/SkipsModelValidations
+#     subject: db/migrate/20261201000000_backfill_totals.rb
+#     reason: A one-time backfill; validations would load every record.
+#     until: 2027-03-01
+exceptions: []
+
+# --- owner_files ----------------------------------------------------------------------------------
+# The rule files: a pull request that changes one merges only by the owner (docs/07-ci-and-pull-request.md,
+# "Merge rules"). Path patterns, matched from the repo root: **/ matches any number of folders, so
+# "**/AGENTS.md" is every AGENTS.md and ".githooks/**/*" is every file in .githooks.
+# The merge script reads this list from the base branch.
+owner_files:
+  - "**/AGENTS.md"
+  - "**/CLAUDE.md"
+  - REVIEW.md
+  - config/harness.yml
+  - .github/review/**/*
+  - .claude/settings.json
+  - .claude/hooks/**/*
+  - .githooks/**/*
+
+# --- generators -----------------------------------------------------------------------------------
+# The kinds of new files that must come from a generator (docs/05-agent-hooks.md, "New files come from
+# generators"). The hook that runs before a file is written reads this list, and refuses a new file
+# whose path matches, with the generator to run and why.
+#   name:      the kind of file.
+#   paths:     path patterns, matched from the repo root.
+#   generator: the command that makes the file.
+#   why:       what the generator gets right that a hand-written file misses.
+# For example:
+#   - name: model test
+#     paths: [test/models/**/*_test.rb]
+#     generator: bin/rails generate my_app:test <name>
+#     why: The file starts with a marker for each case the test must decide.
+generators: []
