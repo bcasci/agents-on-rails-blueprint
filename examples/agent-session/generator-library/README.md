@@ -4,11 +4,10 @@ Working generators to copy or learn from, for [New files come from generators](.
 
 ```bash
 bin/rails generate custom:model Order customer:references total_cents:integer
-bin/rails generate custom:test_file Orders --type=controller
-bin/rails generate custom:linter_rule NoDefaultScope --rule='docs/standards/models.md#scopes'
+bin/rails generate custom:test_file Order
 ```
 
-The first command makes `app/models/order.rb`, its test file and its migration. Rails' own generator makes the migration. With `--plain` it makes a plain Ruby class with no table, and its test. The model starts like this:
+The first command makes `app/models/order.rb`, its test file and its migration. Rails' own generator makes the migration. The second makes only the test file, for a model that has none. The model starts like this:
 
 ```ruby
 class Order < ApplicationRecord
@@ -45,8 +44,7 @@ A generator that calls no `rule` works the same as any Rails generator. A templa
 
 - [lib/generators/custom/base.rb](lib/generators/custom/base.rb): the base class, with `rule` and `cite`. [rule_citation.rb](lib/generators/custom/rule_citation.rb) looks up one citation.
 - [model/](lib/generators/custom/model/): the model generator and its template.
-- [test_file/](lib/generators/custom/test_file/): the test file generator, for models, plain classes and controllers. Each marked blank is a test that fails until someone writes it.
-- [linter_rule/](lib/generators/custom/linter_rule/): makes a [custom linter rule](../../../docs/06-git-hooks.md#checks-at-commit-and-push), its test, and its entry in `.rubocop_custom.yml`. The generated test needs a base class named `CustomCopTestCase` in `test/lib/rubocop/custom_cop_test_case.rb`; [the example repo has one](https://github.com/bcasci/agents-on-rails-example/blob/main/test/lib/rubocop/custom_cop_test_case.rb).
+- [test_file/](lib/generators/custom/test_file/): the test file generator, for models. Each marked blank is a test that fails until someone writes it.
 - [bin/check-generator-todos](bin/check-generator-todos): the check that fails while a mark remains, with the file and line of each one.
 - [docs/standards/](docs/standards/): an example of a models document and a testing document, with an ID on each rule.
 - [test/lib/generators/custom/](test/lib/generators/custom/): the tests of the generators.

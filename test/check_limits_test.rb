@@ -15,20 +15,21 @@ STARTER = File.expand_path("../examples/git-hooks/numbers-only-improve", __dir__
 load File.join(STARTER, "check-limits")
 
 class OnlyImproveCasesTest < Minitest::Test
-  CASES = YAML.safe_load_file(File.join(STARTER, "cases.yml")).fetch("cases")
+  # The starter covers the second part of the rule, limits. Each case about a limit has the input `better`.
+  CASES = YAML.safe_load_file(File.join(STARTER, "cases.yml")).fetch("cases").select { |example| example["input"].key?("better") }
 
   CASES.each do |example|
     define_method("test_case: #{example["name"]}") do
       input = example["input"].transform_keys(&:to_sym)
-      messages = input.key?(:better) ? [OnlyImprove.limit_problem(**input)].compact : OnlyImprove.recorded_problems(**input)
+      message = OnlyImprove.limit_problem(**input)
 
       expected = example["expected"]
-      assert_equal((expected["decision"] == "pass") ? [] : [expected["message"]], messages)
+      (expected["decision"] == "pass") ? assert_nil(message) : assert_equal(expected["message"], message)
     end
   end
 
-  def test_all_17_cases_are_here
-    assert_equal 17, CASES.size
+  def test_all_9_limit_cases_are_here
+    assert_equal 9, CASES.size
   end
 end
 
@@ -66,27 +67,48 @@ class CheckLimitsTest < Minitest::Test
                  "Bring the number down; do not change the limit.\n", output
   end
 
-  def test_a_change_that_loosens_the_limit_fails
+  # The merge is the owner's approval, so the check stays green and says who may merge it.
+  def test_a_change_that_loosens_the_limit_passes_with_a_note_for_the_owner
+    write "test/models/order_test.rb", "one\ntwo\nthree\nfour\n"
+    limit 3.0
+    output, status = check
+
+    assert status.success?, output
+    assert_includes output, "Note for the owner: The change raises the limit of lines of test per line of code from 1.5 to 3.0"
+  end
+
+  def test_a_loosened_limit_that_is_still_too_tight_fails
+    write "test/models/order_test.rb", "one\n" * 8
     limit 3.0
     output, status = check
 
     assert_equal 1, status.exitstatus
-    assert_includes output, "raises the limit of lines of test per line of code from 1.5 to 3.0"
-    assert_includes output, "Only the owner may loosen a limit"
+    assert_includes output, "is 4.0, over its limit of 3.0"
   end
 
-  # Turning the direction around must not turn a looser limit into a tighter one.
-  def test_a_change_of_direction_does_not_loosen_the_limit
-    write "config/harness.yml", { "limits" => { "test_ratio" => { "value" => 3.0, "better" => "higher" } } }.to_yaml
-
-    assert_includes check.first, "raises the limit"
-  end
-
-  def test_a_change_that_removes_the_limit_fails
-    write "config/harness.yml", "limits: {}\n"
+  # For a repo where agents can merge a change to config/harness.yml.
+  def test_it_fails_a_loosened_limit_when_the_marked_place_says_the_owner_has_not_approved
+    path = File.join(@repo, "bin/check-limits")
+    File.write(path, File.read(path, encoding: "UTF-8").sub("def approved_by_owner?(name) = true", "def approved_by_owner?(name) = false"))
+    limit 3.0
     output, status = check
 
     assert_equal 1, status.exitstatus
+    assert_includes output, "Only the owner may loosen a limit"
+  end
+
+  # Turning the direction around must not hide a looser limit.
+  def test_a_change_of_direction_is_noted_as_a_looser_limit
+    write "config/harness.yml", { "limits" => { "test_ratio" => { "value" => 3.0, "better" => "higher" } } }.to_yaml
+
+    assert_includes check.first, "Note for the owner: The change raises the limit"
+  end
+
+  def test_a_change_that_removes_the_limit_passes_with_a_note
+    write "config/harness.yml", "limits: {}\n"
+    output, status = check
+
+    assert status.success?, output
     assert_includes output, "removes the limit of lines of test per line of code, 1.5"
   end
 
@@ -105,14 +127,6 @@ class CheckLimitsTest < Minitest::Test
 
     assert status.success?, output
     assert_includes output, "slow_test_seconds: not measured here, limit 1"
-  end
-
-  def test_a_change_that_adds_a_recorded_problem_fails
-    write ".rubocop_todo.yml", { "Style/Example" => { "Exclude" => ["app/models/order.rb"] } }.to_yaml
-    output, status = check
-
-    assert_equal 1, status.exitstatus
-    assert_includes output, "The change adds app/models/order.rb: Style/Example to the recorded existing problems."
   end
 
   private

@@ -62,7 +62,6 @@ deliverables:
       - examples/agent-session/generator-library/lib/generators/custom/rule_citation.rb
       - examples/agent-session/generator-library/lib/generators/custom/model/model_generator.rb
       - examples/agent-session/generator-library/lib/generators/custom/test_file/test_file_generator.rb
-      - examples/agent-session/generator-library/lib/generators/custom/linter_rule/linter_rule_generator.rb
       - examples/agent-session/generator-library/bin/check-generator-todos
       - test/generator_library_test.rb
   - promise: A check that fails a test when a page repeats a database query

@@ -73,7 +73,7 @@ checks:
     command: bin/rails test:system
     when: [ci]
 
-  # Fails when a number is past its limit, or when the change loosens a limit: the `limits` section below.
+  # Fails when a number is past its limit: the `limits` section below.
   # Turn it on with your first limit. The script is examples/git-hooks/numbers-only-improve/check-limits.
   # - name: limits
   #   command: bin/check-limits
@@ -104,7 +104,7 @@ checks:
 # --- limits ---------------------------------------------------------------------------------------
 # Numbers that only improve (docs/06-git-hooks.md, "Numbers that only improve"). One entry per number a
 # check measures. The `limits` step above, bin/check-limits, fails when a number is on the wrong side of its
-# limit, and when a change loosens or removes a limit. It knows how to measure test_ratio; add your own
+# limit, and prints a note when a change loosens or removes a limit. It knows how to measure test_ratio; add your own
 # measurement to the script under the same name as here.
 #   value:  the limit. Start at today's number, or a little above it.
 #   better: lower or higher: the direction the number may move in. An agent may propose a tighter limit;
@@ -165,6 +165,6 @@ owner_files:
 # For example:
 #   - name: model
 #     paths: [app/models/*.rb] # not app/models/concerns/
-#     generator: bin/rails generate custom:model <Name> <field:type ...>, or <Name> --plain for a class with no table
+#     generator: bin/rails generate custom:model <Name> <field:type ...>
 #     why: It cites the rules a model must follow, and makes the test and the migration too.
 generators: []

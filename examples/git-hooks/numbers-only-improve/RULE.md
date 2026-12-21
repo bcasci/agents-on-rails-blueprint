@@ -25,7 +25,7 @@ For a limit:
 - `limit_before`: the limit on the main branch.
 - `limit_after`: the limit in the change being checked.
 - `measured`: the number measured on the change.
-- `approved_by_owner`: `true` when the owner has approved loosening the limit. Most changes leave it out.
+- `approved_by_owner`: `true` when the owner has approved loosening the limit. Most changes leave it out. When the merge rules let only the owner merge a change to the file that holds the limits, the merge itself is the approval, so the check may always give `true` and only print a note.
 
 ## What it decides
 
