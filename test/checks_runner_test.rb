@@ -179,6 +179,18 @@ class ChecksRunnerTest < Minitest::Test
     assert_includes output, "ruby"
   end
 
+  def test_the_starter_list_checks_a_changed_agent_hook_at_commit
+    starter = YAML.safe_load_file(File.join(RUNNER, "harness.yml"), permitted_classes: [Date])
+    patterns = starter["checks"].find { |step| step["name"] == "rubocop" }["files"]
+    steps [{ "name" => "ruby", "command" => "fake-lint", "files" => patterns, "when" => %w[commit] }]
+    write ".claude/hooks/pre-bash-guard.rb", "BAD\n"
+    git "add", "."
+    output, status = commit
+
+    refute status.success?, output
+    assert_match(/^FAIL\s+ruby/, output)
+  end
+
   def test_exit_2_and_what_to_write_for_a_command_yaml_reads_as_a_boolean
     write "config/harness.yml", "checks:\n  - name: broken\n    command: false\n    when: [ci]\n"
     output, status = run_in_repo("bin/checks", "ci")

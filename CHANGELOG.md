@@ -28,6 +28,9 @@ name, built from that version of the blueprint. A pull request adds its entry un
 - Chapter 10 names four numbers that show whether the setup works, says where each comes from, and has the commands that read them from GitHub.
 - Chapter 09 now follows a real change from Boswell, from its records, instead of an invented one. It shows two of Boswell's custom linter rules refusing the agent's work, and says what was removed, what was shortened and what is not recorded. The filled-in acceptance checklist in the examples comes from the same change.
 - Principle 2 in chapter 01 has an example of how Boswell applies it, like the other four.
+- The starter hook that refuses unsafe commands also reads a git command after a word of the shell (`if ...; then`, a loop, `{`, `!`) and after `timeout`, or after `nice`, `sudo` or `env` with an option that takes a value. Before, `if true; then git commit -n; fi` got through. Its `cases.yml` has eight more cases.
+- The commit and push steps of the starter `harness.yml` check a changed agent hook too. The pattern `*.rb` does not match the hidden folder `.claude/`.
+- Chapter 05 names the RuboCop setting that must come with an `Include` for the agent hooks. Without it, RuboCop checked only the hooks and none of the app.
 
 ## [0.1.0] - 2026-12-21
 

@@ -30,9 +30,10 @@
 #              reports every problem, and the run fails at the end.
 
 checks:
+  # "*" does not match a path that starts with a dot, so the agent hooks need their own pattern.
   - name: rubocop
     command: bin/rubocop --force-exclusion
-    files: ["*.rb", "*.rake", "Gemfile"]
+    files: ["*.rb", "*.rake", "Gemfile", ".claude/hooks/*.rb"]
     when: [commit, push, ci]
     output:
       format: json
