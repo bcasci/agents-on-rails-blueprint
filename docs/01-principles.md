@@ -6,7 +6,7 @@ Five ideas shape every part of the blueprint. They come from building Boswell, t
 
 Written instructions guide the agent, but only a check reliably stops a mistake. An agent reads the instruction files at the start of its work. Later, deep in a task, it can still forget a line it read. A check does not forget, because it runs every time.
 
-**The mistake it prevents.** Boswell's instructions said that some kinds of files, such as a new AI tool class, must be created with a generator, because the generator adds the base class, the translations and a test. Agents kept writing these files by hand and missing one of those parts. The instruction was there. The agent skipped it anyway.
+**The mistake it prevents.** Boswell's instructions said that some kinds of files, such as a new tool class for the app's built-in AI assistant, must be created with a generator, because the generator adds the base class, the translations and a test. Agents kept writing these files by hand and missing one of those parts. The instruction was there. The agent skipped it anyway.
 
 **How Boswell applies it.** A hook now refuses a hand-written file of those kinds, and names the generator. The list of kinds lives in a small configuration file, so adding a kind needs no code:
 
@@ -44,19 +44,19 @@ Editing an existing file stays allowed. The blocked paths are in .claude/create-
 
 ## 4. Use code for anything that can be counted, and a second agent only for judgment
 
-Some questions have exact answers. Is there uncommitted work? Is every line of the acceptance checklist ticked? Did both statuses pass? A short script answers these the same way every time, so a script decides them. Other questions need judgment: does this change deliver what the requirement asks? For those, a separate reviewing agent decides.
+Some questions have exact answers. Is there uncommitted work? Is every line of the acceptance checklist ticked? Did both statuses on the pull request, the one for the checks and the one for the review, pass? A short script answers these the same way every time, so a script decides them. Other questions need judgment: does this change deliver what the requirement asks? For those, a separate reviewing agent decides.
 
-The reviewing agent reads its rules from the main branch, not from the change it is reviewing. A pull request therefore cannot weaken the rules it is judged by.
+The reviewing agent reads its rules from the base branch, the branch the pull request will merge into (usually main), not from the change it is reviewing. A pull request therefore cannot weaken the rules it is judged by.
 
 **The mistake it prevents.** An agent that judges its own work tends to judge in its own favor. It can report a change as finished while a line of the acceptance checklist is still open. A count by a script cannot be talked out of the answer.
 
-**How Boswell applies it.** In CI, a script counts the ticked lines of the acceptance checklist in the pull request description first. With an unticked line, the review fails without starting an AI model. Only then does the reviewing agent read the change, using the rules from the main branch.
+**How Boswell applies it.** In CI, a script counts the ticked lines of the acceptance checklist in the pull request description first. With an unticked line, the review fails without starting an AI model. Only then does the reviewing agent read the change, using the rules from the base branch.
 
 ## 5. The agent cannot change or bypass the checks
 
-A check the agent can switch off is a suggestion. So the checks protect themselves. A hook refuses git commands that skip the git hooks. Changes to the rule files (the instruction files, REVIEW.md, the limits and the list of approved exceptions to linter rules) must be merged by the owner.
+A check the agent can switch off is a suggestion. So the checks protect themselves. A hook refuses git commands that skip the git hooks. Changes to the rule files must be merged by the owner. The rule files are the instruction files, REVIEW.md (the file that tells the reviewing agent what blocks a merge), the files of limits (numbers the checks enforce, chapter 06) and the list of approved exceptions to linter rules.
 
-**The mistake it prevents.** When a git hook fails, an agent can commit again with `--no-verify`, which tells git to skip its hooks. The commit then carries the very problem the hook found. The same goes for secrets: in one Boswell study, 7 of 19 attempts by agents to read the app's encrypted credentials went through a `bin/rails runner` command, which a rule on file reads alone would not have caught.
+**The mistake it prevents.** When a git hook fails, an agent can commit again with `--no-verify`, which tells git to skip its hooks. The commit then carries the very problem the hook found. The same goes for secrets. A rule that refuses to open the secrets file is easy to get around: `bin/rails runner` runs Ruby inside the app, and that Ruby can read the secrets without opening the file. When Boswell looked at the attempts its agents made to read the app's encrypted credentials, 7 of 19 went through `bin/rails runner`.
 
 **How Boswell applies it.** A hook that runs before every shell command refuses the skip, and says what to do instead:
 

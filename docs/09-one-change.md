@@ -46,13 +46,11 @@ The agent runs the generator. The new file has a marker where the agent must dec
 
 ## 4 · Check
 
-The agent runs the tests of the files it changed. One fails: an older system test of the customer page expected the page's old layout. The agent searches the tests for the text it changed, fixes that test, and runs both files again. They pass ([chapter 04](04-the-agents-work.md#the-agent-tests-its-own-work)).
-
-It ticks both lines of the checklist, each with the name of the test that proves it.
+The agent runs the tests of the files it changed, and they pass. As its instructions say, it also searches the tests for the text it changed on the page. The search finds an older system test (a test that drives a browser) of the customer page, which expected the page's old layout. The agent runs it, and it fails. The agent fixes that test and runs both files again. They pass ([chapter 04](04-the-agents-work.md#the-agent-tests-its-own-work)).
 
 ## 5 · Commit
 
-The agent commits. Git runs the commit hook, which runs RuboCop on the staged files. RuboCop finds a long line, and git refuses the commit:
+The agent ticks both lines of the checklist, each with the name of the test that proves it. Then it commits. Git runs the commit hook, which runs RuboCop on the staged files. RuboCop finds a long line, and git refuses the commit:
 
 ```text
 RuboCop found problems in the staged files. Run bin/rubocop -A, then stage the fixes.
@@ -62,7 +60,7 @@ The agent could add `--no-verify` to skip the hook. Before that shell command ru
 
 ## 6 · Push and open a pull request
 
-Before the push, the agent runs the command that runs every check, the same one CI will run. It passes. It runs the same review the pull request will get, against REVIEW.md, and the review finds nothing that blocks.
+Before the push, the agent runs the command that runs every check, the same one CI will run, on the final commit. It passes. It runs the same review the pull request will get, against REVIEW.md, and the review finds nothing that blocks.
 
 The agent pushes. The push hook checks everything being pushed, and passes. The agent opens a pull request with the acceptance checklist in its description. CI starts two workflows: the checks, and the review ([chapter 07](07-ci-and-pull-request.md)).
 
@@ -82,17 +80,17 @@ The agent fixes the test so the customer has no order, runs it, commits and push
 
 ## 8 · Merge
 
-The agent asks the merge script to merge. The script reads both statuses on the latest commit, counts the checklist again, and checks that the change touches no rule file. Everything passes, so it merges that exact commit ([chapter 07](07-ci-and-pull-request.md#merge-rules)).
+In this app, the owner lets agents merge a green pull request into main. (Boswell's agents wait for the owner's go-ahead to merge into main; chapter 07 explains the choice.) The agent asks the merge script to merge. The script reads both statuses on the latest commit, counts the checklist again, and checks that the change touches no rule file. Everything passes, so it merges that exact commit ([chapter 07](07-ci-and-pull-request.md#merge-rules)).
 
 The hook that runs when the agent tries to finish sees a merged pull request, and the agent stops. Nothing is deployed; deploying is a separate step.
 
 ## What the person did
 
-The person wrote the issue and read the result. They did not tell the agent that a test failed, that RuboCop failed, or that the review failed. Each check found its problem at the earliest moment it could, and said what to do. Two of the refusals cost seconds. Only the review finding cost a full round of pushing and waiting.
+The person wrote the issue and read the result. They did not tell the agent that a test failed, that RuboCop failed, or that the review failed. Each check found its problem at the earliest moment it could, and said what to do. The refusals before the push each cost seconds. Only the review finding cost a full round of pushing and waiting.
 
 ## Every week, separately
 
-A week later, the weekly cleanup measures the whole test suite. The new system test is among the slowest, because it opens a browser to check two lines of text. The cleanup's agent opens a small pull request that proves the same two results in a controller test and removes the system test. That pull request goes through the same eight steps ([chapter 08](08-weekly.md)).
+A week later, the weekly cleanup measures the whole test suite. The older system test the agent fixed is among the slowest, because it opens a browser to check a few lines of text. The cleanup's agent opens a small pull request that proves the same results in a controller test and removes the system test. That pull request goes through the same eight steps ([chapter 08](08-weekly.md)).
 
 ## What follows
 

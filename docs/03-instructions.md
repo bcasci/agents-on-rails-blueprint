@@ -1,11 +1,11 @@
 # 03 · Instructions the agent reads first
 
-This chapter covers the first box of the agent session column: what the agent reads when its session starts (Claude Code: SessionStart). Before it writes any code, the agent reads a short instruction file at the root of the repo. That file names the stack, the commands and the rules, and points to one standards document per topic. Every later check in the grid enforces something these documents say first.
+This chapter covers the first box of the agent session column: what the agent reads when its session starts. Before it writes any code, the agent reads a short instruction file at the root of the repo. That file names the stack, the commands and the rules, and points to one standards document per topic. Every later check in the grid enforces something these documents say first.
 
 ## Instructions the agent reads first
 <!-- concept: instructions-first -->
 
-**When it acts:** Session starts · Claude Code: SessionStart. The coding tool loads the root instruction file by itself when the session starts; no hook is needed. The agent opens the standards documents it needs when the task comes up.
+**When it acts:** Session starts. The coding tool loads the root instruction file by itself when the session starts; no hook is needed. The agent opens the standards documents it needs when the task comes up.
 
 The repo has one root instruction file, AGENTS.md, that every agent reads before it starts work. It is short. It says what the app is, which stack it uses, which commands run the app, the tests and the checks, and the few rules that apply to every change. For anything longer, it points to a standards document: a short document about one topic, such as testing or controllers, that says how this repo does it. The agent opens the standards documents its change touches before it designs anything.
 

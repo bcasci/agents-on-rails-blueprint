@@ -1,6 +1,6 @@
 # 07 · CI and the pull request
 
-This chapter covers the last column of the grid: what runs on a server after the agent pushes, and the rules for merging. Everything here acts at one moment, on every push to a pull request, which is a CI workflow rather than an event of the coding tool. A workflow is a file in the repo that tells the CI service which jobs to run and when.
+This chapter covers the last column of the grid: what runs on a server after the agent pushes, and the rules for merging. The checks and the review act on every push to a pull request, through a CI workflow rather than an event of the coding tool. The merge rules act when the agent or a person asks to merge. A workflow is a file in the repo that tells the CI service which jobs to run and when.
 
 Three ideas work together. One command runs every check, and CI posts its result as the first status. A second agent reviews the change, and CI posts its result as the second status. A pull request merges only when both statuses pass on its latest commit.
 
@@ -11,7 +11,7 @@ Nothing in this column depends on the coding tool. It works the same whichever a
 
 **When it acts:** On every push to a pull request · a CI workflow on `pull_request`. The agent also runs the same command on its own machine before it pushes.
 
-The repo has one command that runs every automated check: the linters, the security scans, the custom checks and the tests. The agent runs it while it works. CI runs the very same command on every push and posts the result on the pull request as a status, a pass or fail mark tied to one commit.
+The repo has one command that runs every automated check: the linters, the security scans, the custom checks and the tests. The agent runs it on its own machine before it pushes. CI runs the very same command on every push and posts the result on the pull request as a status, a pass or fail mark tied to one commit.
 
 ### The mistake it prevents
 
@@ -21,7 +21,7 @@ A second mistake is a status that does not say what it covers. If each CI job po
 
 ### Keep as is
 
-- One command runs every check. Rails 8.1 and later generate it for new apps: `bin/ci`, which reads its steps from `config/ci.rb`.
+- One command runs every check. In Rails 8.1 and later, new apps come with one: `bin/ci`, which reads its steps from `config/ci.rb`. Another command works as well, as long as it is the only list.
 - The agent runs this command before it pushes, and CI runs the same command after it pushes. Nobody keeps a second list of checks in the workflow file.
 - CI posts one status for the whole command, with a fixed name, on the latest commit of the pull request. It posts "pending" when it starts and the final result when every part has ended.
 - A failure names the step that failed, so the agent knows what to fix without reading the whole log.
@@ -115,7 +115,7 @@ Boswell's review workflow runs this count, then a criteria check (the reviewing 
 ## Merge rules
 <!-- concept: merge-rules -->
 
-**When it acts:** On every push to a pull request · a merge script reads the two statuses when the agent or a person asks to merge.
+**When it acts:** When the agent or a person asks to merge · a merge script reads the two statuses that CI posted on the latest push.
 
 A pull request merges only when both statuses pass on its latest commit. A pull request that changes a rule file merges only by the owner. A merge never deploys.
 
@@ -138,7 +138,7 @@ Without the last rule, merging is also releasing. An agent that may merge would 
 
 ### Set for your repo
 
-- **Which files only the owner may merge.** List the files whose change would loosen a rule: your AGENTS.md files, REVIEW.md, any file of limits, and any list of approved exceptions. Match them by path, and include renamed files under their old path.
+- **Which files only the owner may merge.** List the files whose change would loosen a rule: your AGENTS.md files, REVIEW.md, any file of limits, and any list of approved exceptions. Match them by path. Check the old path of a renamed file too, so that renaming a rule file does not slip past the rule.
 - **Who merges.** Choose whether the agent merges a green pull request by itself, or stops at green and waits for a person. Boswell's agents merge their own green pull requests into feature branches, and wait for the owner's go-ahead to merge into main.
 
 ### Add your own
@@ -167,8 +167,8 @@ module OwnerFiles
 end
 ```
 
-Boswell's merge script, `.claude/scripts/build-gh merge`, reads both statuses, counts the checklist again, calls this refusal, confirms the branch is up to date, and then asks GitHub to merge that exact commit. Every agent merges through it. The excerpts and a starter merge script are in [examples/ci-and-pull-request/merge-rules/](../examples/ci-and-pull-request/merge-rules/).
+The `.claude/rules/` folder holds Claude Code instruction files that apply only to chosen paths, so it is matched like AGENTS.md. Boswell's merge script, `.claude/scripts/build-gh merge`, reads both statuses, counts the checklist again, calls this refusal, confirms the branch is up to date, and then asks GitHub to merge that exact commit. Every agent merges through it. The excerpts and a starter merge script are in [examples/ci-and-pull-request/merge-rules/](../examples/ci-and-pull-request/merge-rules/).
 
 ## What follows
 
-The next chapter, [the weekly cleanup](08-weekly.md), covers the one job in this column that is not part of any single change: a scheduled run that finds slow tests, dead code and numbers that drift.
+The next chapter, [the weekly cleanup](08-weekly.md), covers the job in this column that is not part of any single change: a scheduled run that finds slow tests, dead code and numbers that drift.

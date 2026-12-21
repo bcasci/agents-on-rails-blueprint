@@ -66,7 +66,7 @@ while read -r _ local _ _; do
 done
 ```
 
-Notice that the push hook has no linters of its own. The commit hook is the one list of what runs, so a linter added there is checked at both moments. Boswell's commit hook runs RuboCop, Herb, i18n-tasks and Prettier, and lints the requirement documents the agent writes. It copies the staged files to a temporary folder first, so the linters never see an unstaged edit.
+Notice that the push hook has no linters of its own. The commit hook is the one list of what runs, so a linter added there is checked at both moments. Boswell's commit hook runs RuboCop, Herb, i18n-tasks and Prettier, and lints the written requirements (specs) that the agent writes in Markdown. It copies the staged files to a temporary folder first, so the linters never see an unstaged edit.
 
 The folder [examples/git-hooks/checks-at-commit-and-push/](../examples/git-hooks/checks-at-commit-and-push/) has a starter commit hook and push hook to copy, the setup line in the three places it belongs, how to load your own linter rules, and the Boswell files these come from.
 
@@ -89,8 +89,8 @@ The second half of the rule matters as much as the first. An agent that cannot f
 
 - **Existing problems are recorded in a list, so only new problems fail.** An entry names a file and a rule, not a line number, because lines move when code above them changes.
 - **The list only shrinks.** A change may remove the entry of a fixed problem. A change that adds an entry fails, unless the owner approved it.
-- **A limit can be lowered but never raised.** A change that improves the number tightens the limit to the new value in the same change. A change that loosens the limit fails, unless the owner approved it. For a number where higher is better, such as test coverage, the directions are reversed.
-- **The list and the limits are rule files.** Only the owner merges a change to them (see the merge rules in chapter [07 · CI and the pull request](07-ci-and-pull-request.md)).
+- **A limit can be lowered but never raised.** When a change improves the number, it lowers the limit to the new value, plus the same small margin, in the same change. A change that loosens the limit fails, unless the owner approved it. For a number where higher is better, such as test coverage, the directions are reversed.
+- **Only the owner can loosen them.** Removing an entry or lowering a limit needs no approval. Adding an entry or raising a limit needs the owner, either because the file is a rule file that only the owner merges (see the merge rules in chapter [07 · CI and the pull request](07-ci-and-pull-request.md)), or because a check refuses the change unless the owner approved it in a rule file.
 - **The refusal says to improve the number, not to change the limit.**
 
 The exact behavior is written as a rule with example inputs in [examples/git-hooks/numbers-only-improve/](../examples/git-hooks/numbers-only-improve/): [RULE.md](../examples/git-hooks/numbers-only-improve/RULE.md) states it, and [cases.yml](../examples/git-hooks/numbers-only-improve/cases.yml) gives seventeen example inputs with the expected decision and message. An agent that builds the check in another repo can test it against those examples.
@@ -98,7 +98,7 @@ The exact behavior is written as a rule with example inputs in [examples/git-hoo
 ### Set for your repo
 
 - **Which numbers.** Pick numbers that a script can measure the same way every time, and that tend to drift: the problems each linter finds, lines of test per line of code, the length of files that agents keep growing.
-- **Their starting values.** Record the list from today's code, with the linter's own tool where it has one (RuboCop writes `.rubocop_todo.yml` with `rubocop --auto-gen-config`). Set each limit at today's measured number, or a little above it so that a small fix does not fail. Boswell allows 10 percent above a file's length, at least 5 lines.
+- **Their starting values.** Record the list from today's code, with the linter's own tool where it has one (RuboCop writes `.rubocop_todo.yml` with `rubocop --auto-gen-config`). Set each limit at today's measured number, or a little above it so that a small fix does not fail. For example, Boswell limits the length of a few files that agents kept growing, and sets each limit 10 percent above the file's length, at least 5 lines.
 
 Linter lists belong in the commit hook, because the linter already runs there. A number that needs the whole repo, such as lines of test per line of code from `bin/rails stats`, is too slow for every commit, so it runs in CI.
 
@@ -129,7 +129,7 @@ The limit on test lines per code line is one number in one file. A CI step measu
 ceiling: 1.65
 ```
 
-Notice the two ways Boswell stops a list or a limit from moving the wrong way. A separate CI step fails a change that adds an entry for one of Boswell's own linter rules, unless the owner listed it in an approvals file. And the file of length limits is a rule file, so only the owner can merge a raise. The weekly cleanup (chapter [08 · The weekly cleanup](08-weekly.md)) then picks entries off the list, one cop at a time, in small changes.
+Notice the two ways Boswell stops a list or a limit from moving the wrong way. A separate CI step fails a change that adds an entry for one of Boswell's own linter rules, unless the owner listed it in an approvals file. And the file of length limits, `.claude/build/ceilings.yml`, is a rule file, so only the owner can merge a raise. The weekly cleanup (chapter [08 · The weekly cleanup](08-weekly.md)) then fixes the code behind the entries of the todo list, one linter rule at a time, in small changes. (In RuboCop's words, a cop is one linter rule and an offense is one place where the code breaks it.)
 
 More excerpts are in [examples/git-hooks/numbers-only-improve/](../examples/git-hooks/numbers-only-improve/).
 

@@ -9,7 +9,7 @@ Together they give the agent a clear target and a way to confirm it reached that
 
 **When it acts:** Before a tool runs · Claude Code: PreToolUse, limited to the tools that write files.
 
-Before the agent edits any code, it writes the acceptance checklist: the list of results the change must deliver, one per line, each as an unticked box. A hook (a script the coding tool runs automatically) refuses every file edit in the repo until the checklist has at least one line. As the agent delivers each result, it ticks the line and adds proof, such as the name of the test that shows it. The checklist then travels with the change: it goes into the pull request description at step 6, and later checks read it there.
+Before the agent edits any code, it writes the acceptance checklist: the list of results the change must deliver, one per line, each as an unticked box. A hook (a script the coding tool runs automatically) refuses every file edit in the repo while a change is in progress and its checklist has no line yet. As the agent delivers each result, it ticks the line and adds proof, such as the name of the test that shows it. The checklist then travels with the change: it goes into the pull request description at step 6, and later checks read it there.
 
 ### The mistake it prevents
 
@@ -29,12 +29,12 @@ The exact rule the hook applies, with example inputs and the expected decision f
 ### Set for your repo
 
 - **Where the checklist is stored.** It needs a home the hook can find while the agent works, and a place in the pull request. Boswell keeps a working copy in a folder per branch under `tmp/`, ignored by git, and copies it into the pull request description between two marker comments. A file in the repo, or the description of a draft pull request opened early, also works. Pick a place that belongs to one branch, so two changes never share a list.
-- **What counts as proof.** Decide what the agent must write beside a ticked line. Boswell asks for the test file and test name that show the result, or a command and its output, or the number of a case from manual testing. Name the kinds you accept in your instruction files, so the reviewing agent can hold the agent to them.
+- **What counts as proof.** Decide what the agent must write beside a ticked line. Boswell asks for the test file and test name that show the result, or a command and its output, or the number of a case from manual testing (QA), where a person or a second agent tries the screens by hand and numbers each case. Name the kinds you accept in your instruction files, so the reviewing agent can hold the agent to them.
 
 ### Add your own
 
 - **Extra required lines.** Some repos want the same line on every checklist, such as "summary of the result written for the issue" or "manual testing notes attached". Add them when the checklist is created, so the agent cannot leave them out.
-- **Where the lines come from.** Boswell fills the first lines from the numbered acceptance criteria of the issue or written requirement, and lets the agent add lines only when the task has none. If your issues have criteria in a fixed format, copy them the same way.
+- **Where the lines come from.** Boswell fills the first lines from the numbered acceptance criteria of the issue or written requirement, and lets the agent write its own lines only when the issue lists no criteria. If your issues have criteria in a fixed format, copy them the same way.
 
 ### In Boswell
 
@@ -63,7 +63,7 @@ puts JSON.generate({ hookSpecificOutput: {
 } })
 ```
 
-Notice that the hook allows every edit when no change is in progress, so it never gets in the way of other work. It looks only for a checkbox line, not for good lines; judging the lines is the reviewing agent's job. It sees only the tools that write files, so a shell command that writes a file passes. Boswell accepts that gap, because the checks at push and on the pull request still read the checklist.
+In Boswell's code, a "job" is one change in progress, and `done list` is Boswell's older name for the acceptance checklist; a task line is one line of it. Notice that the hook allows every edit when no change is in progress, so it never gets in the way of other work. It looks only for a checkbox line, not for good lines; judging the lines is the reviewing agent's job. It sees only the tools that write files, so a shell command that writes a file passes. Boswell accepts that gap, because the checks at push and on the pull request still read the checklist.
 
 A ticked checklist in a Boswell pull request looks like this:
 
@@ -81,7 +81,7 @@ The folder [examples/agent-hooks/acceptance-checklist-first/](../examples/agent-
 ## The agent tests its own work
 <!-- concept: agent-tests-own-work -->
 
-**When it acts:** Step 4 · Check, before each commit and push · Claude Code: no event; the agent runs it as a step of its work, and a script can refuse the push until it has run.
+**When it acts:** Step 4 · Check, before each commit and push · Claude Code: no event; the agent runs it as a step of its work. In Boswell, the script the agent uses to push and open the pull request refuses until the review has run.
 
 Before the agent commits, it runs the tests of what it changed. Before it pushes, it runs the same review the pull request will get, against REVIEW.md, the file that says what counts as a problem that blocks a merge. Any failure or blocking finding sends the agent back to building. The aim is that CI and the reviewing agent on the pull request confirm the work instead of finding its problems.
 
@@ -111,7 +111,7 @@ Two cases from Boswell show the kind of problem this step catches. First, a chan
 
 ### In Boswell
 
-The push command refuses until the local review has run on the latest commit, and until the acceptance checklist has no unticked line:
+Boswell's agents push and open the pull request through one script, `.claude/scripts/build-gh`. It refuses until the local review has run on the latest commit, and until the acceptance checklist has no unticked line:
 
 ```bash
 # .claude/scripts/build-gh (excerpt)
@@ -128,7 +128,7 @@ publishable() {
 }
 ```
 
-Notice that the review leaves a mark naming the commit it reviewed. A new commit needs a new review, so the agent cannot review once and keep changing the code. The review itself writes the mark; the agent does not. More excerpts, including the test steps from Boswell's instructions and part of its REVIEW.md, are in [examples/agent-session/agent-tests-own-work/](../examples/agent-session/agent-tests-own-work/).
+Notice that the review leaves a mark naming the commit it reviewed. A new commit needs a new review, so the agent cannot review once and keep changing the code. The review script writes the mark when it finishes, not the agent. More excerpts, including the test steps from Boswell's instructions and part of its REVIEW.md, are in [examples/agent-session/agent-tests-own-work/](../examples/agent-session/agent-tests-own-work/).
 
 ## What follows
 

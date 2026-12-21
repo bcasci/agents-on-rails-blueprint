@@ -9,7 +9,7 @@ The chapter also explains how the rules themselves stay current, since a weekly 
 
 **When it acts:** On a schedule · a scheduled GitHub Actions workflow, once a week. No Claude Code event.
 
-Once a week, a scheduled job runs on the main branch, separately from any change. Plain code measures the repo and lists what crossed a limit: slow test files, flaky tests (tests that fail and pass on the same code), the ratio of test code to app code, new copies of the same code, code that nothing seems to call, and tests that miss a deliberate bug. The job writes these findings into one issue. Then an agent reads the findings, decides which ones deserve a change, and opens a few small pull requests. A person reviews and merges each one. The job itself never fails because of a finding, and it never merges anything.
+Once a week, a scheduled job runs on the main branch, separately from any change. Plain code measures the repo and lists what crossed a limit. In Boswell that is slow test files, flaky tests (tests that fail and pass on the same code), the ratio of test code to app code, new copies of the same code, code that nothing seems to call, and tests that miss a deliberate bug (mutation testing, described under "Add your own"). The job writes these findings into one issue. Then an agent reads the findings, decides which ones deserve a change, and opens a few small pull requests. A person reviews and merges each one. The job itself never fails because of a finding, and it never merges anything.
 
 ### The mistake it prevents
 
@@ -31,8 +31,8 @@ These parts of the idea are the same in every repo.
 
 ### Set for your repo
 
-- **What it looks for.** Start with the problems your team already complains about. Common choices are slow test files, flaky tests, the ratio of test code to app code, browser tests as a share of all tests, dead code, copied code, design problems reported by a tool such as reek, and the list of recorded existing problems from your linter. Add a number only when you know what you would do when it crosses its limit.
-- **The limits.** Pick each limit from where the repo is today, not from an ideal. Boswell flags a test file slower than 60 seconds, a ratio above 1.4 lines of test per line of code, and browser tests above 3% of all tests. Some findings have no fixed limit; the job compares them with last week's numbers and flags only what is new.
+- **What it looks for.** Start with the problems your team already complains about. Common choices are slow test files, flaky tests, the ratio of test code to app code, system tests (tests that drive a browser) as a share of all tests, dead code, copied code, design problems reported by a tool such as reek, and the list of recorded existing problems from your linter. Add a number only when you know what you would do when it crosses its limit.
+- **The limits.** Pick each limit from where the repo is today, not from an ideal. Boswell flags a test file slower than 60 seconds, a ratio above 1.4 lines of test per line of code, and system tests above 3% of all tests. The ratio of 1.4 is a target, below the limit of 1.65 that fails a change (chapter 06), so the weekly job flags drift before any change fails. Some findings have no fixed limit; the job compares them with last week's numbers and flags only what is new.
 - **How often it runs.** Weekly suits most repos: often enough that each week's list is short, and rarely enough that the cost of the run is small. Boswell runs it on Monday morning, before people start the week.
 - **How many pull requests it opens.** Set a number a person can review in one sitting. Boswell allows at most five a week.
 - **How long an exception lasts.** Boswell gives a flaky test 7 days and anything else at most 90.
@@ -42,7 +42,7 @@ These parts of the idea are the same in every repo.
 - **Dependency updates.** A weekly job is a natural place to update gems and JavaScript packages, one small pull request each, with the same checks and the same person merging.
 - **Mutation testing.** A mutation testing tool makes small deliberate bugs in the code, one at a time, such as turning `>` into `>=`, and runs the tests against each one. A deliberate bug that no test catches points at a missing test. It is too slow to run on every change, but running it once a week on the code merged that week is affordable. Boswell does this with Mutineer.
 - **Other cleanups.** Anything that drifts slowly fits here: unused translation keys, unused database columns, old feature flags, or the oldest entries in the list of recorded existing problems, cleared one rule at a time.
-- **Report-only jobs.** Some tools are too unsure to act on automatically. Run them on the same schedule and keep their output as a report for a person to read. Boswell runs its dead-code finder, Debride, this way as well, an hour before the main job.
+- **Report-only jobs.** Some tools are too unsure to act on automatically. Run them on the same schedule and keep their output as a report for a person to read. Boswell also runs its dead-code finder, Debride, in a report-only job an hour before the main job. The main job runs it again and flags only the names that are new since last week.
 
 ### In Boswell
 
@@ -83,12 +83,12 @@ Notice that the agent never decides whether a number is too high, and never deci
 
 ## How the rules stay current
 
-The rules the agent follows are files in the repo: the instruction files, the standards documents, REVIEW.md, the linter settings and the limits. Like the code, they drift. A rule can be ignored by new code, outgrown by the repo, or replaced while its old wording lingers in a file the agent still reads. Boswell keeps them current in four ways. The first three run in the weekly job.
+The rules the agent follows are files in the repo: the instruction files, the standards documents, REVIEW.md, the linter settings and the limits. Some of these are rule files, which only the owner merges ([terms](terms.md)); the others go through the normal review. Like the code, they drift. A rule can be ignored by new code, outgrown by the repo, or replaced while its old wording lingers in a file the agent still reads. Boswell keeps them current in four ways. The first three run in the weekly job.
 
 1. **New code is read against the standards every week.** The weekly job hands the agent the list of app files merged that week. The agent reads them against the standards documents that govern them, and opens a cleanup pull request for a clear break of a written rule. A matter of taste is not a finding. This catches what each change's review missed, and it shows where a rule is unclear: if the agent keeps finding the same break, the rule probably needs rewriting.
-2. **Limits and recorded problems only shrink.** Each week the agent may clear the entries for one linter rule from the list of recorded existing problems, or lower a limit to where the code now is. It may never raise a limit. Chapter [06 · Git hooks](06-git-hooks.md#numbers-that-only-improve) describes these numbers that only improve.
+2. **Limits and recorded problems only shrink.** Each week the agent may fix the code behind the entries for one linter rule and remove those entries from the list of recorded existing problems, which is not a rule file. It may never add an entry or raise a limit, and it cannot change a rule file at all. Chapter [06 · Git hooks](06-git-hooks.md#numbers-that-only-improve) describes these numbers that only improve.
 3. **Exceptions expire.** Every finding kept on purpose has an end date, and the weekly issue lists every exception with its date. When the date passes, the finding comes back and someone decides again.
-4. **Retired rules are checked for.** When a rule is retired or its wording changes, the old sentence goes on a list of retired claims. A check in CI fails when any of them appears in a file in the repo. Without it, an old instruction in a forgotten file can keep steering the agent long after the rule changed.
+4. **Retired rules are checked for.** When a rule is retired or its wording changes, the old sentence goes on a list of retired sentences, a plain text file in the repo. A check in CI fails when any of them appears in a file in the repo. Without it, an old instruction in a forgotten file can keep steering the agent long after the rule changed.
 
 None of these change a rule on their own. The cleanup cannot touch the rule files (principle 5 in [Principles](01-principles.md)). When the weekly findings show that a rule itself is wrong, a person changes it, and only the owner merges that change.
 
