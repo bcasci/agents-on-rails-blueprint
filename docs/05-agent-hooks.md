@@ -51,7 +51,7 @@ Secrets are the second risk. A Rails app keeps its keys in encrypted credentials
 - Reading a setting is allowed, and so is a commit message that mentions a flag, such as "use -n for a dry run". The hook reads the command the way the shell does: a quoted word is still an option (`git -c 'core.hooksPath=/dev/null'` skips the hooks), and only the value of an option such as `-m` is plain text. A script passed to `bash -c`, or a heredoc fed to a shell, is still checked, because it runs.
 - The refusal names what was refused, why, and what to do instead: fix what the git hook reports, or ask the owner to change the secret.
 
-The exact rule, with example commands and the expected answer for each, is in [examples/agent-hooks/refuse-unsafe-commands/](../examples/agent-hooks/refuse-unsafe-commands/). Build the hook in your repo's language and run every example through it.
+The exact rule, with example commands and the expected answer for each, is in [examples/agent-hooks/refuse-unsafe-commands/](../examples/agent-hooks/refuse-unsafe-commands/). The folder also has a working hook in Ruby to copy, or build your own in your repo's language. Either way, run every example through it.
 
 ### Set for your repo
 
@@ -61,7 +61,7 @@ The exact rule, with example commands and the expected answer for each, is in [e
 
 ### Add your own
 
-- **Refusals for risks specific to your repo.** Examples: a command that drops or resets the production database, a deploy command, a force push to the main branch. Add each one to the same hook, with its own example inputs, so the rule stays in one place.
+- **Refusals for risks specific to your repo.** Examples: a command that drops or resets the production database, a deploy command, a force push to the main branch. Add each one to the same hook, with its own example inputs, so the rule stays in one place. In the starter hook, the method `own_refusal` is the place for them.
 - **The coding tool's own deny list.** Claude Code's settings can refuse reading or editing chosen files outright (`permissions.deny`). Boswell uses it for the secret files, and the hook covers the shell, where a file can be read by a command the deny list does not see. Use both.
 
 ### In Boswell
@@ -88,7 +88,7 @@ puts JSON.generate({ hookSpecificOutput: { hookEventName: "PreToolUse", permissi
                                            permissionDecisionReason: reason } })
 ```
 
-Notice that the secret check looks at the whole command, quoted text included, because a secret is often read through a quoted Ruby snippet such as `bin/rails runner '...'`. Boswell's skip check blanks all quoted text first, so a commit message can mention a flag. That goes too far: a quoted `-c 'core.hooksPath=/dev/null'` is blanked too, and slips through. The rule in the folder below fixes it by reading quotes the way the shell does. The two checks show the two ways Claude Code accepts a refusal: exit code 2 with a message, or a JSON answer. The folder [examples/agent-hooks/refuse-unsafe-commands/](../examples/agent-hooks/refuse-unsafe-commands/) has the rule, its examples, a longer excerpt and the settings entry.
+Notice that the secret check looks at the whole command, quoted text included, because a secret is often read through a quoted Ruby snippet such as `bin/rails runner '...'`. Boswell's skip check blanks all quoted text first, so a commit message can mention a flag. That goes too far: a quoted `-c 'core.hooksPath=/dev/null'` is blanked too, and slips through. The rule in the folder below fixes it by reading quotes the way the shell does. The two checks show the two ways Claude Code accepts a refusal: exit code 2 with a message, or a JSON answer. The folder [examples/agent-hooks/refuse-unsafe-commands/](../examples/agent-hooks/refuse-unsafe-commands/) has the rule, its examples, a working hook, a longer excerpt of Boswell's and the settings entry.
 
 ## New files come from generators
 <!-- concept: new-files-from-generators -->
@@ -107,18 +107,18 @@ A generator fixes the parts that never change, but some decisions still belong t
 
 - A list names each kind of file: its name, the path patterns it covers, the generator to run, and why the generator matters. In the blueprint the list is the `generators` section of `config/harness.yml`; Boswell keeps it in its own file, shown below. Adding or removing a kind needs no code change.
 - Before a file is written, the hook refuses a **new** file whose path matches a pattern, and the refusal shows the generator and the reason. An existing file passes.
-- The generator runs as a shell command, so the hook on file writes never sees it, and the generator's own output is never refused.
+- The generator runs as a shell command, so the hook on file writes never sees it, and the generator's own output is never refused. For the same reason, the hook does not see a file the agent writes through the shell, such as with `cat > file`. The refusal steers the agent; it is not a lock.
 - If the hook cannot read its list, it refuses every new file in the repo and says why. A broken list must not silently allow everything.
-- Each generated file marks every decision the agent must still make, with a marker in a comment, such as `TODO(boswell-gen):`. A check that runs with the other checks (at commit or in CI) fails while any marker remains, and prints each one with its file and line.
+- Each generated file marks every decision the agent must still make, with a marker in a comment, such as `TODO(generator):`. A check that runs with the other checks (at commit or in CI) fails while any marker remains, and prints each one with its file and line.
 
 ### Set for your repo
 
 - **Which kinds of files.** Pick a kind when the agent has written it by hand and missed part of its pattern, and the pattern can be written as a template. Good first candidates: test files of each type, service or command objects, policies, background jobs. Do not cover every file; a hook that refuses too much teaches the agent to look for a way around it.
-- **Your templates.** Write one generator per kind, with Rails' generator support (`bin/rails generate generator <name>`). Put in the template the parts that never change, and put a marker where the agent must decide. Say in the marker what to decide and which standards document to follow.
+- **Your templates.** Write one generator per kind, with Rails' generator support (`bin/rails generate generator <name>`). Put in the template the parts that never change, and put a marker where the agent must decide. Say in the marker what to decide, and cite the rule to follow, as the path of its standards document and the rule's ID: `docs/standards/models.md#scopes`. The starter's generators look up each citation before they write a file, and stop with an error when the rule does not exist.
 
 ### Add your own
 
-- **Your own generators.** Each one is a new entry in the list and a new generator; the hook does not change. Rails' built-in generators can be listed too, for kinds of files where they already produce the right shape.
+- **Your own generators.** Each one is a new entry in the list and a new generator; the hook does not change. A generator for custom linter rules is a good example: every rule needs its code, its test and its settings, and one is easy to forget. Rails' built-in generators can be listed too, for kinds of files where they already produce the right shape.
 
 ### In Boswell
 
@@ -146,7 +146,7 @@ Why: The file starts with a marker for each case choice ...
 Editing an existing file stays allowed. The blocked paths are in .claude/create-blocks.yml.
 ```
 
-The folder [examples/agent-hooks/new-files-from-generators/](../examples/agent-hooks/new-files-from-generators/) has the hook, a generator template with its markers, the marker check and the settings entry.
+The folder [examples/agent-hooks/new-files-from-generators/](../examples/agent-hooks/new-files-from-generators/) has a working hook, the settings entry, and excerpts of Boswell's hook, list, template and marker check. The folder [examples/agent-session/generator-library/](../examples/agent-session/generator-library/) has working generators for a model, a test file and a custom linter rule, the base class that looks up the rules they cite, and the marker check.
 
 ## The agent cannot stop until done
 <!-- concept: cannot-stop-until-done -->
