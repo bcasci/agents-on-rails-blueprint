@@ -1,0 +1,41 @@
+# Applying this blueprint to a Rails repo
+
+You are an AI agent, and a person has asked you to set up their Rails repo with this blueprint. This guide tells you how. People start with [README.md](../../README.md) instead.
+
+The blueprint describes a design, not a package. You will build each part in the person's repo, in the language and with the tools that repo already uses. Boswell, the app the blueprint comes from, is an example only. Do not copy its file names or tools unless they fit.
+
+## The steps
+
+1. **Read the grid.** Read [docs/02-the-grid.md](../02-the-grid.md) and [grid.yml](../../grid.yml). grid.yml lists every box of the diagram, the moment it acts at, and the concepts it holds. Each concept has three parts: what to keep as is, what to set for the repo, and where the repo can add its own checks.
+2. **Look at the target repo.** List its agent hooks, git hooks, CI workflows, linters and tests, and what each one checks. Read its instruction files (AGENTS.md, CLAUDE.md or similar) if it has any.
+3. **Compare, one concept at a time.** For each concept in grid.yml, note one of three answers: already present, missing, or present with a different tool. Name the file that shows it.
+4. **Propose a plan before changing anything.** Show the person the comparison and the order you suggest. Start with the concepts in the "First" stage of [the getting-started chapter](../10-getting-started.md#the-order-to-build-in). Wait for the person's agreement.
+5. **Build each chosen part from its chapter.** Each concept has one section in one chapter, named in grid.yml under `chapter`. Four concepts are rules with exact behavior; their `rule_with_examples` folder holds a description and a list of example inputs with expected results. Build the rule in the repo's own language, and keep working until every example gives the expected result.
+6. **Fill in the templates** with the repo's own stack, commands and rules. A template marks each blank you must fill. Leave no blank unfilled.
+7. **Prove that each check acts.** For each check you add, make it fail once on purpose and show the person the refusal message. Then make it pass.
+
+## Rules for your work
+
+- Keep any tool the repo already uses for a concept. Add the new check beside it. Replace nothing without the person's agreement.
+- Moving a check that the CI workflow runs into the one command for every check ([chapter 07](../07-ci-and-pull-request.md#one-command-runs-every-check)) keeps that check; it is not a replacement. Keep every check the workflow ran, or tell the person which one you drop and why.
+- If a check already fails before you change anything, such as a security advisory on a gem the repo uses, do not fix it, upgrade around it or switch it off by yourself. Tell the person which check fails and why, and let them choose: fix it, or record it in the tool's own list of ignored findings (for Brakeman, `config/brakeman.ignore`; for bundler-audit, `config/bundler-audit.yml`), with a reason and a date to look again. If they leave the choice to you, record it, so the one status starts green and the finding stays visible.
+- Claude Code runs the agent hooks you add only after the person trusts the repo's folder. When you finish, tell the person to open the repo in Claude Code once and accept the trust prompt.
+- Every refusal message you write says what is wrong and what to do instead, in one or two sentences.
+- Use the repo's coding tool for agent hooks. grid.yml names the Claude Code event for each moment (`claude_code_event`). For another coding tool, find its matching event in that tool's own documentation. If it has none, run the same check in a git hook instead, and say so in your plan.
+- The rule files belong to the person who owns the repo: the instruction files, REVIEW.md, the limits, the list of approved exceptions to linter rules, and the agent hooks (with the coding tool's settings file) and git hooks you add. Propose changes to them; do not merge them yourself.
+- Do not add a check that can be skipped by the agent. A hook that refuses commands that skip git hooks is one of the first parts to build. It stops a skip through a shell command. An agent could still edit a hook file itself; the merge rules of the Next stage stop that, because the hooks are rule files. Say so in your plan.
+
+## Where each part is
+
+| You need | Look in |
+| --- | --- |
+| The list of concepts, boxes and moments | [grid.yml](../../grid.yml) |
+| What each word means | [docs/terms.md](../terms.md) |
+| Why each part exists | [docs/01-principles.md](../01-principles.md) |
+| How to read the grid | [docs/02-the-grid.md](../02-the-grid.md) |
+| One change followed through every column | [docs/09-one-change.md](../09-one-change.md) |
+| The order to build in, and the owner's role | [docs/10-getting-started.md](../10-getting-started.md) |
+| The chapter for a concept | the `chapter` of the concept in grid.yml, then the `path` of that chapter |
+| Rules with example inputs | the `rule_with_examples` folder of the concept in grid.yml |
+
+If grid.yml marks a chapter `status: planned`, it is not written yet. For its concepts, use the `keep_as_is`, `set_for_your_repo` and `add_your_own` lines in grid.yml, and tell the person that the chapter is still to come.

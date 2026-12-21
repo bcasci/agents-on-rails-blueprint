@@ -10,7 +10,7 @@ Thank you for helping. This blueprint comes from one person's work on one Rails 
 
 ## How to make a change
 
-1. Read [docs/CONVENTIONS.md](docs/CONVENTIONS.md). It lists the file paths, IDs, terms and heading layout that every chapter follows.
+1. Read [docs/CONVENTIONS.md](docs/CONVENTIONS.md). It lists the file paths, IDs, terms and heading layout that every chapter follows. If you are an AI agent, read [docs/agents/maintain-this-repo.md](docs/agents/maintain-this-repo.md) first.
 2. Make your change in a branch and open a pull request.
 3. Run the self-check on your machine before you push: `ruby bin/check-blueprint`. It needs only Ruby, with no gems. CI runs the same script on every pull request, and the pull request merges only when it passes.
 

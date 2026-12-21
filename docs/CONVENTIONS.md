@@ -1,6 +1,6 @@
 # Conventions for writing this repo
 
-This note is for anyone writing a chapter or an example, person or agent. Several chapters are written at the same time, so they must follow the same names, paths and layout. `ruby bin/check-blueprint` checks most of the rules below; CI runs it on every pull request, and a pull request merges only when it passes.
+This note is for anyone writing a chapter or an example, person or agent. An agent reads [the maintaining guide](agents/maintain-this-repo.md) first. Several chapters are written at the same time, so they must follow the same names, paths and layout. `ruby bin/check-blueprint` checks most of the rules below; CI runs it on every pull request, and a pull request merges only when it passes.
 
 ## Source of truth
 

@@ -85,4 +85,4 @@ If these signs are missing, look at the step where the work went wrong and ask w
 
 ## What follows
 
-This is the last chapter. To apply the blueprint with an agent, point the agent at [AGENTS.md](../AGENTS.md). To help improve it, see [CONTRIBUTING.md](../CONTRIBUTING.md).
+This is the last chapter. To apply the blueprint with an agent, point the agent at [AGENTS.md](../AGENTS.md), which sends it to [the applying guide](agents/apply-the-blueprint.md). To help improve it, see [CONTRIBUTING.md](../CONTRIBUTING.md).
