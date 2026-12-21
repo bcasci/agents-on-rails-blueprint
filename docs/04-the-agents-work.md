@@ -2,6 +2,8 @@
 
 This chapter covers the agent session column of the grid: the steps the agent takes from receiving a task to opening a pull request. It has two concepts. The first is the acceptance checklist, which the agent writes before it edits any code; a hook enforces it before a tool runs (Claude Code: PreToolUse). The second is the agent testing its own work at step 4, before it commits and pushes, so that the checks on the pull request rarely find anything new.
 
+The checklist hook belongs to the first stage of the order in [chapter 10](10-getting-started.md#the-order-to-build-in); testing its own work, with a REVIEW.md, belongs to the next stage.
+
 Together they give the agent a clear target and a way to confirm it reached that target. The later columns check the same work again, but each finds less when these two steps are done well.
 
 ## Acceptance checklist before any edit
@@ -105,6 +107,8 @@ Two cases from Boswell show the kind of problem this step catches. First, a chan
 - **Which reviews run.** Choose the reviews the agent runs before a push. Boswell runs the code review step of CI's review, the same script, given the pull request's draft description, so the local review judges the code by the same REVIEW.md. The count of the acceptance checklist and the line-by-line check against the requirements run only in CI; the push script counts the checklist too. If your CI has no review yet, start with a review against REVIEW.md alone. The REVIEW.md template is with the review in CI, in [examples/ci-and-pull-request/review-by-second-agent/](../examples/ci-and-pull-request/review-by-second-agent/REVIEW.template.md); chapter [07](07-ci-and-pull-request.md#review-by-a-second-agent) explains it.
 
 ### Add your own
+
+None of these three is needed on day one. Chapter [10](10-getting-started.md#later-when-the-repo-shows-the-need) says when each is worth adding.
 
 - **A check for repeated database queries.** A tool such as Bullet or Prosopite reports a query that runs once per row of a list. Run it in the test suite so the agent sees the report before it pushes. A starter that uses Prosopite, with the failure an agent sees, is in [examples/agent-session/agent-tests-own-work/](../examples/agent-session/agent-tests-own-work/README.md#turning-on-the-check-for-repeated-queries). It fails any test in which a query repeats, and the failure names the query, the line that ran it and a likely fix.
 - **Mutation testing.** A mutation testing tool changes the code one small step at a time and runs the tests after each change. A change the tests do not notice shows a missing test. It is slow, so Boswell's agent runs it before the push only on the lines the change touched, and puts the result in the pull request description as advice that blocks nothing.
