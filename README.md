@@ -39,7 +39,7 @@ If you are a person, read the chapters in order. Each one is short.
 1. [Principles](docs/01-principles.md): the five ideas behind the design, and the mistakes that led to them.
 2. [The grid](docs/02-the-grid.md): how to read the diagram, the plain name of each moment, and the concepts placed on it.
 3. Instructions the agent reads first (coming soon)
-4. The agent's work and the acceptance checklist (coming soon)
+4. [The agent's work and the acceptance checklist](docs/04-the-agents-work.md): the acceptance checklist the agent writes before any edit, and how it tests its own work before pushing.
 5. Agent hooks (coming soon)
 6. Git hooks (coming soon)
 7. CI and the pull request (coming soon)
