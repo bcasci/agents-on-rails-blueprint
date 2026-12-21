@@ -1,23 +1,29 @@
-# Run using bin/ci
+# config/ci.rb: a starter. Rails' bin/ci runs this file. Instead of its own list of steps, it reads
+# the `ci` steps of config/checks.yml, the list the git hooks also use, and gives each one to Rails as
+# a step. bin/checks runs the step, so its output goes to tmp/checks/ and the screen stays short.
+# Every step runs and the run fails at the end, as in Rails; a failed fail_fast step stops it.
+#
+#   bin/ci                  every group, in the order the list first names them
+#   bin/ci --group NAME     only the steps of that group, so CI can run the groups side by side
+#
+# A step's group is its `group` key. A step without one is in the group "checks".
+require "yaml"
+
+CHECKS = YAML.load_file(File.expand_path("checks.yml", __dir__)).fetch("steps")
+  .select { |check| check.fetch("when").include?("ci") }
+  .group_by { |check| check.fetch("group", "checks") }
+
+group = ARGV[1] if ARGV[0] == "--group"
+# bin/ci is a command line script, so it stops with a message when it is called wrongly.
+# standard:disable Rails/Exit
+abort "bin/ci: run it alone, or with --group NAME. The groups: #{CHECKS.keys.join(", ")}." unless
+  ARGV.empty? || CHECKS.key?(group)
+# standard:enable Rails/Exit
+STEPS = group ? CHECKS[group] : CHECKS.values.flatten
 
 CI.run do
-  step "Setup", "bin/setup --skip-server"
-
-  step "Style: Ruby", "bin/rubocop"
-
-  step "Security: Gem audit", "bin/bundler-audit"
-  step "Security: Brakeman code analysis", "bin/brakeman --quiet --no-pager --exit-on-warn --exit-on-error"
-  step "Tests: Rails", "bin/rails test"
-  step "Tests: Seeds", "env RAILS_ENV=test bin/rails db:seed:replant"
-
-  # Optional: Run system tests
-  # step "Tests: System", "bin/rails test:system"
-
-  # Optional: set a green GitHub commit status to unblock PR merge.
-  # Requires the `gh` CLI and `gh extension install basecamp/gh-signoff`.
-  # if success?
-  #   step "Signoff: All systems go. Ready for merge and deploy.", "gh signoff"
-  # else
-  #   failure "Signoff: CI failed. Do not merge or deploy.", "Fix the issues and try again."
-  # end
+  STEPS.each do |check|
+    step check.fetch("name"), "bin/checks", "ci", check.fetch("name")
+    break if check["fail_fast"] && !success?
+  end
 end

@@ -1,115 +1,68 @@
-name: CI
+# .github/workflows/ci.yml: runs bin/ci on every push to a pull request and posts one status, named
+# "ci", on the pull request's latest commit. The list of checks is config/checks.yml, not this file.
+name: ci
 
 on:
   pull_request:
-  push:
-    branches: [ main ]
+    types: [opened, synchronize, reopened]
+
+# A newer push cancels the run of the older commit.
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 jobs:
-  scan_ruby:
+  ci:
     runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v6
-
-      - name: Set up Ruby
-        uses: ruby/setup-ruby@v1
-        with:
-          bundler-cache: true
-
-      - name: Scan for common Rails security vulnerabilities using static analysis
-        run: bin/brakeman --no-pager
-      
-      - name: Scan for known security vulnerabilities in gems used
-        run: bin/bundler-audit
-      
-  lint:
-    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      statuses: write
     env:
-      RUBOCOP_CACHE_ROOT: tmp/rubocop
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # The pull request's latest commit. github.sha is GitHub's test merge, not the commit that was pushed.
+      SHA: ${{ github.event.pull_request.head.sha }}
+      STATUS_PATH: repos/${{ github.repository }}/statuses/${{ github.event.pull_request.head.sha }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v6
+      - name: Post ci pending
+        run: gh api --silent "$STATUS_PATH" -f state=pending -f context=ci -f description="Running bin/ci" -f target_url="$RUN_URL"
 
-      - name: Set up Ruby
-        uses: ruby/setup-ruby@v1
-        with:
-          bundler-cache: true
-
-      - name: Prepare RuboCop cache
-        uses: actions/cache@v4
-        env:
-          DEPENDENCIES_HASH: ${{ hashFiles('.ruby-version', '**/.rubocop.yml', '**/.rubocop_todo.yml', 'Gemfile.lock') }}
-        with:
-          path: ${{ env.RUBOCOP_CACHE_ROOT }}
-          key: rubocop-${{ runner.os }}-${{ env.DEPENDENCIES_HASH }}-${{ github.ref_name == github.event.repository.default_branch && github.run_id || 'default' }}
-          restore-keys: |
-            rubocop-${{ runner.os }}-${{ env.DEPENDENCIES_HASH }}-
-
-      - name: Lint code for consistent style
-        run: bin/rubocop -f github
-
-  test:
-    runs-on: ubuntu-latest
-
-    # services:
-    #  redis:
-    #    image: valkey/valkey:8
-    #    ports:
-    #      - 6379:6379
-    #    options: --health-cmd "redis-cli ping" --health-interval 10s --health-timeout 5s --health-retries 5
-    steps:
+      # Image processing in the tests needs libvips (from the workflow rails new generated).
       - name: Install packages
         run: sudo apt-get update && sudo apt-get install --no-install-recommends -y libvips
 
-      - name: Checkout code
-        uses: actions/checkout@v6
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ env.SHA }}
 
-      - name: Set up Ruby
-        uses: ruby/setup-ruby@v1
+      - uses: ruby/setup-ruby@v1
         with:
           bundler-cache: true
 
-      - name: Run tests
-        env:
-          RAILS_ENV: test
-          # RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
-          # REDIS_URL: redis://localhost:6379/0
-        run: bin/rails db:test:prepare test
+      # The same command the agent runs. No list of checks lives in this file.
+      - name: Run bin/ci
+        id: ci
+        run: bin/ci
 
-  system-test:
-    runs-on: ubuntu-latest
-
-    # services:
-    #  redis:
-    #    image: valkey/valkey:8
-    #    ports:
-    #      - 6379:6379
-    #    options: --health-cmd "redis-cli ping" --health-interval 10s --health-timeout 5s --health-retries 5
-    steps:
-      - name: Install packages
-        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y libvips
-
-      - name: Checkout code
-        uses: actions/checkout@v6
-
-      - name: Set up Ruby
-        uses: ruby/setup-ruby@v1
-        with:
-          bundler-cache: true
-
-      - name: Run System Tests
-        env:
-          RAILS_ENV: test
-          # RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
-          # REDIS_URL: redis://localhost:6379/0
-        run: bin/rails db:test:prepare test:system
-
-      - name: Keep screenshots from failed system tests
+      # Each step's output, for reading the exact findings of a failed step.
+      - name: Keep the check reports
+        if: always()
         uses: actions/upload-artifact@v4
-        if: failure()
         with:
-          name: screenshots
-          path: ${{ github.workspace }}/tmp/screenshots
+          name: checks
+          path: tmp/checks
           if-no-files-found: ignore
+
+      # Posted whatever happened above. A cancelled run posts error, so the status never stays pending.
+      - name: Post ci result
+        if: always()
+        env:
+          OUTCOME: ${{ steps.ci.outcome }}
+        run: |
+          case "$OUTCOME" in
+            success)   state=success description="Every check passed" ;;
+            cancelled) state=error   description="Cancelled, usually by a newer push" ;;
+            *)         state=failure description="A check failed: see the run" ;;
+          esac
+          gh api --silent "$STATUS_PATH" -f state="$state" -f context=ci -f description="$description" -f target_url="$RUN_URL"

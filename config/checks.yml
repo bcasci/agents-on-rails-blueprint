@@ -1,0 +1,70 @@
+# config/checks.yml: the one list of every check this repo runs. bin/checks reads it, the git hooks
+# (.githooks/) run its commit and push steps, and bin/ci (through config/ci.rb) runs its ci steps,
+# locally and in GitHub Actions. Add a check by adding a step here; the hooks and the workflow need no change.
+#
+# Each step:
+#   name:      a short name. Its output goes to tmp/checks/<name>.<format> or tmp/checks/<name>.log.
+#   command:   the command and its arguments, as you would type them.
+#   when:      the moments it runs at: commit, push, ci.
+#   files:     optional. Patterns such as "*.rb". At commit and push the step runs only when a changed
+#              file matches, and gets those files as arguments. In CI it checks the whole repo.
+#   output:    optional. The tool's own structured report.
+#     format:  the report's file extension: json, sarif, ...
+#     args:    the arguments that make the tool write it. {output} is replaced by the report's path.
+#   group:     optional. The group the step runs in on CI (bin/ci --group NAME). Without it: "checks".
+#   fail_fast: optional. true stops the run when this step fails. Otherwise every step runs, and the
+#              run fails at the end.
+
+steps:
+  # Installs gems and prepares the databases. Every later step needs it, so a failure stops the run.
+  - name: setup
+    command: bin/setup --skip-server
+    when: [ci]
+    fail_fast: true
+
+  - name: standardrb
+    command: bin/standardrb --force-exclusion
+    files: ["*.rb", "*.rake", "Gemfile", "Rakefile", "config.ru"]
+    when: [commit, push, ci]
+    output:
+      format: json
+      args: --format json --out {output}
+
+  # StandardRB skips hidden folders when it checks the whole repo, and it has no setting to add one.
+  # This step checks the agent hooks in CI. At commit and push the step above gets them by name.
+  - name: standardrb-hooks
+    command: bin/standardrb --force-exclusion .claude/hooks
+    when: [ci]
+    output:
+      format: json
+      args: --format json --out {output}
+
+  # `check` must be given: bin/bundler-audit adds config/bundler-audit.yml only for `check` or no arguments.
+  - name: bundler-audit
+    command: bin/bundler-audit check
+    when: [ci]
+    output:
+      format: json
+      args: --format json --output {output}
+
+  - name: brakeman
+    command: bin/brakeman --quiet --no-pager --exit-on-warn --exit-on-error
+    when: [ci]
+    output:
+      format: sarif
+      args: --format sarif --output {output}
+
+  - name: tests
+    command: bin/rails db:test:prepare test
+    when: [ci]
+
+  - name: seeds
+    command: env RAILS_ENV=test bin/rails db:seed:replant
+    when: [ci]
+
+  # The system tests that the generated workflow ran. Left out while test/system/ does not exist:
+  # bin/rails test:system fails with a LoadError when the folder is missing. Turn it on with the
+  # first system test, and add the Chrome setup to .github/workflows/ci.yml.
+  # - name: system-tests
+  #   command: bin/rails db:test:prepare test:system
+  #   when: [ci]

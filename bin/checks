@@ -1,0 +1,159 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# bin/checks: a starter. It runs the steps listed in config/checks.yml. Needs only Ruby, no gems.
+#
+#   bin/checks commit   the steps for `commit`, on the staged files. The pre-commit hook runs this.
+#   bin/checks push     the steps for `push`, on the commits being pushed. The pre-push hook runs this.
+#   bin/checks ci       the steps for `ci`, on the whole repo.
+#   bin/checks ci NAME  only the step with that name. Rails' bin/ci runs each `ci` step this way.
+#
+# Every step that applies runs, so one run reports every problem. A failed step marked `fail_fast`
+# stops the run. Each step writes its output to tmp/checks/; the screen shows pass or fail and the file.
+#
+# Exit: 0 every step passed or was skipped; 1 a step failed; 2 the command or config/checks.yml is wrong.
+
+require "fileutils"
+require "open3"
+require "shellwords"
+require "tmpdir"
+require "yaml"
+
+MODES = %w[commit push ci].freeze
+NEXT_STEP = {
+  "commit" => "fix them, stage the fixes, and commit again",
+  "push" => "commit the fixes, then push again",
+  "ci" => "fix them and run bin/checks ci again"
+}.freeze
+
+def usage(message)
+  warn "bin/checks: #{message}"
+  exit 2
+end
+
+def git(*args, dir:, env: {})
+  out, status = Open3.capture2(env, "git", *args, chdir: dir)
+  usage("git #{args.join(" ")} failed") unless status.success?
+  out
+end
+
+# --- What to check ---------------------------------------------------------------------------------
+# Each target is a folder to run the steps in, and the changed files (nil means the whole repo).
+# Commit and push run in a copy of the committed content, so an unstaged edit cannot pass or fail them.
+
+def copy_of(root, index_env)
+  dir = Dir.mktmpdir("checks")
+  at_exit { FileUtils.rm_rf(dir) }
+  git("checkout-index", "-a", "--prefix=#{dir}/", dir: root, env: index_env)
+  dir
+end
+
+def changed(*range, root:, env: {})
+  git("diff", "--name-only", "-z", "--diff-filter=ACMR", *range, dir: root, env: env).split("\0")
+end
+
+def targets(mode, root)
+  case mode
+  when "ci" then [[root, nil]]
+  when "commit" then [[copy_of(root, {}), changed("--cached", root: root)]]
+  when "push"
+    # git gives the pre-push hook one line per branch: local ref, local commit, remote ref, remote commit.
+    lines = $stdin.tty? ? [] : $stdin.read.lines
+    commits = lines.map { |line| line.split[1] }.reject { |sha| sha.nil? || sha.match?(/\A0+\z/) }
+    commits = [git("rev-parse", "HEAD", dir: root).strip] if lines.empty?
+    commits.map do |sha|
+      base, status = Open3.capture2("git", "merge-base", "origin/main", sha, chdir: root)
+      usage("#{sha[0, 7]} shares no history with origin/main. Run git fetch origin main, or rebase onto main.") unless status.success?
+      index = { "GIT_INDEX_FILE" => File.join(Dir.mktmpdir("checks-index"), "index") }
+      git("read-tree", sha, dir: root, env: index)
+      [copy_of(root, index), changed(base.strip, sha, root: root)]
+    end
+  end
+end
+
+# --- The steps -------------------------------------------------------------------------------------
+
+def load_steps(dir, mode)
+  path = File.join(dir, "config/checks.yml")
+  usage("config/checks.yml is missing") unless File.exist?(path)
+  steps = YAML.safe_load_file(path).fetch("steps")
+  steps.each do |step|
+    usage("each step needs a name, a command and a `when` list: #{step.inspect}") unless
+      step["name"].to_s.match?(/\A[\w-]+\z/) && step["command"].is_a?(String) && step["when"].is_a?(Array)
+    usage("step #{step["name"]}: `when` takes #{MODES.join(", ")}") unless (step["when"] - MODES).empty?
+  end
+  steps.select { |step| step["when"].include?(mode) }
+rescue Psych::Exception, KeyError, NoMethodError => e
+  usage("config/checks.yml cannot be read: #{e.message}")
+end
+
+def run_step(step, dir, files, out_dir, env)
+  name = step["name"]
+  Dir.glob(File.join(out_dir, "#{name}.*")).each { |old| File.delete(old) }
+  command = Shellwords.split(step["command"])
+  log = File.join(out_dir, "#{name}.log")
+  report = nil
+  if (output = step["output"])
+    report = File.join(out_dir, "#{name}.#{output.fetch("format")}")
+    args = Shellwords.split(output["args"].to_s)
+    to_stdout = args.none? { |arg| arg.include?("{output}") }
+    command += args.map { |arg| arg.gsub("{output}", report) }
+  end
+  command += files if files && step["files"]
+
+  stdout, stderr, status = Open3.capture3(env, *command, chdir: dir)
+  if report && to_stdout
+    File.write(report, stdout)
+    File.write(log, stderr)
+  else
+    File.write(log, stdout + stderr)
+  end
+  shown = report && File.size?(report) ? report : log
+  [status.success?, shown]
+rescue SystemCallError => e
+  File.write(log, "could not run #{step["command"]}: #{e.message}\n")
+  [false, log]
+end
+
+# --- The run ---------------------------------------------------------------------------------------
+
+mode, only = ARGV
+usage("say when the checks run: bin/checks #{MODES.join("|")} [step name]") unless MODES.include?(mode)
+root = git("rev-parse", "--show-toplevel", dir: Dir.pwd).strip
+out_dir = File.join(root, "tmp/checks")
+FileUtils.mkdir_p(out_dir)
+env = File.exist?(File.join(root, "Gemfile")) ? { "BUNDLE_GEMFILE" => File.join(root, "Gemfile") } : {}
+
+passed = []
+failed = []
+skipped = 0
+targets(mode, root).each do |dir, changed_files|
+  steps = load_steps(dir, mode)
+  steps = steps.select { |step| step["name"] == only } if only
+  usage("no #{mode} step is named #{only}") if steps.empty? && only
+  steps.each_with_index do |step, i|
+    files = changed_files && step["files"] &&
+            changed_files.select { |f| Array(step["files"]).any? { |p| File.fnmatch?(p, f, File::FNM_EXTGLOB) } }
+    if files&.empty?
+      puts format("skip  %-20s no changed file matches %s", step["name"], Array(step["files"]).join(" "))
+      skipped += 1
+      next
+    end
+
+    ok, shown = run_step(step, dir, files, out_dir, env)
+    puts format("%-4s  %-20s %s", ok ? "pass" : "FAIL", step["name"], shown.delete_prefix("#{root}/"))
+    (ok ? passed : failed) << step["name"]
+    next if ok || !step["fail_fast"]
+
+    steps.drop(i + 1).each { |rest| puts format("stop  %-20s not run: #{step["name"]} failed and is fail_fast", rest["name"]) }
+    break
+  end
+end
+
+if failed.empty?
+  puts "bin/checks #{mode}: #{passed.size} passed, #{skipped} skipped."
+  exit 0
+end
+puts "bin/checks #{mode}: #{failed.size} of #{passed.size + failed.size} failed (#{failed.join(", ")}). " \
+     "Read the files above, then #{NEXT_STEP[mode]}."
+exit 1
