@@ -20,6 +20,7 @@ name, built from that version of the blueprint. A pull request adds its entry un
 - A starter check for numbers that only improve, `check-limits`. It gives the expected answer for all 17 cases of `cases.yml`, and fails a change that loosens or removes a limit.
 - A working generator library in [examples/agent-session/generator-library/](https://github.com/bcasci/agents-on-rails-blueprint/tree/main/examples/agent-session/generator-library): a model, a test file and a custom linter rule. The files they make cite your rules and mark each decision the agent must still make. A citation of a rule that does not exist stops the generator before it writes a file, and a check fails while a mark remains.
 - Two working agent hooks. One refuses a new file that a generator should make, from the `generators` section of `config/harness.yml`. The other refuses unsafe commands, with a marked place for your own refusals. Version 0.1.0 had only excerpts of Boswell's.
+- Two list items in `grid.yml` load as one item each. A comma outside quotes had split each in two, and `bin/check-blueprint` now fails on that.
 
 ## [0.1.0] - 2026-12-21
 

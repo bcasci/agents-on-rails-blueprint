@@ -60,6 +60,11 @@ class CheckBlueprintTest < Minitest::Test
     assert_fails_with("names an unknown concept merge-rule")
   end
 
+  def test_a_list_item_split_at_a_comma_fails
+    edit("grid.yml") { _1.sub('["extra reviewers, such as a security review"]', "[extra reviewers, such as a security review]") }
+    assert_fails_with('add_your_own has an item split at a comma, "such as a security review"')
+  end
+
   def test_a_written_chapter_that_is_missing_fails
     File.delete(File.join(@dir, "docs/03-instructions.md"))
     assert_fails_with("docs/03-instructions.md: is missing")

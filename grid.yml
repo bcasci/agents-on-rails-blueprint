@@ -123,7 +123,7 @@ concepts:
     chapter: the-agents-work
     keep_as_is: The agent writes the acceptance checklist before editing code. A hook refuses file edits until the checklist has at least one line.
     set_for_your_repo: [where the checklist is stored, what counts as proof]
-    add_your_own: [extra required lines, such as a summary of the result or notes from manual testing]
+    add_your_own: ["extra required lines, such as a summary of the result or notes from manual testing"]
     boswell_example: [.claude/hooks/pre-edit-done-criteria.rb]
     rule_with_examples: examples/agent-hooks/acceptance-checklist-first/
 
@@ -199,7 +199,7 @@ concepts:
     chapter: ci-and-pull-request
     keep_as_is: In CI, a script confirms that every line of the acceptance checklist is ticked. Then a separate AI agent judges each line against the requirements and reviews the code against REVIEW.md. It posts the second status.
     set_for_your_repo: [what REVIEW.md says blocks a merge]
-    add_your_own: [extra reviewers, such as a security review]
+    add_your_own: ["extra reviewers, such as a security review"]
     boswell_example: [.github/workflows/review.yml, REVIEW.md]
 
   - id: merge-rules
