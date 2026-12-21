@@ -8,5 +8,5 @@ Examples for the section [One command runs every check](../../../docs/07-ci-and-
 | [checks](checks) | A starter `bin/checks`, in plain Ruby with no gems: `bin/checks commit` and `bin/checks push` run the steps for that moment, for the git hooks, and `bin/checks ci NAME` runs one `ci` step, for `bin/ci`; writes each step's output to `tmp/checks/`, and exits 0, 1 or 2. `test/checks_runner_test.rb`, at the root of this repo, proves it. |
 | [ci](ci) | `bin/ci` as Rails 8.1 generates it, unchanged. It runs `config/ci.rb`. |
 | [ci.rb](ci.rb) | A starter `config/ci.rb`. It reads the `ci` steps of the `checks` section of `config/harness.yml` and gives each to Rails as a step that runs `bin/checks ci NAME`, so `bin/ci` and the git hooks share one list. `bin/ci --group NAME` runs only the steps whose `group` is NAME, so CI can run groups as separate jobs. |
-| [ci.yml](ci.yml) | A starter GitHub Actions workflow. It runs `bin/ci` on every push to a pull request and posts one status named `ci` on the latest commit. |
+| [ci.yml](ci.yml) | A starter GitHub Actions workflow. It runs `bin/ci` on every push to a pull request and to `main`, and posts one status named `ci` on the commit it checked. |
 | [boswell-ci-result.yml](boswell-ci-result.yml) | An excerpt from Boswell's workflow: the last job, which waits for every group of checks and then posts the single status. |

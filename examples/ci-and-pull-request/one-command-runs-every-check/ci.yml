@@ -1,5 +1,5 @@
-# .github/workflows/ci.yml: a starter. It runs bin/ci on every push to a pull request and posts
-# one status, named "ci", on the pull request's latest commit. The merge rules read that status.
+# .github/workflows/ci.yml: a starter. It runs bin/ci on every push to a pull request and to main,
+# and posts one status, named "ci", on the commit it checked. The merge rules read that status.
 # Replace "ci" with your own name, and use the same name in the merge script.
 # To run the groups of the checks in config/harness.yml side by side, make one job per group that runs
 # bin/ci --group <name>, and post the status from a last job that needs them all (see boswell-ci-result.yml).
@@ -8,10 +8,12 @@ name: ci
 on:
   pull_request:
     types: [opened, synchronize, reopened]
+  push:
+    branches: [main]
 
-# A newer push cancels the run of the older commit.
+# A newer push to a pull request cancels the run of the older commit. Each commit on main gets its own run.
 concurrency:
-  group: ci-${{ github.event.pull_request.number }}
+  group: ci-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
 
 jobs:
@@ -23,15 +25,16 @@ jobs:
       statuses: write
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      # The pull request's latest commit. github.sha is GitHub's test merge, not the commit the agent pushed.
-      SHA: ${{ github.event.pull_request.head.sha }}
-      STATUS_PATH: repos/${{ github.repository }}/statuses/${{ github.event.pull_request.head.sha }}
+      # On a pull request, its latest commit: there, github.sha is GitHub's test merge, not the commit the
+      # agent pushed. On main, github.sha is the pushed commit.
+      SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      STATUS_PATH: repos/${{ github.repository }}/statuses/${{ github.event.pull_request.head.sha || github.sha }}
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
       - name: Post ci pending
         run: gh api --silent "$STATUS_PATH" -f state=pending -f context=ci -f description="Running bin/ci" -f target_url="$RUN_URL"
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ env.SHA }}
 
@@ -64,7 +67,7 @@ jobs:
       # (gh run download <run id> -n checks).
       - name: Keep the reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: checks
           path: tmp/checks/
