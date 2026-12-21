@@ -32,6 +32,8 @@ jobs:
         run: gem install rubocop:1.91.0 standard:1.57.0 --no-document
       - name: Test the example linter rules
         run: ruby test/custom_linter_rules_test.rb
+      - name: Test the starter check of approved exceptions
+        run: ruby test/check_exceptions_test.rb
       - name: Test the starter review workflow
         run: ruby test/review_workflow_test.rb
       - name: Test the starter merge script

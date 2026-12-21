@@ -49,7 +49,7 @@ These are the words the blueprint uses, with the meaning it gives them. Every ch
 - **Flaky test**: a test that fails and passes on the same code, so its failures cannot be trusted.
 - **Dead code**: code that nothing calls any more. Tools that look for it can only guess in Rails, because Rails often calls methods by names built while the app runs.
 - **Mutation testing**: a way to test the tests. A tool makes one small deliberate bug at a time and runs the tests; a bug that no test catches points at a missing test.
-- **Exception (to a finding)**: a finding kept on purpose, recorded with a reason and an end date. After the date, the finding counts again.
+- **Exception (to a finding)**: a finding kept on purpose, such as one file that breaks one custom linter rule. The owner approves it as an entry in the `exceptions` section of the harness file, with a reason and an end date. After the date, the finding counts again.
 
 ## Words we do not use
 

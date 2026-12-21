@@ -21,6 +21,7 @@ It has two kinds of readers. People read the README and the chapters to understa
 | [examples/](../../examples/) | Excerpts from Boswell, templates, configuration snippets and the four rules with example inputs, in `examples/<column id>/<concept id>/`. |
 | [bin/check-blueprint](../../bin/check-blueprint) | The self-check, which keeps the documents consistent with grid.yml and confirms that the files in deliverables.yml exist. Its tests are in `test/check_blueprint_test.rb`. |
 | `test/custom_linter_rules_test.rb` | Runs the tests of the example linter rules, and proves that RuboCop, StandardRB and Herb load them. |
+| `test/check_exceptions_test.rb` | Tests of the starter check of approved exceptions, with RuboCop, StandardRB and Herb. |
 | `test/acceptance_checklist_hook_test.rb`, `test/stop_hook_test.rb` | Tests of the two starter agent hooks, which are working code. They run every case of the hook's `cases.yml`. `test/agent_hook_test_case.rb` holds what they share. |
 | `test/checks_runner_test.rb` | Tests of the starter checks runner, the starter `config/harness.yml` it reads, and the starter git hooks, which are working code. |
 | `test/review_workflow_test.rb` | Tests of the starter review workflow: it runs the workflow's own steps against a stand-in for GitHub. |
@@ -53,6 +54,7 @@ ruby test/acceptance_checklist_hook_test.rb   # needed when you change that star
 ruby test/stop_hook_test.rb                   # the same, for the stop hook
 ruby test/checks_runner_test.rb     # needed when you change the starter checks runner, harness.yml or git hooks (needs the activesupport gem)
 ruby test/custom_linter_rules_test.rb  # needed when you change the example linter rules (needs the rubocop and standard gems, and Node)
+ruby test/check_exceptions_test.rb  # needed when you change check-exceptions, the example linter rules or harness.yml (the same gems, and Node)
 ruby test/review_workflow_test.rb   # needed when you change review.yml, count-checklist or the pull request template (needs jq)
 ruby test/merge_test.rb             # needed when you change the merge script or count-checklist (needs jq)
 ruby test/weekly_cleanup_test.rb    # needed when you change the weekly cleanup script or its workflow (needs jq)

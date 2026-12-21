@@ -44,10 +44,35 @@ Start from a mistake the agent has made more than once, where the code itself sh
 4. For a Ruby rule, add its file and its entry to `.rubocop_custom.yml`.
 5. If old code already breaks the rule, record those places instead of weakening the rule: see [Numbers that only improve](../../../../docs/06-git-hooks.md#numbers-that-only-improve).
 
+## When a rule must be broken
+
+Sometimes the code is right and the rule does not fit. Then the owner can approve an exception: one file may break one rule until a date. It takes two parts, in one pull request:
+
+1. In the file, the comment that the linter obeys:
+
+   ```ruby
+   customer.save(validate: false) # rubocop:disable Custom/NoValidateFalse
+   ```
+
+   In a template, the comment goes at the end of the line: `<%# herb:disable custom-no-literal-text %>`.
+2. In `config/harness.yml`, the approval. Only the owner merges a change to that file:
+
+   ```yaml
+   exceptions:
+     - check: Custom/NoValidateFalse
+       subject: lib/tasks/import.rake
+       reason: The old system has customers with no name. The import is removed in February.
+       until: 2027-03-01
+   ```
+
+[check-exceptions](../check-exceptions), run in CI, fails when the comment has no such entry. After the end date it fails again and names the exception, until someone fixes the code or the owner renews the entry. No entry can approve a comment that turns off every rule at once, such as `rubocop:disable all`.
+
+The check reads comments. It does not see a rule turned off in the linter's settings, such as `Enabled: false` in `.rubocop_custom.yml`. To close that gap, add `.rubocop_custom.yml` and `.herb.yml` to `owner_files` in `config/harness.yml`; then a new custom rule needs the owner too.
+
 ## What these rules do not do
 
 - They read one file and see only what is written there. SQL held in a variable, or a write inside a method the migration calls, passes.
-- A comment can switch a rule off for one line (`rubocop:disable`, `herb:disable`), and these examples do not prevent that. Boswell has a separate CI check that fails when a change switches off one of its own Ruby rules without the owner's approval.
+- They cannot stop a comment that turns them off (`rubocop:disable`, `herb:disable`). A separate check does that: see "When a rule must be broken" below.
 
 ## Run the tests
 
