@@ -36,5 +36,11 @@ jobs:
         run: ruby test/weekly_cleanup_test.rb
       - name: Test the starter limits check against its cases
         run: ruby test/check_limits_test.rb
+      - name: Test the starter agent hooks
+        run: ruby test/agent_hooks_test.rb
+      - name: Install Rails and SQLite, for the generator library test
+        run: gem install rails:8.1.4.1 sqlite3:2.10.2 --no-document
+      - name: Test the generator library
+        run: ruby test/generator_library_test.rb
       - name: Run the self-check
         run: ruby bin/check-blueprint

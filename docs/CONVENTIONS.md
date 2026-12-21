@@ -29,6 +29,8 @@ The IDs in use:
 | A rule with example inputs | `examples/<column id>/<concept id>/RULE.md` and `cases.yml` in the same folder |
 | The self-check | `bin/check-blueprint`, with its tests in `test/check_blueprint_test.rb` |
 
+The generators for `new-files-from-generators` are the one exception: the agent runs them in its session, so they are in `examples/agent-session/generator-library/`.
+
 The column of a concept is its `column` in grid.yml. For example, the examples for refusing unsafe commands go in `examples/agent-hooks/refuse-unsafe-commands/`.
 
 ## Writing a chapter
@@ -134,3 +136,12 @@ Every case needs a `name`, an `input` and an `expected`. The self-check parses e
 ## Tests of the starter checks runner
 
 The starter `checks` runner, `harness.yml` and `ci.rb` in `examples/ci-and-pull-request/one-command-runs-every-check/`, and the git hooks in `examples/git-hooks/checks-at-commit-and-push/` that call it, are working code. `test/checks_runner_test.rb` commits, pushes and runs `bin/ci`, whole and one group at a time, in a throwaway repo to prove them, and CI runs it. When you change any of them, run `ruby test/checks_runner_test.rb`. It needs the activesupport gem (`gem install activesupport`) for Rails' `bin/ci`.
+
+## Tests of the starter agent hooks and the generator library
+
+These are working code too:
+
+- `test/agent_hooks_test.rb` runs the starter hooks in `examples/agent-hooks/refuse-unsafe-commands/` (with every case in its `cases.yml`) and `examples/agent-hooks/new-files-from-generators/`, the way Claude Code runs them. It needs git.
+- `test/generator_library_test.rb` makes a small Rails app, copies `examples/agent-session/generator-library/` into it, runs the tests that ship with the generators, and generates, migrates and saves a model. It needs the rails and sqlite3 gems.
+
+CI runs both. The example repo has the same hooks and generators: when you change one here, change it there.
