@@ -33,8 +33,8 @@ The opposite mistake is just as common: one long instruction file that tries to 
 
 ### Add your own
 
-- **AGENTS.md files in sub-folders.** A short file in a folder, such as `app/models/AGENTS.md`, lists what to check when the change touches that folder, and points to the standards document for it. Claude Code reads a CLAUDE.md in a sub-folder when it works on files there, so Boswell links each sub-folder's CLAUDE.md to its AGENTS.md, as at the root. Boswell's instructions for writing code also tell the agent to read the AGENTS.md of each folder it changes, which works in any coding tool. Keep each one to a checklist; the explanation stays in the standards document.
-- **Skills.** A skill is a saved set of instructions for a task the agent repeats, such as "change the text the app shows in every language" or "write a commit message". The coding tool loads it when the task comes up, so its steps do not need to sit in the root file.
+- **AGENTS.md files in sub-folders.** A short file in a folder, such as `app/models/AGENTS.md`, lists what to check when the change touches that folder, and points to the standards document for it. Claude Code loads a CLAUDE.md in a sub-folder once it reads or edits another file there, so Boswell links each sub-folder's CLAUDE.md to its AGENTS.md, as at the root. Boswell's instructions for writing code also tell the agent to read the AGENTS.md of each folder it changes, which works in any coding tool. Keep each one to a checklist; the explanation stays in the standards document. Start from [area-AGENTS.template.md](../examples/agent-session/instructions-first/area-AGENTS.template.md).
+- **Skills.** A skill is a saved set of instructions for a task the agent repeats, such as "change the text the app shows in every language" or "write a commit message". The coding tool loads it when the task comes up, so its steps do not need to sit in the root file. Until then the agent sees only the skill's description, so the description must say when to use it. Claude Code looks for a repo's skills in `.claude/skills/<name>/SKILL.md`; for other coding tools this is to be explored. Start from [SKILL.template.md](../examples/agent-session/instructions-first/SKILL.template.md), which has the skill's name, when to use it, its steps and how to tell it worked.
 
 ### In Boswell
 
@@ -56,9 +56,9 @@ bin/rubocop -A          # style auto-fix
 - Create a migration with `bin/rails g migration <Name>`. Never type a version.
 ```
 
-Notice that the commands say how to read their result, not only how to run them: an agent that pipes test output through `tail` can lose the exit code and report a failure as a pass. Claude Code reads CLAUDE.md, not AGENTS.md, so Boswell makes CLAUDE.md a link to AGENTS.md; every coding tool then reads the same file. Boswell generates the standards index from a one-line description at the top of each standards document, so the index never falls out of date. A new repo can write the index by hand until it has a script for that.
+Notice that the commands say how to read their result, not only how to run them: an agent that pipes test output through `tail` can lose the exit code and report a failure as a pass. Boswell makes CLAUDE.md a link to AGENTS.md, so every coding tool reads the same file. Newer versions of Claude Code can read AGENTS.md without the link, but by default only when there is no CLAUDE.md in the folder it was started in or above it. Boswell generates the standards index from a one-line description at the top of each standards document, so the index never falls out of date. A new repo can write the index by hand until it has a script for that.
 
-The folder [examples/agent-session/instructions-first/](../examples/agent-session/instructions-first/) has an AGENTS.md template, a template for a standards document, and excerpts of Boswell's standards index and of one sub-folder AGENTS.md.
+The folder [examples/agent-session/instructions-first/](../examples/agent-session/instructions-first/) has templates for the root AGENTS.md, a sub-folder's AGENTS.md, a standards document and a skill, and excerpts of Boswell's standards index and of one sub-folder AGENTS.md.
 
 ## What follows
 
