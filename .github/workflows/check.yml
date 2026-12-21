@@ -20,6 +20,10 @@ jobs:
           ruby-version: "3.3"
       - name: Test the self-check
         run: ruby test/check_blueprint_test.rb
+      - name: Test the starter acceptance checklist hook
+        run: ruby test/acceptance_checklist_hook_test.rb
+      - name: Test the starter stop hook
+        run: ruby test/stop_hook_test.rb
       - name: Install activesupport, for Rails' bin/ci in the runner test
         run: gem install activesupport -v '~> 8.1.0' --no-document
       - name: Test the starter checks runner and hooks
@@ -28,5 +32,13 @@ jobs:
         run: gem install rubocop:1.91.0 standard:1.57.0 --no-document
       - name: Test the example linter rules
         run: ruby test/custom_linter_rules_test.rb
+      - name: Test the starter review workflow
+        run: ruby test/review_workflow_test.rb
+      - name: Test the starter merge script
+        run: ruby test/merge_test.rb
+      - name: Test the starter weekly cleanup job
+        run: ruby test/weekly_cleanup_test.rb
+      - name: Test the starter limits check against its cases
+        run: ruby test/check_limits_test.rb
       - name: Run the self-check
         run: ruby bin/check-blueprint

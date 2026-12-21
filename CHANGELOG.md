@@ -8,6 +8,16 @@ name, built from that version of the blueprint. A pull request adds its entry un
 
 - Five working custom linter rules in [examples/git-hooks/checks-at-commit-and-push/custom-linter-rules/](https://github.com/bcasci/agents-on-rails-blueprint/tree/main/examples/git-hooks/checks-at-commit-and-push/custom-linter-rules), based on Boswell's. Version 0.1.0 described custom rules but had no working example. Three check Ruby, through RuboCop or StandardRB. Two check ERB templates, through Herb. Each has a test, a message that names the fix, and the document the message points to.
 - Chapter 06 links the examples. Chapter 10 and the guide for AI agents now include a first custom rule in the First stage, so an agent that applies the blueprint proposes one.
+- A working starter of the hook that refuses file edits until the acceptance checklist has a line, `pre-edit-acceptance-checklist.rb`, and a filled-in checklist that shows what a good one looks like.
+- A working starter of the hook that sends the agent back while its work is unfinished, `stop-until-done.rb`. You write one method, `done?`; three real checks are in it as commented code.
+- A starter check that fails a test when a page runs the same database query once per row of a list, in `examples/agent-session/agent-tests-own-work/`. Chapter 09 shows the failure an agent sees.
+- Two new templates in `examples/agent-session/instructions-first/`: an AGENTS.md for one folder, and a skill. Chapter 03 says where Claude Code looks for each, checked against its documentation.
+- The review starter works without a credential: `review.yml` counts the acceptance checklist and posts the `review` status, which says that no agent reviewed the code. The reviewing agent stays in the file, commented out, with the steps to turn it on. Editing the description runs the count again. Pull requests from Dependabot pass without a checklist.
+- A starter `pull_request_template.md` that holds the acceptance checklist.
+- The two workflow files that post the statuses are now rule files, listed under `owner_files`, because GitHub runs the pull request's own copy of them.
+- The merge starter has tests for each refusal, a clear refusal for an old commit and for a pull request that is not open, a marked place for your own conditions, and an answer for Dependabot. It is saved as `bin/merge`, and is now a rule file itself.
+- The weekly cleanup starter runs as it ships: `bin/weekly-cleanup` lists slow tests and approved exceptions past their end date, and keeps them in one GitHub issue. The workflow no longer has blanks to fill in. The step where an agent opens a pull request stays in it, commented out. `weekly-cleanup.template.yml` is now `weekly-cleanup.yml`.
+- A starter check for numbers that only improve, `check-limits`. It gives the expected answer for all 17 cases of `cases.yml`, and fails a change that loosens or removes a limit.
 
 ## [0.1.0] - 2026-12-21
 

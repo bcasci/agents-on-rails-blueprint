@@ -5,8 +5,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/stop-done-loop.rb",
-            "timeout": 1200
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/stop-until-done.rb",
+            "timeout": 60
           }
         ]
       }

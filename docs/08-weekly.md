@@ -33,6 +33,7 @@ These parts of the idea are the same in every repo.
 
 - **What it looks for.** Start with the problems your team already complains about. Common choices are slow test files, flaky tests, the ratio of test code to app code, system tests (tests that drive a browser) as a share of all tests, dead code, copied code, design problems reported by a tool such as reek, and the list of recorded existing problems from your linter. Add a number only when you know what you would do when it crosses its limit.
 - **The limits.** Pick each limit from where the repo is today, not from an ideal, and keep it in the `limits` section of `config/harness.yml`. Boswell flags a test file slower than 60 seconds, a ratio above 1.4 lines of test per line of code, and system tests above 3% of all tests. The ratio of 1.4 is a target, below the limit of 1.65 that fails a change (chapter 06), so the weekly job flags drift before any change fails. Some findings have no fixed limit; the job compares them with last week's numbers and flags only what is new.
+- **When the agent starts.** The measuring needs no AI model and no credential, so you can run it alone from the first week, and a person or an agent works from the issue. The starter workflow keeps the agent's step in comments, with the credential it needs and the steps to turn it on.
 - **How often it runs.** Weekly suits most repos: often enough that each week's list is short, and rarely enough that the cost of the run is small. Boswell runs it on Monday morning, before people start the week.
 - **How many pull requests it opens.** Set a number a person can review in one sitting. Boswell allows at most five a week.
 - **How long an exception lasts.** Boswell gives a flaky test 7 days and anything else at most 90.
@@ -79,7 +80,16 @@ def refusal(files, owner_files)
 end
 ```
 
-Notice that the agent never decides whether a number is too high, and never decides whether its own change may go out. It only decides what to change. The full excerpts, the exceptions file, the skill the agent follows, and a starting workflow with blanks to fill in are in [examples/ci-and-pull-request/weekly-cleanup/](../examples/ci-and-pull-request/weekly-cleanup/).
+Notice that the agent never decides whether a number is too high, and never decides whether its own change may go out. It only decides what to change. The full excerpts, the exceptions file and the skill the agent follows are in [examples/ci-and-pull-request/weekly-cleanup/](../examples/ci-and-pull-request/weekly-cleanup/).
+
+### A starter to run
+
+The same folder has a starter that runs as it is: a measuring script, saved as `bin/weekly-cleanup`, and its workflow. It looks for two things:
+
+- **Slow tests.** It runs the test suite, reads the time of each test, and lists the ones slower than `slow_test_seconds` in the `limits` section of `config/harness.yml` (one second when there is no such limit).
+- **Approved exceptions past their end date**, from the `exceptions` section of the same file. An exception hides its finding up to and including its end date. After that date, both the exception and the finding are listed.
+
+It writes them to one issue that the workflow keeps: the first run with findings opens it, the next run updates it, and a clean run closes it. The job fails only when it could not measure or could not write the issue, never because of a finding. To look for more, add a method that returns a list of findings at the marked place in the script. A second one, for long files, is there in comments.
 
 ## How the rules stay current
 

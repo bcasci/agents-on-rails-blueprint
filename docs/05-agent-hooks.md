@@ -175,9 +175,11 @@ An agent ends its turn when it believes it is done, and it often believes this t
   - **The pull request is merged.** The work is done.
   - **The agent recorded a blocker**, a problem only a person can solve, and reported it.
   - **The same refusal repeats** with no new commit. After a set number of repeats, the hook asks the agent to report what it tried and what stops it, and then lets it stop. Without this, a stuck agent would loop forever.
-- The hook acts only when the agent is working on a change, marked by a small state file that the agent writes when it starts a change (in Boswell, the build skill writes it). A session that is only answering a question is never held.
+- The hook acts only when the agent is working on a change, marked by a small state file that the agent writes when it starts a change (in Boswell, the build skill writes it; in the starter, it is the acceptance checklist file itself). A session that is only answering a question is never held.
 
 The exact rule, with example states and the expected answer for each, is in [examples/agent-hooks/cannot-stop-until-done/](../examples/agent-hooks/cannot-stop-until-done/).
+
+The folder also has a working starter, [stop-until-done.rb](../examples/agent-hooks/cannot-stop-until-done/stop-until-done.rb). It asks one method, `done?`, whether the agent may stop. The exit codes, the message, the recorded blocker and the limit on repeats work as they are. `done?` is a stub that returns true, and it is where you write your own checks. The checks in the list above are there as commented code, ready to uncomment.
 
 ### Set for your repo
 
@@ -187,7 +189,7 @@ The exact rule, with example states and the expected answer for each, is in [exa
 ### Add your own
 
 - **Your own finishing items.** Add them to the same ordered list, each with the sentence that names the next step. Examples: every task of a written plan has its commit (Boswell checks this), the pull request has a required label, a deploy preview was looked at.
-- **Work that is still running.** If the agent can start work that keeps running after its turn ends, such as a second agent or a long test run, let the agent stop while that work runs; its end will wake the agent again. Boswell checks for both.
+- **Work that is still running.** If the agent can start work that keeps running after its turn ends, such as a second agent or a long test run, let the agent stop while that work runs; its end will wake the agent again. Boswell checks for both. Claude Code lists this work in the hook's input, as `background_tasks`, and the starter reads it there.
 
 ### In Boswell
 
@@ -217,7 +219,7 @@ end
 puts JSON.generate({ decision: "block", reason: })
 ```
 
-Notice the split: the hook only decides whether to stop, and a separate script, `check-done`, finds the first unmet item. The agent can run that script itself at any time and get the same answer. Claude Code sets `stop_hook_active` when the agent is continuing because of an earlier refusal, which is how the hook counts repeats. The folder [examples/agent-hooks/cannot-stop-until-done/](../examples/agent-hooks/cannot-stop-until-done/) has the rule, its examples, an excerpt of `check-done` and the settings entry.
+Notice the split: the hook only decides whether to stop, and a separate script, `check-done`, finds the first unmet item. The agent can run that script itself at any time and get the same answer. Claude Code sets `stop_hook_active` when the agent is continuing because of an earlier refusal, which is how the hook counts repeats. The folder [examples/agent-hooks/cannot-stop-until-done/](../examples/agent-hooks/cannot-stop-until-done/) has the rule, its examples, the starter hook, an excerpt of `check-done` and the settings entry.
 
 ## What follows
 
