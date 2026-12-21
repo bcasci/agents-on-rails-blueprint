@@ -20,7 +20,7 @@ A commit hook alone has a gap. Some git commands create commits without running 
 ### Keep as is
 
 - **A commit hook checks what is being committed.** It runs on the staged files only, meaning the changes the agent has marked with `git add` for this commit. That keeps it fast enough to run on every commit. It reads a copy of the staged content, not the files on disk, so an edit that is not part of the commit cannot make it pass or fail.
-- **A push hook checks everything being pushed.** For each branch pushed, it runs the same checks over all files changed since the branch left the main branch. This is the same range CI looks at.
+- **A push hook checks everything being pushed.** For each branch pushed, it runs the same checks over all files changed since the branch left the main branch.
 - **The checks are steps in one list, and every step runs.** The hooks hold no checks of their own. Each one is a single line that calls `bin/checks` with the moment, `commit` or `push`. `bin/checks` reads the same list of steps that `bin/ci` runs in CI (chapter [07](07-ci-and-pull-request.md#one-command-runs-every-check)), and each step says which kinds of files it checks, such as Ruby files for RuboCop or ERB templates for the ERB linter. A step with no matching file changed is skipped, and says so. Every other step runs, even after one fails, so one commit reports every problem; the run fails at the end. A step marked to stop the run on failure is the only exception.
 - **The hooks are part of the repo.** They live in a folder in the repo, such as `.githooks/`, so they are reviewed and versioned like any other code.
 - **The hooks are turned on everywhere the agent works.** git does not install hooks when a repo is cloned. Each copy must run `git config core.hooksPath .githooks` once. The setup script runs it for people, and an agent hook runs it each time a session starts (Claude Code: SessionStart), so every agent session has the hooks, even in a fresh copy. This is the "Session starts" box of the agent hooks column.
@@ -67,7 +67,7 @@ while read -r _ local _ _; do
 done
 ```
 
-Notice that the push hook has no linters of its own. The commit hook is the one list of what runs, so a linter added there is checked at both moments. Boswell's commit hook runs RuboCop, Herb, i18n-tasks and Prettier, and lints the written requirements (specs) that the agent writes in Markdown. It copies the staged files to a temporary folder first, so the linters never see an unstaged edit.
+Notice that the push hook has no linters of its own. The commit hook is the one list of what runs, so a linter added there is checked at both moments. Boswell's commit hook runs RuboCop, Herb, a check that each translation has its Spanish twin, i18n-tasks and Prettier, and lints the written requirements (specs) that the agent writes in Markdown. Unlike the blueprint's starter, it stops at the first linter that fails. It copies the staged files to a temporary folder first, so the linters never see an unstaged edit.
 
 The folder [examples/git-hooks/checks-at-commit-and-push/](../examples/git-hooks/checks-at-commit-and-push/) has the two one-line hooks to copy (the list of steps and the command that runs them are with chapter [07](07-ci-and-pull-request.md#one-command-runs-every-check)), the setup line in the three places it belongs, how to load your own linter rules, and the Boswell files these come from.
 

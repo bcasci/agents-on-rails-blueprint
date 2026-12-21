@@ -4,7 +4,7 @@ Examples for the section [Merge rules](../../../docs/07-ci-and-pull-request.md#m
 
 | File | What it is |
 | --- | --- |
-| [merge](merge) | A starter merge script. It merges a pull request only when every required status passes on its latest commit, it changes no rule file, and its branch holds the latest base. Then it merges that exact commit. It never deploys. |
+| [merge](merge) | A starter merge script. It merges a pull request only when every required status passes on its latest commit, its acceptance checklist is finished, it changes no rule file, and its branch holds the latest base. Then it merges that exact commit. It never deploys. |
 | [boswell-build-gh-merge.sh](boswell-build-gh-merge.sh) | An excerpt from Boswell's merge command, which every agent merges through. |
 | [boswell-owner-files.rb](boswell-owner-files.rb) | An excerpt from Boswell: the list of rule files, and the refusal for a pull request that changes one. |
 

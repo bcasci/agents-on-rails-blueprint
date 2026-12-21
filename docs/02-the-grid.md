@@ -22,7 +22,7 @@ Each row is a step in the life of one change. The agent session column lists the
 1. **Session starts.** The agent receives the task: an issue, a written requirement, or a prompt.
 2. **Write the acceptance checklist.** Before editing any code, the agent writes the list of results the change must deliver.
 3. **Build.** The agent writes the code and its tests. New files of chosen kinds come from generators.
-4. **Check.** The agent runs the tests of what it changed, and the same review the pull request will get. A failure sends it back to step 3. Just before the push (step 6), it runs the review again on the final commit. The full CI run, every check in the list, runs in CI after the push (step 7).
+4. **Check.** The agent runs the tests of what it changed, and the same code review the pull request will get. A failure sends it back to step 3. Just before the push (step 6), it runs the review again on the final commit. The full CI run, every check in the list, runs in CI after the push (step 7).
 5. **Commit.** Each delivered line of the checklist is ticked, with proof.
 6. **Push and open a pull request.** The pull request description carries the acceptance checklist.
 7. **Wait for the checks.** If a check fails, the agent fixes the problem and pushes again. If the review finds a problem, the agent fixes it or answers it.

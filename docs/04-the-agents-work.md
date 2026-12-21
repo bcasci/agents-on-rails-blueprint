@@ -94,19 +94,19 @@ Two cases from Boswell show the kind of problem this step catches. First, a chan
 ### Keep as is
 
 - The agent runs the tests of the files it changed after each change, and reads the exit code of the test command for pass or fail.
-- Before every push, the agent runs the review the pull request will get, with the same instructions (REVIEW.md) and on the latest commit. It fixes each blocking finding, or answers it with a reason when a fix would be wrong.
+- Before every push, the agent runs the code review the pull request will get, with the same instructions (REVIEW.md) and on the latest commit. It fixes each blocking finding, or answers it with a reason when a fix would be wrong.
 - A failure sends the agent back to step 3. It does not push work it knows fails.
 - The checks on the pull request still run. Testing its own work makes them faster to pass; it does not replace them.
 
 ### Set for your repo
 
 - **Which tests run.** Choose what the agent runs while it works and what it runs once at the end. Boswell runs only the test files of changed code during the work, plus every test file that mentions text the change touched. The full suite runs in CI, through `bin/ci`, the CI run, on each pushed commit. A small repo can run the full suite every time.
-- **Which reviews run.** Choose the reviews the agent runs before a push. Boswell runs the same script CI runs, given the pull request's draft description, so the local review judges the same acceptance checklist and the same REVIEW.md. If your CI has no review yet, start with a review against REVIEW.md alone. The REVIEW.md template is with the review in CI, in [examples/ci-and-pull-request/review-by-second-agent/](../examples/ci-and-pull-request/review-by-second-agent/REVIEW.template.md); chapter [07](07-ci-and-pull-request.md#review-by-a-second-agent) explains it.
+- **Which reviews run.** Choose the reviews the agent runs before a push. Boswell runs the code review step of CI's review, the same script, given the pull request's draft description, so the local review judges the code by the same REVIEW.md. The count of the acceptance checklist and the line-by-line check against the requirements run only in CI; the push script counts the checklist too. If your CI has no review yet, start with a review against REVIEW.md alone. The REVIEW.md template is with the review in CI, in [examples/ci-and-pull-request/review-by-second-agent/](../examples/ci-and-pull-request/review-by-second-agent/REVIEW.template.md); chapter [07](07-ci-and-pull-request.md#review-by-a-second-agent) explains it.
 
 ### Add your own
 
 - **A check for repeated database queries.** A tool such as Bullet or Prosopite reports a query that runs once per row of a list. Run it in the test suite so the agent sees the report before it pushes.
-- **Mutation testing.** A mutation testing tool changes the code one small step at a time and runs the tests after each change. A change the tests do not notice shows a missing test. It is slow, so Boswell runs it only on the lines the change touched, and reports the result in the pull request as advice that blocks nothing.
+- **Mutation testing.** A mutation testing tool changes the code one small step at a time and runs the tests after each change. A change the tests do not notice shows a missing test. It is slow, so Boswell's agent runs it before the push only on the lines the change touched, and puts the result in the pull request description as advice that blocks nothing.
 - **An agent that tests screens.** A second agent opens each changed screen at desktop and phone sizes, in each state (loaded, empty, many items, an error), and records what it saw with screenshots. Its case numbers can serve as proof on the acceptance checklist, as in the example above.
 
 ### In Boswell

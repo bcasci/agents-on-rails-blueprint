@@ -40,7 +40,7 @@ These parts of the idea are the same in every repo.
 ### Add your own
 
 - **Dependency updates.** A weekly job is a natural place to update gems and JavaScript packages, one small pull request each, with the same checks and the same person merging.
-- **Mutation testing.** A mutation testing tool makes small deliberate bugs in the code, one at a time, such as turning `>` into `>=`, and runs the tests against each one. A deliberate bug that no test catches points at a missing test. It is too slow to run on every change, but running it once a week on the code merged that week is affordable. Boswell does this with Mutineer.
+- **Mutation testing.** A mutation testing tool makes small deliberate bugs in the code, one at a time, such as turning `>` into `>=`, and runs the tests against each one. A deliberate bug that no test catches points at a missing test. Run on the whole repo it is too slow for every change. Boswell's agent runs it on the lines each change touched (chapter [04](04-the-agents-work.md#the-agent-tests-its-own-work)), and the weekly job runs it once on all the code merged that week. Boswell uses Mutineer for both.
 - **Other cleanups.** Anything that drifts slowly fits here: unused translation keys, unused database columns, old feature flags, or the oldest entries in the list of recorded existing problems, cleared one rule at a time.
 - **Report-only jobs.** Some tools are too unsure to act on automatically. Run them on the same schedule and keep their output as a report for a person to read. Boswell also runs its dead-code finder, Debride, in a report-only job an hour before the main job. The main job runs it again and flags only the names that are new since last week.
 
@@ -89,6 +89,13 @@ The rules the agent follows are files in the repo: the instruction files, the st
 2. **Limits and recorded problems only shrink.** Each week the agent may fix the code behind the entries for one linter rule and remove those entries from the list of recorded existing problems, which is not a rule file. It may never add an entry or raise a limit, and it cannot change a rule file at all. Chapter [06 · Git hooks](06-git-hooks.md#numbers-that-only-improve) describes these numbers that only improve.
 3. **Exceptions expire.** Every finding kept on purpose has an end date, and the weekly issue lists every exception with its date. When the date passes, the finding comes back and someone decides again.
 4. **Retired rules are checked for.** When a rule is retired or its wording changes, the old sentence goes on a list of retired sentences, a plain text file in the repo. A check in CI fails when any of them appears in a file in the repo. Without it, an old instruction in a forgotten file can keep steering the agent long after the rule changed.
+
+Boswell also checks its context documents on every change, in CI. This version of the blueprint does not cover those checks yet:
+
+- the standards index still matches what its script generates from each document's description line;
+- each document or section that a custom linter rule cites still exists;
+- each folder's README lists every file in the folder, and no file listed in a file of limits grows past its limit;
+- REVIEW.md says that a change to a context document blocks only on a contradiction between two rules or a broken reference.
 
 None of these change a rule on their own. The cleanup cannot touch the rule files (principle 5 in [Principles](01-principles.md)). When the weekly findings show that a rule itself is wrong, a person changes it, and only the owner merges that change.
 

@@ -44,10 +44,10 @@ Only the agent hooks depend on the coding tool. The table in [the grid chapter](
 The owner is the person responsible for the repo. Once the checks run, the owner stops supervising each step and starts deciding the rules. In Boswell, that work is:
 
 - **Write the tasks.** An issue with clear results gives the agent a clear acceptance checklist. A vague issue gives a vague one.
-- **Own the rule files.** The instruction files, REVIEW.md, the limits, the list of approved exceptions to linter rules, and the agent hooks and git hooks. Only the owner merges a change to them. An agent may propose a change; the owner decides.
+- **Own the rule files.** The instruction files, REVIEW.md, the limits, the list of approved exceptions to linter rules, and the agent hooks and git hooks. Only the owner merges a change to them. (Boswell's own list leaves out the hooks; chapter [07](07-ci-and-pull-request.md#merge-rules) says why that is a gap.) An agent may propose a change; the owner decides.
 - **Decide what blocks.** REVIEW.md says which problems stop a merge. The owner keeps that list short, and moves anything that is only a preference out of it.
 - **Answer blockers.** When the agent records a problem only a person can solve, or reports that it is stuck, the owner answers it. The checks make these reports rare and specific.
-- **Decide when to merge into main and when to deploy.** Boswell's agents merge their own green pull requests into feature branches, and wait for the owner's go-ahead to merge into main. In Boswell, deploying is a separate command that only a person runs.
+- **Decide when to merge into main and when to deploy.** Boswell's agents merge their own green pull requests into feature branches, and wait for the owner's go-ahead to merge into main. In Boswell, deploying is a separate command, and the owner decides when to run it.
 - **Turn repeated findings into checks.** When the review or the owner finds the same problem twice, the owner asks for a check that finds it earlier (principle 1 in [01 · Principles](01-principles.md)).
 
 What the owner no longer does: tell the agent that CI failed, remind it to run the tests, or check that each line of the issue was delivered. The checks do that.
