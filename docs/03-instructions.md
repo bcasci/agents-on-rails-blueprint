@@ -56,7 +56,7 @@ bin/rubocop -A          # style auto-fix
 - Create a migration with `bin/rails g migration <Name>`. Never type a version.
 ```
 
-Notice that the commands say how to read their result, not only how to run them: an agent that pipes test output through `tail` can lose the exit code and report a failure as a pass. Claude Code reads CLAUDE.md, not AGENTS.md, so Boswell makes CLAUDE.md a link to AGENTS.md; every coding tool then reads the same file. The standards index is generated from a one-line description at the top of each standards document, so the index never falls out of date.
+Notice that the commands say how to read their result, not only how to run them: an agent that pipes test output through `tail` can lose the exit code and report a failure as a pass. Claude Code reads CLAUDE.md, not AGENTS.md, so Boswell makes CLAUDE.md a link to AGENTS.md; every coding tool then reads the same file. Boswell generates the standards index from a one-line description at the top of each standards document, so the index never falls out of date. A new repo can write the index by hand until it has a script for that.
 
 The folder [examples/agent-session/instructions-first/](../examples/agent-session/instructions-first/) has an AGENTS.md template, a template for a standards document, and excerpts of Boswell's standards index and of one sub-folder AGENTS.md.
 

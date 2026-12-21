@@ -150,6 +150,19 @@ cases:
       decision: refuse
       message: skip
 
+  - name: a skip inside command substitution
+    input:
+      command: echo $(git commit -n -m wip)
+    expected:
+      decision: refuse
+      message: skip
+  - name: a skip passed to eval
+    input:
+      command: eval "git commit --no-verify -m wip"
+    expected:
+      decision: refuse
+      message: skip
+
   # Allowed
   - name: an ordinary push
     input:
