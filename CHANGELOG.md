@@ -6,6 +6,8 @@ name, built from that version of the blueprint. A pull request adds its entry un
 
 ## [Unreleased]
 
+- Two new templates in `examples/agent-session/instructions-first/`: an AGENTS.md for one folder, and a skill. Chapter 03 says where Claude Code looks for each, checked against its documentation.
+
 ## [0.1.0] - 2026-12-21
 
 The first version.

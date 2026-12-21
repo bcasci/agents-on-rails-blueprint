@@ -32,7 +32,7 @@ These are the words the blueprint uses, with the meaning it gives them. Every ch
 - **Generator**: a command that creates a new file from a template, such as `bin/rails generate`.
 - **Standards document**: a short document about one topic, such as testing or naming, that says how the repo does it. The root instruction file points to an index of them.
 - **Standards index**: one short list of the standards documents, with one line each saying when to read it. The root instruction file points to it.
-- **Root instruction file**: the instruction file at the top of the repo, such as AGENTS.md, that the agent reads when its session starts. Claude Code reads CLAUDE.md, which can be a link to AGENTS.md.
+- **Root instruction file**: the instruction file at the top of the repo, such as AGENTS.md, that the agent reads when its session starts. For Claude Code, make CLAUDE.md a link to AGENTS.md.
 - **Skill**: a saved set of instructions for a task the agent repeats, which the coding tool loads when the task comes up.
 - **Blocker**: a problem only a person can solve, which the agent records and reports. A recorded blocker lets the agent stop before the work is finished.
 - **Owner**: the person responsible for the repo. Some decisions belong only to the owner, including changes to the rule files.
