@@ -14,6 +14,8 @@ Thank you for helping. This blueprint comes from one person's work on one Rails 
 2. Make your change in a branch and open a pull request.
 3. Run the self-check on your machine before you push: `ruby bin/check-blueprint`. It needs only Ruby, with no gems. CI runs the same script on every pull request, and the pull request merges only when it passes.
 
+If your change adds or removes something the blueprint gives its readers, say so in the pull request. [deliverables.yml](deliverables.yml) lists those things, and only the owner merges a change to that list. The self-check fails when a file on it is missing.
+
 ## Writing style
 
 - Write plain, full sentences that say who does what and when.

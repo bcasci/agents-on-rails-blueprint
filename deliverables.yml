@@ -1,0 +1,173 @@
+# What this blueprint promises a reader by the version named below, one entry per promise.
+#
+#   promise: what the reader gets, in one line.
+#   paths:   the files in this repo that deliver it. A working example lists its test too.
+#   issue:   the number of the open issue that delivers the promise, or the rest of it.
+#
+# Each entry has paths, an issue, or both. `ruby bin/check-blueprint` fails when a path is not a file, or
+# when an entry has neither. Once the VERSION file reaches the version below, it also fails while any
+# entry still has an issue, so a version cannot be released with a promise still open.
+#
+# The check sees only that the files exist. It cannot see what is in them, or what is in
+# agents-on-rails-example. So an agent also reads this list back to the owner before each release.
+#
+# Only the owner merges a change to this file. The steps are in docs/agents/maintain-this-repo.md,
+# "The list of deliverables".
+version: 0.2.0
+
+deliverables:
+  # --- The guide ----------------------------------------------------------------------------------
+  - promise: The grid as a diagram, and the same grid as data
+    paths: [docs/grid.svg, grid.yml]
+  - promise: A place to start for people, and one for AI agents with two guides
+    paths: [README.md, AGENTS.md, docs/agents/apply-the-blueprint.md, docs/agents/maintain-this-repo.md]
+  - promise: The principles, each with an example of how Boswell applies it
+    paths: [docs/01-principles.md]
+    issue: 39
+  - promise: For each concept, what to keep, what to set and what to add
+    paths:
+      - docs/02-the-grid.md
+      - docs/03-instructions.md
+      - docs/04-the-agents-work.md
+      - docs/05-agent-hooks.md
+      - docs/06-git-hooks.md
+      - docs/07-ci-and-pull-request.md
+      - docs/08-weekly.md
+  - promise: One agent for each task, explained
+    issue: 36
+  - promise: One recorded change, followed from start to merge
+    paths: [docs/09-one-change.md]
+    issue: 34
+  - promise: The order to build in, with every check the plan placed in it
+    paths: [docs/10-getting-started.md]
+    issue: 37
+  - promise: The numbers that show the setup works, and how to count them
+    issue: 35
+  - promise: The meaning of each term
+    paths: [docs/terms.md]
+
+  # --- The agent session --------------------------------------------------------------------------
+  - promise: Templates for the root AGENTS.md and a standards document
+    paths:
+      - examples/agent-session/instructions-first/AGENTS.template.md
+      - examples/agent-session/instructions-first/standard.template.md
+  - promise: Templates for a sub-folder AGENTS.md and a skill, and one of each at work in the example repo
+    paths:
+      - examples/agent-session/instructions-first/area-AGENTS.template.md
+      - examples/agent-session/instructions-first/SKILL.template.md
+    issue: 31
+  - promise: A generator library whose generators cite your rules
+    paths:
+      - examples/agent-session/generator-library/lib/generators/custom/base.rb
+      - examples/agent-session/generator-library/lib/generators/custom/rule_citation.rb
+      - examples/agent-session/generator-library/lib/generators/custom/model/model_generator.rb
+      - examples/agent-session/generator-library/lib/generators/custom/test_file/test_file_generator.rb
+      - examples/agent-session/generator-library/lib/generators/custom/linter_rule/linter_rule_generator.rb
+      - examples/agent-session/generator-library/bin/check-generator-todos
+      - test/generator_library_test.rb
+  - promise: A check that fails a test when a page repeats a database query
+    paths:
+      - examples/agent-session/agent-tests-own-work/repeated_query_check.rb
+      # This test needs an app with a database, so the example repo's CI runs it.
+      - examples/agent-session/agent-tests-own-work/repeated_query_check_test.rb
+      - examples/agent-session/agent-tests-own-work/repeated-query-failure.txt
+
+  # --- Agent hooks --------------------------------------------------------------------------------
+  - promise: A hook that refuses unsafe commands, its rule and example inputs
+    paths:
+      - examples/agent-hooks/refuse-unsafe-commands/RULE.md
+      - examples/agent-hooks/refuse-unsafe-commands/cases.yml
+      - examples/agent-hooks/refuse-unsafe-commands/pre-bash-guard.rb
+      - examples/agent-hooks/refuse-unsafe-commands/settings.json
+      - test/agent_hooks_test.rb
+  - promise: A hook that refuses a hand-written file that a generator should make
+    paths:
+      - examples/agent-hooks/new-files-from-generators/pre-write-generators.rb
+      - examples/agent-hooks/new-files-from-generators/settings.json
+      - test/agent_hooks_test.rb
+  - promise: A hook that refuses edits until the acceptance checklist has a line, its rule and example inputs
+    paths:
+      - examples/agent-hooks/acceptance-checklist-first/RULE.md
+      - examples/agent-hooks/acceptance-checklist-first/cases.yml
+      - examples/agent-hooks/acceptance-checklist-first/pre-edit-acceptance-checklist.rb
+      - examples/agent-hooks/acceptance-checklist-first/settings.json
+      - test/acceptance_checklist_hook_test.rb
+  - promise: A template for the acceptance checklist, and a filled-in one
+    paths:
+      - examples/agent-hooks/acceptance-checklist-first/acceptance-checklist.template.md
+      - examples/agent-hooks/acceptance-checklist-first/acceptance-checklist.example.md
+  - promise: A hook that sends the agent back while its work is unfinished, its rule and example inputs
+    paths:
+      - examples/agent-hooks/cannot-stop-until-done/RULE.md
+      - examples/agent-hooks/cannot-stop-until-done/cases.yml
+      - examples/agent-hooks/cannot-stop-until-done/stop-until-done.rb
+      - examples/agent-hooks/cannot-stop-until-done/settings.json
+      - test/stop_hook_test.rb
+
+  # --- Git hooks ----------------------------------------------------------------------------------
+  - promise: Git hooks that run the checks at commit and at push, and the setting that turns them on
+    paths:
+      - examples/git-hooks/checks-at-commit-and-push/pre-commit
+      - examples/git-hooks/checks-at-commit-and-push/pre-push
+      - examples/git-hooks/checks-at-commit-and-push/setup.sh
+      - test/checks_runner_test.rb
+  - promise: Custom Ruby linter rules, for RuboCop or StandardRB
+    paths:
+      - examples/git-hooks/checks-at-commit-and-push/custom-linter-rules/lib/rubocop/cop/custom/no_data_change_in_migration.rb
+      - examples/git-hooks/checks-at-commit-and-push/custom-linter-rules/lib/rubocop/cop/custom/no_sleep_or_skip_in_test.rb
+      - examples/git-hooks/checks-at-commit-and-push/custom-linter-rules/lib/rubocop/cop/custom/no_validate_false.rb
+      - examples/git-hooks/checks-at-commit-and-push/custom-linter-rules/.rubocop.yml
+      - examples/git-hooks/checks-at-commit-and-push/custom-linter-rules/.standard.yml
+      - test/custom_linter_rules_test.rb
+  - promise: Custom linter rules for ERB templates, through Herb
+    paths:
+      - examples/git-hooks/checks-at-commit-and-push/custom-linter-rules/.herb/rules/custom-no-conditional-in-output-tag.mjs
+      - examples/git-hooks/checks-at-commit-and-push/custom-linter-rules/.herb/rules/custom-no-literal-text.mjs
+      - examples/git-hooks/checks-at-commit-and-push/custom-linter-rules/.herb.yml
+      - test/custom_linter_rules_test.rb
+  - promise: A check for numbers that only improve, its rule and example inputs, and one real limit in the example repo
+    paths:
+      - examples/git-hooks/numbers-only-improve/RULE.md
+      - examples/git-hooks/numbers-only-improve/cases.yml
+      - examples/git-hooks/numbers-only-improve/check-limits
+      - test/check_limits_test.rb
+    issue: 49
+
+  # --- CI and the pull request --------------------------------------------------------------------
+  - promise: One settings file and one command that runs every check, and the workflow that posts the ci status
+    paths:
+      - examples/ci-and-pull-request/one-command-runs-every-check/harness.yml
+      - examples/ci-and-pull-request/one-command-runs-every-check/checks
+      - examples/ci-and-pull-request/one-command-runs-every-check/ci
+      - examples/ci-and-pull-request/one-command-runs-every-check/ci.rb
+      - examples/ci-and-pull-request/one-command-runs-every-check/ci.yml
+      - test/checks_runner_test.rb
+  - promise: Approved exceptions in config/harness.yml that take effect and expire
+    issue: 38
+  - promise: A workflow that counts the acceptance checklist and posts the review status, with its templates
+    paths:
+      - examples/ci-and-pull-request/review-by-second-agent/review.yml
+      - examples/ci-and-pull-request/review-by-second-agent/count-checklist
+      - examples/ci-and-pull-request/review-by-second-agent/pull_request_template.md
+      - examples/ci-and-pull-request/review-by-second-agent/REVIEW.template.md
+      - examples/ci-and-pull-request/review-by-second-agent/prompt.template.md
+      - test/review_workflow_test.rb
+  - promise: A merge script that needs both statuses, used on a real pull request in the example repo
+    paths:
+      - examples/ci-and-pull-request/merge-rules/merge
+      - test/merge_test.rb
+    issue: 51
+  - promise: A weekly job that keeps its findings in one issue, with one finished run in the example repo
+    paths:
+      - examples/ci-and-pull-request/weekly-cleanup/weekly-cleanup
+      - examples/ci-and-pull-request/weekly-cleanup/weekly-cleanup.yml
+      - test/weekly_cleanup_test.rb
+    issue: 52
+
+  # --- This repo ----------------------------------------------------------------------------------
+  - promise: A self-check that also fails when something on this list is missing
+    paths: [bin/check-blueprint, test/check_blueprint_test.rb, .github/workflows/check.yml]
+  - promise: A changelog, a version, and a workflow that releases it
+    paths: [CHANGELOG.md, VERSION, .github/workflows/release.yml]
+  - promise: Every example tried end to end by an agent that did not build it, with the results recorded
+    issue: 33

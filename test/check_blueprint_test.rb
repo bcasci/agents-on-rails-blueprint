@@ -15,7 +15,8 @@ class CheckBlueprintTest < Minitest::Test
 
   def setup
     @dir = Dir.mktmpdir("blueprint")
-    %w[README.md AGENTS.md CONTRIBUTING.md CHANGELOG.md VERSION LICENSE grid.yml bin docs examples].each do |entry|
+    %w[README.md AGENTS.md CONTRIBUTING.md CHANGELOG.md VERSION LICENSE grid.yml deliverables.yml
+       bin docs examples test .github].each do |entry|
       FileUtils.cp_r(File.join(ROOT, entry), @dir)
     end
   end
@@ -121,5 +122,66 @@ class CheckBlueprintTest < Minitest::Test
           input: git commit --no-verify -m "wip"
     YAML
     assert_fails_with("commit with --no-verify needs expected")
+  end
+
+  # --- deliverables.yml: each test writes a short list of its own ---
+
+  def write_deliverables(entries, version: "9.0.0")
+    File.write(File.join(@dir, "deliverables.yml"), "version: #{version}\ndeliverables:\n#{entries}")
+  end
+
+  def test_a_deliverable_whose_file_is_missing_fails
+    write_deliverables("  - promise: A template for a skill\n    paths: [README.md, examples/nothing.md]\n")
+    assert_fails_with('"A template for a skill": lists examples/nothing.md, which does not exist')
+  end
+
+  def test_deleting_a_file_the_real_list_promises_fails
+    File.delete(File.join(@dir, "examples/git-hooks/numbers-only-improve/check-limits"))
+    assert_fails_with("lists examples/git-hooks/numbers-only-improve/check-limits, which does not exist")
+  end
+
+  def test_a_deliverable_with_neither_paths_nor_an_issue_fails
+    write_deliverables("  - promise: A template for a skill\n")
+    assert_fails_with('"A template for a skill": needs paths, or the number of the issue that will deliver it')
+  end
+
+  def test_a_deliverable_that_waits_for_an_issue_passes_before_its_version
+    write_deliverables("  - promise: A template for a skill\n    issue: 12\n")
+    output, success = run_check
+    assert success, output
+  end
+
+  def test_a_deliverable_that_waits_for_an_issue_fails_once_VERSION_reaches_its_version
+    write_deliverables("  - promise: A template\n    paths: [README.md]\n    issue: 12\n", version: "0.10.0")
+    edit("VERSION") { "0.9.0\n" }
+    output, success = run_check
+    assert success, output
+
+    edit("VERSION") { "0.10.0\n" }
+    assert_fails_with("still waits for issue 12, but VERSION has reached 0.10.0")
+  end
+
+  def test_a_deliverable_whose_issue_was_read_as_a_comment_fails
+    write_deliverables("  - promise: A template for a skill\n    issue: #12\n")
+    assert_fails_with("needs its issue as a number without #")
+  end
+
+  def test_a_misspelled_key_in_a_deliverable_fails
+    write_deliverables("  - promise: A template for a skill\n    paths: [README.md]\n    isue: 12\n")
+    assert_fails_with("has an unknown key: isue")
+  end
+
+  def test_a_deliverable_whose_test_ci_does_not_run_fails
+    File.write(File.join(@dir, "test/new_test.rb"), "")
+    write_deliverables("  - promise: A new example\n    paths: [test/new_test.rb]\n")
+    assert_fails_with("lists test/new_test.rb, which .github/workflows/check.yml does not run")
+  end
+
+  def test_a_missing_or_empty_list_of_deliverables_fails
+    write_deliverables("")
+    assert_fails_with("deliverables.yml: needs a non-empty `deliverables:` list")
+
+    File.delete(File.join(@dir, "deliverables.yml"))
+    assert_fails_with("deliverables.yml: is missing")
   end
 end

@@ -131,7 +131,8 @@ Every case needs a `name`, an `input` and an `expected`. The self-check parses e
 - the grid chapter names every concept;
 - every term on the terms list has a definition, and no word from the "do not use" list appears outside a code block;
 - every relative link in a Markdown file points to a file that exists;
-- every `cases.yml` parses and gives each case a name, an input and an expected result; a written chapter's rule folder exists and has both files.
+- every `cases.yml` parses and gives each case a name, an input and an expected result; a written chapter's rule folder exists and has both files;
+- every entry in deliverables.yml has paths or an issue number, every path is a file, and `.github/workflows/check.yml` runs every listed test in `test/`; once VERSION reaches the list's version, no entry still has an issue number.
 
 ## Tests of the starter checks runner
 
