@@ -28,7 +28,7 @@ A commit hook alone has a gap. Some git commands create commits without running 
 
 ### Set for your repo
 
-- **Which linters run.** Choose the linters that finish in a few seconds on a handful of files. Each one should be a linter the repo already runs in CI, so the agent sees the same result in both places. Slow checks, such as the full test suite, belong in CI (chapter 07 · CI and the pull request), not in a hook that runs on every commit.
+- **Which linters run.** Choose the linters that finish in a few seconds on a handful of files. Each one should be a linter the repo already runs in CI, so the agent sees the same result in both places. Slow checks, such as the full test suite, belong in CI (chapter [07 · CI and the pull request](07-ci-and-pull-request.md)), not in a hook that runs on every commit.
 
 ### Add your own
 
@@ -90,7 +90,7 @@ The second half of the rule matters as much as the first. An agent that cannot f
 - **Existing problems are recorded in a list, so only new problems fail.** An entry names a file and a rule, not a line number, because lines move when code above them changes.
 - **The list only shrinks.** A change may remove the entry of a fixed problem. A change that adds an entry fails, unless the owner approved it.
 - **A limit can be lowered but never raised.** A change that improves the number tightens the limit to the new value in the same change. A change that loosens the limit fails, unless the owner approved it. For a number where higher is better, such as test coverage, the directions are reversed.
-- **The list and the limits are rule files.** Only the owner merges a change to them (see the merge rules in chapter 07 · CI and the pull request).
+- **The list and the limits are rule files.** Only the owner merges a change to them (see the merge rules in chapter [07 · CI and the pull request](07-ci-and-pull-request.md)).
 - **The refusal says to improve the number, not to change the limit.**
 
 The exact behavior is written as a rule with example inputs in [examples/git-hooks/numbers-only-improve/](../examples/git-hooks/numbers-only-improve/): [RULE.md](../examples/git-hooks/numbers-only-improve/RULE.md) states it, and [cases.yml](../examples/git-hooks/numbers-only-improve/cases.yml) gives seventeen example inputs with the expected decision and message. An agent that builds the check in another repo can test it against those examples.
@@ -135,4 +135,4 @@ More excerpts are in [examples/git-hooks/numbers-only-improve/](../examples/git-
 
 ## What follows
 
-The next chapter, 07 · CI and the pull request, covers the checks that run on a server for every push, and the rules for merging.
+The next chapter, [07 · CI and the pull request](07-ci-and-pull-request.md), covers the checks that run on a server for every push, and the rules for merging.
