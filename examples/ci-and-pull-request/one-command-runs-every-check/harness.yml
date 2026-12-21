@@ -72,6 +72,12 @@ checks:
     command: bin/rails test:system
     when: [ci]
 
+  # Fails when a number is past its limit, or when the change loosens a limit: the `limits` section below.
+  # Turn it on with your first limit. The script is examples/git-hooks/numbers-only-improve/check-limits.
+  # - name: limits
+  #   command: bin/check-limits
+  #   when: [ci]
+
   # [FILL: one step for each other check: i18n-tasks, Prettier, your own scripts.]
   # An advice-only step prints findings and never fails: pass the tool's own flag for that, and
   # say so in a comment, for example:
@@ -81,12 +87,14 @@ checks:
 
 # --- limits ---------------------------------------------------------------------------------------
 # Numbers that only improve (docs/06-git-hooks.md, "Numbers that only improve"). One entry per number a
-# check measures. The check reads its limit here and fails when the number is on the wrong side of it.
-#   value:  the limit.
-#   better: lower or higher: the direction the number may move in. A change may tighten a limit; only
-#           the owner loosens one.
+# check measures. The `limits` step above, bin/check-limits, fails when a number is on the wrong side of its
+# limit, and when a change loosens or removes a limit. It knows how to measure test_ratio; add your own
+# measurement to the script under the same name as here.
+#   value:  the limit. Start at today's number, or a little above it.
+#   better: lower or higher: the direction the number may move in. An agent may propose a tighter limit;
+#           only the owner loosens one, and only the owner merges either change.
 # For example:
-#   test_ratio:           # lines of test per line of code, measured by a ci step
+#   test_ratio:           # lines of test per line of code, measured by the limits step
 #     value: 1.65
 #     better: lower
 #   slow_test_seconds:    # the seconds one test may take, measured by the weekly cleanup (bin/weekly-cleanup)

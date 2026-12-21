@@ -96,6 +96,8 @@ The second half of the rule matters as much as the first. An agent that cannot f
 
 The exact behavior is written as a rule with example inputs in [examples/git-hooks/numbers-only-improve/](../examples/git-hooks/numbers-only-improve/): [RULE.md](../examples/git-hooks/numbers-only-improve/RULE.md) states it, and [cases.yml](../examples/git-hooks/numbers-only-improve/cases.yml) gives seventeen example inputs with the expected decision and message. An agent that builds the check in another repo can test it against those examples.
 
+The same folder has a starter that passes all seventeen: [check-limits](../examples/git-hooks/numbers-only-improve/check-limits), saved as `bin/check-limits` and run as a `ci` step. It compares the change with the main branch, so it sees when a limit was loosened or removed. When the number got better, it says which tighter limit the agent may propose. As shipped, it has no way to record the owner's approval, so a change that loosens a limit stays red, and the owner merges over it by hand. A marked place in the script is where you add another way.
+
 ### Set for your repo
 
 - **Which numbers.** Pick numbers that a script can measure the same way every time, and that tend to drift: the problems each linter finds, lines of test per line of code, the length of files that agents keep growing.
@@ -105,7 +107,7 @@ Linter lists belong in the commit hook, because the linter already runs there. A
 
 ### Add your own
 
-- **Test coverage**, as a floor that can rise but never fall.
+- **Test coverage**, as a floor that can rise but never fall. The starter has it in comments, at the place for your own measurements.
 - **Known slow queries**, as a list of the queries that are slow today, so a new slow query fails.
 - Any other number a script can measure, such as the count of warnings from a security scanner or the time the test suite takes.
 
