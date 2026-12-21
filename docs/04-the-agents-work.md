@@ -105,7 +105,7 @@ Two cases from Boswell show the kind of problem this step catches. First, a chan
 
 ### Add your own
 
-- **A check for repeated database queries.** A tool such as Bullet or Prosopite reports a query that runs once per row of a list. Run it in the test suite so the agent sees the report before it pushes.
+- **A check for repeated database queries.** A tool such as Bullet or Prosopite reports a query that runs once per row of a list. Run it in the test suite so the agent sees the report before it pushes. A starter that uses Prosopite, with the failure an agent sees, is in [examples/agent-session/agent-tests-own-work/](../examples/agent-session/agent-tests-own-work/README.md#turning-on-the-check-for-repeated-queries). It fails any test in which a query repeats, and the failure names the query, the line that ran it and a likely fix.
 - **Mutation testing.** A mutation testing tool changes the code one small step at a time and runs the tests after each change. A change the tests do not notice shows a missing test. It is slow, so Boswell's agent runs it before the push only on the lines the change touched, and puts the result in the pull request description as advice that blocks nothing.
 - **An agent that tests screens.** A second agent opens each changed screen at desktop and phone sizes, in each state (loaded, empty, many items, an error), and records what it saw with screenshots. Its case numbers can serve as proof on the acceptance checklist, as in the example above.
 
