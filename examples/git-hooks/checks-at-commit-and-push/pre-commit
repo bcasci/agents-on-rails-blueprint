@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# A starter pre-commit hook. Save it as .githooks/pre-commit, make it executable, and point git at the
+# folder (see setup.sh). It runs each linter on the staged files only, so a commit takes seconds.
+#
+# The linters read a copy of what is staged, not the files on disk. An edit that is not staged must not
+# make the commit pass or fail. pre-push sets LINT_BASE to judge everything a push sends instead.
+set -e
+cd "$(git rev-parse --show-toplevel)"
+STAGED=(git diff --cached --name-only -z --diff-filter=ACMR ${LINT_BASE:+"$LINT_BASE"})
+FIX="stage the fixes"
+[ -n "${LINT_BASE:-}" ] && FIX="commit the fixes, then push again"
+
+RUBY=()
+while IFS= read -r -d '' f; do RUBY+=("$f"); done < <("${STAGED[@]}" -- '*.rb' '*.rake')
+[ ${#RUBY[@]} -eq 0 ] && exit 0
+
+# A copy of the staged files, in a temporary folder that is removed when the hook ends.
+COPY="$(mktemp -d)"; trap 'rm -rf "$COPY"' EXIT
+git checkout-index -a --prefix="$COPY/"
+export BUNDLE_GEMFILE="$PWD/Gemfile"
+
+if ! (cd "$COPY" && bundle exec rubocop --force-exclusion -- "${RUBY[@]}"); then
+  echo "[pre-commit] RuboCop found problems in the staged files. Run bundle exec rubocop -A, then $FIX."
+  exit 1
+fi
+
+# [FILL: one block like the one above for each other linter, such as Herb for ERB files or
+# i18n-tasks when a locale file is staged. Each block ends with a message that names the fix.]

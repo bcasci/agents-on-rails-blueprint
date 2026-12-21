@@ -1,0 +1,169 @@
+rule: Recorded existing problems and limits may only move in the better direction, and new problems or a number past its limit fail.
+cases:
+  # Recorded existing problems
+  - name: a new problem in a file that is not on the list fails
+    input:
+      recorded_before: ["app/models/order.rb: NoValidateFalse"]
+      recorded_after: ["app/models/order.rb: NoValidateFalse"]
+      found: ["app/models/invoice.rb: NoValidateFalse"]
+    expected:
+      decision: fail
+      message: "app/models/invoice.rb breaks NoValidateFalse, and it is not a recorded existing problem. Fix it."
+
+  - name: a recorded problem passes
+    input:
+      recorded_before: ["app/models/order.rb: NoValidateFalse"]
+      recorded_after: ["app/models/order.rb: NoValidateFalse"]
+      found: ["app/models/order.rb: NoValidateFalse"]
+    expected:
+      decision: pass
+
+  - name: a recorded file does not excuse a different rule in it
+    input:
+      recorded_before: ["app/models/order.rb: NoValidateFalse"]
+      recorded_after: ["app/models/order.rb: NoValidateFalse"]
+      found: ["app/models/order.rb: NoSafeNavigation"]
+    expected:
+      decision: fail
+      message: "app/models/order.rb breaks NoSafeNavigation, and it is not a recorded existing problem. Fix it."
+
+  - name: adding an entry to the list fails
+    input:
+      recorded_before: ["app/models/order.rb: NoValidateFalse"]
+      recorded_after: ["app/models/order.rb: NoValidateFalse", "app/models/invoice.rb: NoValidateFalse"]
+      found: ["app/models/order.rb: NoValidateFalse", "app/models/invoice.rb: NoValidateFalse"]
+    expected:
+      decision: fail
+      message: "The change adds app/models/invoice.rb: NoValidateFalse to the recorded existing problems. Only the owner may add an entry. Fix the problem instead."
+
+  - name: an entry the owner approved passes
+    input:
+      recorded_before: []
+      recorded_after: ["app/models/invoice.rb: NoValidateFalse"]
+      found: ["app/models/invoice.rb: NoValidateFalse"]
+      approved_by_owner: ["app/models/invoice.rb: NoValidateFalse"]
+    expected:
+      decision: pass
+
+  - name: removing the entry of a fixed problem passes
+    input:
+      recorded_before: ["app/models/order.rb: NoValidateFalse"]
+      recorded_after: []
+      found: []
+    expected:
+      decision: pass
+
+  - name: removing an entry whose problem is still there fails
+    input:
+      recorded_before: ["app/models/order.rb: NoValidateFalse"]
+      recorded_after: []
+      found: ["app/models/order.rb: NoValidateFalse"]
+    expected:
+      decision: fail
+      message: "app/models/order.rb breaks NoValidateFalse, and it is not a recorded existing problem. Fix it."
+
+  - name: an entry whose problem is gone still passes
+    input:
+      recorded_before: ["app/models/order.rb: NoValidateFalse"]
+      recorded_after: ["app/models/order.rb: NoValidateFalse"]
+      found: []
+    expected:
+      decision: pass
+
+  # Limits where a lower number is better
+  - name: a number under its limit passes
+    input:
+      name: lines of test per line of code (config/test_ratio.yml)
+      better: lower
+      limit_before: 1.65
+      limit_after: 1.65
+      measured: 1.60
+    expected:
+      decision: pass
+
+  - name: a number equal to its limit passes
+    input:
+      name: lines of test per line of code (config/test_ratio.yml)
+      better: lower
+      limit_before: 1.65
+      limit_after: 1.65
+      measured: 1.65
+    expected:
+      decision: pass
+
+  - name: a number over its limit fails
+    input:
+      name: lines of test per line of code (config/test_ratio.yml)
+      better: lower
+      limit_before: 1.65
+      limit_after: 1.65
+      measured: 1.67
+    expected:
+      decision: fail
+      message: "Lines of test per line of code is 1.67, over its limit of 1.65 (config/test_ratio.yml). Bring the number down; do not change the limit."
+
+  - name: raising a limit fails, even when the number then fits
+    input:
+      name: lines of test per line of code (config/test_ratio.yml)
+      better: lower
+      limit_before: 1.65
+      limit_after: 1.72
+      measured: 1.67
+    expected:
+      decision: fail
+      message: "The change raises the limit of lines of test per line of code from 1.65 to 1.72 (config/test_ratio.yml). Only the owner may loosen a limit. Bring the number down instead."
+
+  - name: a raise the owner approved passes
+    input:
+      name: lines of test per line of code (config/test_ratio.yml)
+      better: lower
+      limit_before: 1.65
+      limit_after: 1.72
+      measured: 1.67
+      approved_by_owner: true
+    expected:
+      decision: pass
+
+  - name: lowering a limit to the new number passes
+    input:
+      name: lines of test per line of code (config/test_ratio.yml)
+      better: lower
+      limit_before: 1.65
+      limit_after: 1.58
+      measured: 1.58
+    expected:
+      decision: pass
+
+  - name: lowering a limit below the number fails
+    input:
+      name: lines of test per line of code (config/test_ratio.yml)
+      better: lower
+      limit_before: 1.65
+      limit_after: 1.52
+      measured: 1.58
+    expected:
+      decision: fail
+      message: "Lines of test per line of code is 1.58, over its limit of 1.52 (config/test_ratio.yml). Bring the number down; do not change the limit."
+
+  # Limits where a higher number is better
+  - name: coverage under its floor fails
+    input:
+      name: test coverage percent (config/coverage.yml)
+      better: higher
+      limit_before: 92
+      limit_after: 92
+      measured: 91.4
+    expected:
+      decision: fail
+      message: "Test coverage percent is 91.4, under its limit of 92 (config/coverage.yml). Bring the number up; do not change the limit."
+
+  - name: lowering a coverage floor fails
+    input:
+      name: test coverage percent (config/coverage.yml)
+      better: higher
+      limit_before: 92
+      limit_after: 90
+      measured: 91.4
+    expected:
+      decision: fail
+      message: "The change lowers the limit of test coverage percent from 92 to 90 (config/coverage.yml). Only the owner may loosen a limit. Bring the number up instead."

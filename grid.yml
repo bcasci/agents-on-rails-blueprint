@@ -89,7 +89,7 @@ chapters:
     status: written
   - id: git-hooks
     path: docs/06-git-hooks.md
-    status: planned
+    status: written
   - id: ci-and-pull-request
     path: docs/07-ci-and-pull-request.md
     status: written

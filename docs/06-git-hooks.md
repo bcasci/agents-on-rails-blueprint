@@ -1,0 +1,138 @@
+# 06 · Git hooks
+
+This chapter covers the git hooks column of the grid: the checks that git runs on the agent's own machine when the agent commits and when it pushes. They act at two moments: at commit (git's `pre-commit` hook) and at push (git's `pre-push` hook). They are the last checks before the work leaves the machine, and they do not depend on which coding tool the agent uses.
+
+The chapter has two concepts. The first is the hooks themselves and what they run. The second is how a repo can add a strict check today, even when the code already breaks it in many places, and make sure the code only gets better from there.
+
+## Checks at commit and push
+<!-- concept: checks-at-commit-and-push -->
+
+**When it acts:** At commit · git's `pre-commit` hook. At push · git's `pre-push` hook.
+
+When the agent commits, a git hook runs the linters on the files being committed. When the agent pushes, a second hook runs the same linters over everything the push sends. If a linter finds a problem, git refuses the commit or the push and the hook's message says what to fix. The agent fixes it and tries again, all within seconds and before anything reaches CI.
+
+### The mistake it prevents
+
+Without these hooks, a style or pattern problem is found only in CI. By then the agent has committed and pushed, and it waits minutes for a result. It fixes the problem and pushes again, and each extra round costs time and tokens. A linter at commit finds the same problem in seconds, while the agent still has the change in mind.
+
+A commit hook alone has a gap. Some git commands create commits without running it, such as a rebase, which replays commits onto a newer main branch, or a merge that has no conflicts. Boswell added its push hook for this reason: a problem could reach CI even though every commit the agent typed had passed the commit hook. The push hook closes the gap by checking everything the push sends.
+
+### Keep as is
+
+- **A commit hook checks what is being committed.** It runs on the staged files only, meaning the changes the agent has marked with `git add` for this commit. That keeps it fast enough to run on every commit. It reads a copy of the staged content, not the files on disk, so an edit that is not part of the commit cannot make it pass or fail.
+- **A push hook checks everything being pushed.** For each branch pushed, it runs the same checks over all files changed since the branch left the main branch. This is the same range CI looks at.
+- **The hooks are part of the repo.** They live in a folder in the repo, such as `.githooks/`, so they are reviewed and versioned like any other code.
+- **The hooks are turned on everywhere the agent works.** git does not install hooks when a repo is cloned. Each copy must run `git config core.hooksPath .githooks` once. The setup script runs it for people, and an agent hook runs it each time a session starts (Claude Code: SessionStart), so every agent session has the hooks, even in a fresh copy. This is the "Session starts" box of the agent hooks column.
+- **The agent cannot skip them.** git lets anyone skip its hooks with `--no-verify`. An agent hook refuses that command, and any command that changes where git looks for hooks. Chapter 05 · Agent hooks describes it.
+- **Each refusal says what to do.** For example: "RuboCop found problems in the staged files. Run `bin/rubocop -A`, then stage the fixes."
+
+### Set for your repo
+
+- **Which linters run.** Choose the linters that finish in a few seconds on a handful of files. Each one should be a linter the repo already runs in CI, so the agent sees the same result in both places. Slow checks, such as the full test suite, belong in CI (chapter 07 · CI and the pull request), not in a hook that runs on every commit.
+
+### Add your own
+
+Each of these runs at the same moment, as one more block in the commit hook. The push hook needs no change, because it runs the commit hook.
+
+- **RuboCop**, the usual Ruby linter, on staged Ruby files.
+- **Herb**, a linter for the HTML in ERB templates, on staged `.erb` files.
+- **i18n-tasks**, which finds missing and unused translations, when a translation file or a translation call changes.
+- **Prettier**, a formatter, on staged Markdown, JavaScript or CSS.
+- **Your custom linter rules.** A custom linter rule is a linter rule a team writes for its own conventions. Once loaded in the linter's configuration, it runs in the commit hook with no change to the hook. This is where most of a repo's own rules end up: when the agent keeps forgetting a written rule, and a pattern in the code can show the mistake, write the rule as a linter rule (principle 1 in [01 · Principles](01-principles.md)). Give it a message that names the fix, not only the problem.
+
+Boswell has more than sixty custom RuboCop rules. One example: Rails lets code save a record with `validate: false`, which skips every validation. Boswell's rule refuses it and says what to do instead:
+
+```text
+Do not pass `validate: false`: it skips every rule. Give the skipped rule a named context
+(`validate ..., except_on: :import`) and save with it (docs/standards/models.md "Skipped rule").
+```
+
+The rule's message points to the standards document that explains it, so the agent can read the reason as well as the fix.
+
+### In Boswell
+
+Boswell's push hook is short. It hands each pushed branch to the commit hook, with the range to check:
+
+```bash
+# .githooks/pre-push (excerpt)
+while read -r _ local _ _; do
+  case "$local" in *[!0]*) ;; *) continue ;; esac
+  if ! base="$(git merge-base origin/main "$local")"; then
+    echo "[pre-push] $local has no merge base with origin/main; its lints are skipped."
+    continue
+  fi
+  GIT_INDEX_FILE="$INDEX" git read-tree "$local"
+  GIT_INDEX_FILE="$INDEX" LINT_BASE="$base" "$(dirname "$0")/pre-commit" </dev/null
+done
+```
+
+Notice that the push hook has no linters of its own. The commit hook is the one list of what runs, so a linter added there is checked at both moments. Boswell's commit hook runs RuboCop, Herb, i18n-tasks and Prettier, and lints the requirement documents the agent writes. It copies the staged files to a temporary folder first, so the linters never see an unstaged edit.
+
+The folder [examples/git-hooks/checks-at-commit-and-push/](../examples/git-hooks/checks-at-commit-and-push/) has a starter commit hook and push hook to copy, the setup line in the three places it belongs, how to load your own linter rules, and the Boswell files these come from.
+
+## Numbers that only improve
+<!-- concept: numbers-only-improve -->
+
+**When it acts:** At commit · git's `pre-commit` hook, for the linters. On every push to a pull request · CI, for numbers that need the whole repo to measure.
+
+A strict new check usually fails on day one, because the code already breaks it in many places. This concept lets a repo turn the check on anyway. The problems that already exist are written to a list, and the check ignores them, so only new problems fail. Numbers the repo measures, such as lines of test per line of code, get a limit that can be tightened but never loosened. Together they make sure the code can only get better.
+
+### The mistake it prevents
+
+Without a list of existing problems, a team must choose between two bad options: fix every old problem before turning on a new check, which can take weeks, or never turn it on. With the list, the check protects all new code from the first day.
+
+Without limits, slow drift goes unnoticed. Each change adds a few more lines of test than it needs, or makes a file a little longer, and no single change looks wrong. Boswell limits lines of test per line of code for this reason, so the test suite grows only as fast as the code it proves. When the limit is reached, the refusal tells the agent to prove each behavior once, in one test, and remove the repeats.
+
+The second half of the rule matters as much as the first. An agent that cannot fix a problem may try to add it to the list, or raise the limit until the check passes. So the list may only shrink and a limit may only tighten. Moving either one the other way needs the owner.
+
+### Keep as is
+
+- **Existing problems are recorded in a list, so only new problems fail.** An entry names a file and a rule, not a line number, because lines move when code above them changes.
+- **The list only shrinks.** A change may remove the entry of a fixed problem. A change that adds an entry fails, unless the owner approved it.
+- **A limit can be lowered but never raised.** A change that improves the number tightens the limit to the new value in the same change. A change that loosens the limit fails, unless the owner approved it. For a number where higher is better, such as test coverage, the directions are reversed.
+- **The list and the limits are rule files.** Only the owner merges a change to them (see the merge rules in chapter 07 · CI and the pull request).
+- **The refusal says to improve the number, not to change the limit.**
+
+The exact behavior is written as a rule with example inputs in [examples/git-hooks/numbers-only-improve/](../examples/git-hooks/numbers-only-improve/): [RULE.md](../examples/git-hooks/numbers-only-improve/RULE.md) states it, and [cases.yml](../examples/git-hooks/numbers-only-improve/cases.yml) gives seventeen example inputs with the expected decision and message. An agent that builds the check in another repo can test it against those examples.
+
+### Set for your repo
+
+- **Which numbers.** Pick numbers that a script can measure the same way every time, and that tend to drift: the problems each linter finds, lines of test per line of code, the length of files that agents keep growing.
+- **Their starting values.** Record the list from today's code, with the linter's own tool where it has one (RuboCop writes `.rubocop_todo.yml` with `rubocop --auto-gen-config`). Set each limit at today's measured number, or a little above it so that a small fix does not fail. Boswell allows 10 percent above a file's length, at least 5 lines.
+
+Linter lists belong in the commit hook, because the linter already runs there. A number that needs the whole repo, such as lines of test per line of code from `bin/rails stats`, is too slow for every commit, so it runs in CI.
+
+### Add your own
+
+- **Test coverage**, as a floor that can rise but never fall.
+- **Known slow queries**, as a list of the queries that are slow today, so a new slow query fails.
+- Any other number a script can measure, such as the count of warnings from a security scanner or the time the test suite takes.
+
+### In Boswell
+
+Boswell records existing RuboCop problems with RuboCop's own todo file, which the main configuration loads first:
+
+```yaml
+# .rubocop.yml (excerpt)
+# .rubocop_todo.yml records the offenses that existed when a cop was turned on, so only new offenses
+# fail. A cleanup chore removes its entries.
+inherit_from:
+  - .rubocop_todo.yml
+  - config/rubocop/boswell-models.yml
+```
+
+The limit on test lines per code line is one number in one file. A CI step measures it and fails when the number is above the limit:
+
+```yaml
+# config/test_ratio.yml
+# Lower it to the new ratio whenever a change brings the ratio down; never raise it.
+ceiling: 1.65
+```
+
+Notice the two ways Boswell stops a list or a limit from moving the wrong way. A separate CI step fails a change that adds an entry for one of Boswell's own linter rules, unless the owner listed it in an approvals file. And the file of length limits is a rule file, so only the owner can merge a raise. The weekly cleanup (chapter 08 · The weekly cleanup) then picks entries off the list, one cop at a time, in small changes.
+
+More excerpts are in [examples/git-hooks/numbers-only-improve/](../examples/git-hooks/numbers-only-improve/).
+
+## What follows
+
+The next chapter, 07 · CI and the pull request, covers the checks that run on a server for every push, and the rules for merging.
