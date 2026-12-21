@@ -32,7 +32,7 @@ class AgentHookTest < Minitest::Test
   # Returns the message on standard error, and the exit status.
   def run_hook(stdin)
     stdin = JSON.generate(stdin) unless stdin.is_a?(String)
-    _out, error, status = Open3.capture3({"CLAUDE_PROJECT_DIR" => @repo}, "bash", "-c", @command, stdin_data: stdin, chdir: @repo)
+    _out, error, status = Open3.capture3({"CLAUDE_PROJECT_DIR" => @repo, "LC_ALL" => "C"}, "bash", "-c", @command, stdin_data: stdin, chdir: @repo)
     [error, status.exitstatus]
   end
 
@@ -62,6 +62,10 @@ class RefuseUnsafeCommandsTest < AgentHookTest
     end
   end
 
+  def test_reads_a_command_with_characters_beyond_ascii
+    assert_equal ["", 0], run_command("git commit -m 'Café'")
+  end
+
   def test_refuses_when_it_cannot_read_its_input
     assert_equal 2, run_hook("not json").last
   end
@@ -70,7 +74,7 @@ class RefuseUnsafeCommandsTest < AgentHookTest
     assert_equal 0, run_command("bin/rails db:drop").last
 
     hook = File.join(@repo, ".claude/hooks", script)
-    text = File.read(hook)
+    text = File.read(hook, encoding: "UTF-8")
     example = text[/^    # if words\.first.*?^    # end$/m]
     File.write(hook, text.sub(example) { example.gsub(/^    # /, "    ") })
 
@@ -120,6 +124,12 @@ class NewFilesFromGeneratorsTest < AgentHookTest
   def test_passes_a_new_file_that_matches_nothing_or_is_outside_the_repo
     assert_equal ["", 0], write_file("app/jobs/order_job.rb")
     assert_equal ["", 0], write_file(File.join(@dir, "app/models/order.rb"))
+  end
+
+  def test_reads_a_file_with_characters_beyond_ascii
+    input = {tool_name: "Write", tool_input: {file_path: "app/jobs/order_job.rb", content: "# Café"}, cwd: @repo}
+
+    assert_equal ["", 0], run_hook(input)
   end
 
   def test_refuses_a_new_file_in_another_worktree_of_the_repo
