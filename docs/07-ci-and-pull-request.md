@@ -1,0 +1,174 @@
+# 07 · CI and the pull request
+
+This chapter covers the last column of the grid: what runs on a server after the agent pushes, and the rules for merging. Everything here acts at one moment, on every push to a pull request, which is a CI workflow rather than an event of the coding tool. A workflow is a file in the repo that tells the CI service which jobs to run and when.
+
+Three ideas work together. One command runs every check, and CI posts its result as the first status. A second agent reviews the change, and CI posts its result as the second status. A pull request merges only when both statuses pass on its latest commit.
+
+Nothing in this column depends on the coding tool. It works the same whichever agent wrote the change, and it works for changes a person wrote.
+
+## One command runs every check
+<!-- concept: one-command-runs-every-check -->
+
+**When it acts:** On every push to a pull request · a CI workflow on `pull_request`. The agent also runs the same command on its own machine before it pushes.
+
+The repo has one command that runs every automated check: the linters, the security scans, the custom checks and the tests. The agent runs it while it works. CI runs the very same command on every push and posts the result on the pull request as a status, a pass or fail mark tied to one commit.
+
+### The mistake it prevents
+
+When the agent's checks and CI's checks are different lists, they drift apart. The agent runs what it knows about, sees green, and pushes. Then CI fails on a step the agent never ran. The agent has to read a CI log, guess which local command matches, fix the problem and push again. With one command, a pass on the agent's machine predicts a pass in CI, and a failure in CI can be reproduced with the same command.
+
+A second mistake is a status that does not say what it covers. If each CI job posts its own result, a slow job can still be running while the others show green, and a person or a script reads "all green" too early. One status for all of the checks, posted only after the last job ends, removes that doubt.
+
+### Keep as is
+
+- One command runs every check. Rails 8.1 and later generate it for new apps: `bin/ci`, which reads its steps from `config/ci.rb`.
+- The agent runs this command before it pushes, and CI runs the same command after it pushes. Nobody keeps a second list of checks in the workflow file.
+- CI posts one status for the whole command, with a fixed name, on the latest commit of the pull request. It posts "pending" when it starts and the final result when every part has ended.
+- A failure names the step that failed, so the agent knows what to fix without reading the whole log.
+
+### Set for your repo
+
+- **Which checks it includes.** Start with what your repo already runs: the linter, the tests and a security scan. Add a step whenever you turn a repeated review comment into a check. Mark a step as advice only when it should print findings without failing, and say so in a comment beside it.
+
+### Add your own
+
+- **Brakeman.** A security scanner for Rails. It is one step in the command, like any other.
+- **reek.** A tool that points out design problems in Ruby code. Boswell runs it as advice only.
+- **Any other tool.** Each tool is one more line in `config/ci.rb`. CI picks it up with no change to the workflow file.
+
+If the full run gets slow, split it into groups that CI runs side by side, as Boswell does. The command stays the same; it takes a group name as an option.
+
+### In Boswell
+
+```ruby
+# config/ci.rb (excerpt, output options removed)
+def lint_steps
+  step "Style: Ruby", "bin/rubocop"
+  step "Style: ERB", "npx", "--yes", "@herb-tools/linter@0.11.1"
+  step "I18n: missing keys", "bin/i18n-tasks", "missing"
+  # No choice a Boswell generator marked is left undecided (lib/generator_todo_check.rb).
+  step "Style: generator TODO markers", "bin/generator-todo-check"
+  # Each Pundit policy has a test file that names each of its actions (lib/policy_test_check.rb).
+  step "Style: policy tests", "bin/policy-test-check"
+  # Advice only: reek prints the design smells and never fails the run.
+  step "Advice: reek", "bin/reek", "--no-progress", "--failure-exit-code", "0", "app"
+end
+```
+
+Notice that the repo's own checks, such as the policy test check, sit beside the standard tools as ordinary steps. In CI, Boswell runs each group of steps as its own job, and a final job that waits for all of them posts the single status `boswell/all-ci-jobs`. The excerpts and a starter workflow are in [examples/ci-and-pull-request/one-command-runs-every-check/](../examples/ci-and-pull-request/one-command-runs-every-check/).
+
+## Review by a second agent
+<!-- concept: review-by-second-agent -->
+
+**When it acts:** On every push to a pull request · a CI workflow on `pull_request`, beside the checks.
+
+After the push, a separate AI agent reviews the change. This reviewing agent did not write the change and has no stake in it. Its review runs in three steps, and the first failed step ends the review:
+
+1. A script, with no AI model, confirms that the pull request description holds the acceptance checklist and that every line is ticked.
+2. The reviewing agent judges each ticked line: does the change really deliver it, and does the proof beside it exist?
+3. The reviewing agent reviews the code against REVIEW.md, the file that says which problems block a merge.
+
+CI posts the result as the second status, and writes the findings in a comment on the pull request.
+
+### The mistake it prevents
+
+An agent that reviews its own work tends to agree with itself. It remembers what it meant to write, not what it wrote. A second agent reads only the diff, the requirements and the rules, so it sees what is actually there.
+
+Without the script in step 1, an agent can open a pull request with an unticked line, or with no checklist at all, and the review would spend a model run on a change that is plainly not finished. The script costs nothing and cannot be talked out of its answer.
+
+Without the judgment in step 2, a ticked line is only the writing agent's claim. A line can be ticked with the name of a test that does not check that line's result. The reviewing agent catches this because it opens the test and reads it.
+
+### Keep as is
+
+- A script counts the checklist first. No ticked line, or any unticked line, fails the review before any model runs.
+- The reviewing agent is a separate run, started by CI, with a fresh context. It never wrote the change.
+- It judges each line of the acceptance checklist against the requirements, then the code against REVIEW.md.
+- The review reads its rules (REVIEW.md, the review script and its prompt) from the base branch, the branch the pull request will merge into, not from the pull request itself. A pull request cannot weaken its own review.
+- The code decides the status. If the agent gives no clear verdict, runs out of time or errors, the status is a failure or an error, never a pass.
+- The status has a fixed name and goes on the latest commit of the pull request. Each new push gets a new review.
+
+### Set for your repo
+
+- **What REVIEW.md says blocks a merge.** Write down the few kinds of problem that must stop a merge in your repo: a bug the change introduces, a broken requirement, a missing permission check, a data leak, a behavior change with no test. Everything else is a suggestion that never blocks. A short, exact list gives steadier reviews than a long one. A template is in the examples folder.
+
+### Add your own
+
+- **Extra reviewers, such as a security review.** Add another reviewing step in the same workflow, or a separate workflow with its own status. Each extra reviewer follows the same pattern: rules from the base branch, a verdict the code reads, and a status with a fixed name.
+
+### In Boswell
+
+```bash
+# .claude/scripts/done-count (excerpt)
+# It reads the block between `<!-- done:start -->` and `<!-- done:end -->` in a PR body
+# and counts the lines that start with `- [ ]` or `- [x]`. Nothing else is read.
+block=$(sed -nE '/^<!-- done:start -->[[:space:]]*$/,/^<!-- done:end -->[[:space:]]*$/p' <<<"$text")
+[ -n "$block" ] || { echo "no done list"; exit 1; }
+open=$(grep -cE '^[[:space:]]*- \[ \]' <<<"$block")
+checked=$(grep -cE '^[[:space:]]*- \[[xX]\]' <<<"$block")
+[ "$open" -eq 0 ] || { echo "$open unchecked"; exit 1; }
+[ "$checked" -gt 0 ] || { echo "nothing checked"; exit 1; }
+echo "done: $checked checked"
+```
+
+Boswell's review workflow runs this count, then a criteria check (the reviewing agent judges each line), then the code review. It checks out the pull request into one folder and the base branch's rules into another, and the review reads its rules only from the second folder. The status is `boswell/review`. The excerpts, a REVIEW.md template and a starter workflow are in [examples/ci-and-pull-request/review-by-second-agent/](../examples/ci-and-pull-request/review-by-second-agent/).
+
+## Merge rules
+<!-- concept: merge-rules -->
+
+**When it acts:** On every push to a pull request · a merge script reads the two statuses when the agent or a person asks to merge.
+
+A pull request merges only when both statuses pass on its latest commit. A pull request that changes a rule file merges only by the owner. A merge never deploys.
+
+### The mistake it prevents
+
+Without a rule tied to the latest commit, a pull request can merge on an old green result: the checks passed, then the agent pushed one more fix, and the merge went through before the new checks ran.
+
+Without the owner rule, an agent that keeps failing a check can change the check instead of the code. It edits REVIEW.md, raises a limit, or adds an exception to a linter rule, and the next run passes. The rule files are what keep the agent honest, so only the person responsible for the repo, the owner, may merge a change to them.
+
+Without the last rule, merging is also releasing. An agent that may merge would then also be shipping to users. Keeping deploy as a separate step lets the agent merge freely while a person, or a separate process, decides when to release.
+
+### Keep as is
+
+- Merge only when every required status is a pass on the latest commit of the pull request. Pending, failed, error and missing all refuse.
+- Read the statuses at the moment of the merge, and merge that exact commit. If a new commit arrived in between, the merge is refused.
+- The pull request is up to date with its base branch, so the checks ran against the code it will merge into.
+- A pull request that changes a rule file is marked for the owner, and no script or agent merges it. The rule files are the instruction files, REVIEW.md, the limits and the list of approved exceptions to linter rules.
+- The merge script enforces these rules for every caller, so no agent has to remember them.
+- Merging never deploys. Deploying is a separate command, run on the main branch, and only on a commit whose checks passed.
+
+### Set for your repo
+
+- **Which files only the owner may merge.** List the files whose change would loosen a rule: your AGENTS.md files, REVIEW.md, any file of limits, and any list of approved exceptions. Match them by path, and include renamed files under their old path.
+- **Who merges.** Choose whether the agent merges a green pull request by itself, or stops at green and waits for a person. Boswell's agents merge their own green pull requests into feature branches, and wait for the owner's go-ahead to merge into main.
+
+### Add your own
+
+- **More required statuses.** Add each one to the list the merge script reads, for example a check that screenshots each changed screen.
+- **GitHub branch protection.** GitHub's own setting that refuses a merge until named statuses pass. It enforces the same rule on GitHub's side, for people as well as scripts.
+- **CODEOWNERS.** A GitHub file that names who must approve changes to which paths. It is GitHub's own way to give the rule files an owner.
+
+### In Boswell
+
+```ruby
+# .claude/build/lib/owner_files.rb (excerpt)
+module OwnerFiles
+  PATTERN = Regexp.union(
+    %r{(?:\A|/)(?:CLAUDE|AGENTS)\.md\z}, /\AREVIEW\.md\z/, %r{\A\.claude/rules/},
+    %r{\A\.claude/build/ceilings\.yml\z}, %r{\Aconfig/rubocop/approved-disables\.yml\z}
+  )
+  LABEL = "owner-merges".freeze
+
+  def refusal(number, labels, files)
+    return "PR ##{number} has the label #{LABEL}: only the product owner merges it" if Array(labels).include?(LABEL)
+
+    owned = Array(files).grep(PATTERN)
+    "PR ##{number} changes #{owned.join(", ")}: only the product owner merges it (#{LABEL})" if owned.any?
+  end
+end
+```
+
+Boswell's merge script, `.claude/scripts/build-gh merge`, reads both statuses, counts the checklist again, calls this refusal, confirms the branch is up to date, and then asks GitHub to merge that exact commit. Every agent merges through it. The excerpts and a starter merge script are in [examples/ci-and-pull-request/merge-rules/](../examples/ci-and-pull-request/merge-rules/).
+
+## What follows
+
+The next chapter, [the weekly cleanup](08-weekly.md), covers the one job in this column that is not part of any single change: a scheduled run that finds slow tests, dead code and numbers that drift.

@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# merge: a starter. Merges one pull request only when the merge rules hold, for every caller.
+# Agents and people merge through this script, so no one has to remember the rules.
+#
+# Run:  REPO=owner/name merge <pull request number> <latest commit sha>
+# It refuses, with the reason, when:
+#   - a required status is not a pass on that commit (pending, failure, error and missing all refuse);
+#   - the pull request changes a rule file, or carries the owner-merges label (only the owner merges it);
+#   - the branch is behind its base (the checks ran against an older base);
+# and then asks GitHub to merge that exact commit, which GitHub refuses if a newer commit arrived.
+# It never deploys.
+set -euo pipefail
+
+REPO="${REPO:?set REPO to owner/name}"
+# Set for your repo: the statuses CI posts (see ci.yml and review.yml), and the rule files.
+REQUIRED_STATUSES=(ci review)
+RULE_FILES='(^|/)(AGENTS|CLAUDE)\.md$|^REVIEW\.md$|^\.github/review/|^config/limits\.yml$|^\.rubocop_todo\.yml$'
+OWNER_LABEL=owner-merges
+
+[ $# -eq 2 ] && [[ "$2" =~ ^[0-9a-f]{40}$ ]] || { echo "usage: merge <pr> <40-character sha>" >&2; exit 2; }
+pr=$1 sha=$2
+refuse() { echo "merge refused: $1" >&2; exit 1; }
+
+# 1. Every required status passes on this commit, read now.
+statuses=$(gh api "repos/$REPO/commits/$sha/status" --jq '[.statuses[] | {(.context): .state}] | add // {}')
+for name in "${REQUIRED_STATUSES[@]}"; do
+  state=$(jq -r --arg n "$name" '.[$n] // "missing"' <<<"$statuses")
+  [ "$state" = success ] || refuse "status $name is $state on ${sha:0:8}. Merge once every required status passes."
+done
+
+# 2. Rule files belong to the owner.
+info=$(gh api "repos/$REPO/pulls/$pr")
+jq -e --arg l "$OWNER_LABEL" '[.labels[].name] | index($l)' <<<"$info" >/dev/null &&
+  refuse "the pull request has the label $OWNER_LABEL. Only the owner merges it."
+files=$(gh api --paginate "repos/$REPO/pulls/$pr/files?per_page=100" --jq '.[] | .filename, (.previous_filename // empty)')
+listed=$(gh api --paginate "repos/$REPO/pulls/$pr/files?per_page=100" --jq '.[].filename' | wc -l)
+[ "$listed" -ge "$(jq -r .changed_files <<<"$info")" ] || refuse "GitHub did not list every changed file. Merge it by hand."
+owned=$(grep -E "$RULE_FILES" <<<"$files" || true)
+[ -z "$owned" ] || refuse "the pull request changes rule files ($(tr '\n' ' ' <<<"$owned")). Only the owner merges it; add the label $OWNER_LABEL."
+
+# 3. The branch holds the latest base.
+base=$(jq -r .base.ref <<<"$info")
+behind=$(gh api "repos/$REPO/compare/$base...$sha" --jq .behind_by)
+[ "$behind" = 0 ] || refuse "the branch is $behind commits behind $base. Merge $base into it, push, and wait for the statuses."
+
+# 4. Merge exactly this commit. Deploying is a separate command.
+gh api -X PUT "repos/$REPO/pulls/$pr/merge" -f merge_method=squash -f sha="$sha" --jq .sha

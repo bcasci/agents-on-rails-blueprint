@@ -1,0 +1,100 @@
+# .github/workflows/review.yml: a starter. On every push to a pull request, a second agent reviews it
+# and the workflow posts one status, named "review", on the pull request's latest commit.
+#
+# Three steps; the first that fails ends the review:
+#   1. count-checklist (a script, no AI model) confirms every line of the acceptance checklist is ticked.
+#   2 and 3. One run of a reviewing agent judges each line, then reviews the code against REVIEW.md.
+#
+# The rules (REVIEW.md, the prompt and the script) come from the base branch, so a pull request cannot
+# weaken its own review. This starter uses Claude Code in print mode; any coding tool that can run
+# without a person and write a file works the same way.
+#
+# The review runs on push only. Edit the description, then push, and the new commit's review reads it.
+name: review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+concurrency:
+  group: review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pull-requests: write
+      statuses: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      REPO: ${{ github.repository }}
+      NUMBER: ${{ github.event.pull_request.number }}
+      SHA: ${{ github.event.pull_request.head.sha }}
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      STATUS_PATH: repos/${{ github.repository }}/statuses/${{ github.event.pull_request.head.sha }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Post review pending
+        run: gh api --silent "$STATUS_PATH" -f state=pending -f context=review -f description="Reviewing" -f target_url="$RUN_URL"
+
+      # The change, as data to read. No token stays in it.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SHA }}
+          path: head
+          fetch-depth: 0
+          persist-credentials: false
+
+      # The rules, from the base branch. Cone mode also checks out root files, so REVIEW.md comes too.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.BASE_SHA }}
+          path: rules
+          sparse-checkout: .github/review
+          persist-credentials: false
+
+      - name: Count the acceptance checklist
+        id: count
+        run: |
+          gh api "repos/$REPO/pulls/$NUMBER" --jq '.body // ""' > "$RUNNER_TEMP/description.md"
+          if why=$(rules/.github/review/count-checklist "$RUNNER_TEMP/description.md"); then
+            echo "$why"
+          else
+            echo "$why" > "$RUNNER_TEMP/findings.md"
+            echo "failed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Review with a second agent
+        if: steps.count.outputs.failed != 'true'
+        working-directory: head
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          dir="$RUNNER_TEMP/review"
+          mkdir -p "$dir"
+          git diff "$BASE_SHA...$SHA" > "$dir/diff.patch"
+          cp "$RUNNER_TEMP/description.md" ../rules/REVIEW.md "$dir/"
+          npm install -g --silent @anthropic-ai/claude-code
+          # The agent may read files and nothing else. It writes its findings, then a last line
+          # "VERDICT: pass" or "VERDICT: fail".
+          prompt="The review files are in $dir."$'\n\n'"$(cat ../rules/.github/review/prompt.md)"
+          claude -p "$prompt" --allowedTools "Read,Grep,Glob" --add-dir "$dir" > "$RUNNER_TEMP/findings.md" || true
+
+      # The code decides the status. No verdict line, or any other text, is an error, never a pass.
+      - name: Post review result
+        if: always()
+        run: |
+          findings="$RUNNER_TEMP/findings.md"
+          verdict=$(grep -v '^[[:space:]]*$' "$findings" 2>/dev/null | tail -n 1 | tr -d '[:space:]')
+          if [ "${{ steps.count.outputs.failed }}" = true ]; then state=failure description="Acceptance checklist not finished"
+          elif [ "$verdict" = "VERDICT:pass" ]; then state=success description="Review passed"
+          elif [ "$verdict" = "VERDICT:fail" ]; then state=failure description="Review found blocking problems"
+          else state=error description="The review gave no verdict: run it again"; fi
+          gh api --silent "$STATUS_PATH" -f state="$state" -f context=review -f description="$description" -f target_url="$RUN_URL"
+          if [ -s "$findings" ]; then
+            { echo "## Review of ${SHA:0:8}: $state"; echo; cat "$findings"; } > "$RUNNER_TEMP/comment.md"
+            gh api --silent "repos/$REPO/issues/$NUMBER/comments" -F body=@"$RUNNER_TEMP/comment.md"
+          fi

@@ -1,0 +1,56 @@
+# .github/workflows/ci.yml: a starter. It runs bin/ci on every push to a pull request and posts
+# one status, named "ci", on the pull request's latest commit. The merge rules read that status.
+# Replace "ci" with your own name, and use the same name in the merge script.
+name: ci
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+# A newer push cancels the run of the older commit.
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      statuses: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # The pull request's latest commit. github.sha is GitHub's test merge, not the commit the agent pushed.
+      SHA: ${{ github.event.pull_request.head.sha }}
+      STATUS_PATH: repos/${{ github.repository }}/statuses/${{ github.event.pull_request.head.sha }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Post ci pending
+        run: gh api --silent "$STATUS_PATH" -f state=pending -f context=ci -f description="Running bin/ci" -f target_url="$RUN_URL"
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SHA }}
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
+      # The same command the agent runs. No list of checks lives in this file.
+      - name: Run bin/ci
+        id: ci
+        run: bin/ci
+
+      # Posted whatever happened above. A cancelled run posts error, so the status never stays pending.
+      - name: Post ci result
+        if: always()
+        env:
+          OUTCOME: ${{ steps.ci.outcome }}
+        run: |
+          case "$OUTCOME" in
+            success)   state=success description="Every check passed" ;;
+            cancelled) state=error   description="Cancelled, usually by a newer push" ;;
+            *)         state=failure description="A check failed: see the run" ;;
+          esac
+          gh api --silent "$STATUS_PATH" -f state="$state" -f context=ci -f description="$description" -f target_url="$RUN_URL"
