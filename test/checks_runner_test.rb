@@ -4,7 +4,7 @@
 # examples/ci-and-pull-request/one-command-runs-every-check/, and the git hooks from
 # examples/git-hooks/checks-at-commit-and-push/. Each test builds a throwaway git repo with them and
 # commits, pushes or runs bin/ci in it. A fake linter on PATH stands in for real tools, so the
-# tests need only git, bash and Ruby.
+# tests need git, bash, Ruby and the activesupport gem (for Rails' bin/ci).
 #
 # Run: ruby test/checks_runner_test.rb
 
@@ -46,6 +46,9 @@ class ChecksRunnerTest < Minitest::Test
     FileUtils.mkdir_p(File.join(@repo, "bin"))
     FileUtils.cp(File.join(RUNNER, "checks"), File.join(@repo, "bin/checks"))
     FileUtils.cp(File.join(RUNNER, "ci"), File.join(@repo, "bin/ci"))
+    FileUtils.mkdir_p(File.join(@repo, "config"))
+    FileUtils.cp(File.join(RUNNER, "ci.rb"), File.join(@repo, "config/ci.rb"))
+    write "config/boot.rb", "# In a Rails app this sets up Bundler; the test needs nothing here.\n"
     FileUtils.mkdir_p(File.join(@repo, ".githooks"))
     %w[pre-commit pre-push].each { |hook| FileUtils.cp(File.join(HOOKS, hook), File.join(@repo, ".githooks", hook)) }
     git "config", "core.hooksPath", ".githooks"
@@ -105,7 +108,7 @@ class ChecksRunnerTest < Minitest::Test
       { "name" => "first", "command" => "always-fails", "when" => %w[ci], "fail_fast" => true },
       { "name" => "second", "command" => "fake-lint", "when" => %w[ci] }
     ]
-    output, status = run_in_repo("bin/ci")
+    output, status = run_in_repo("bin/checks", "ci")
 
     assert_equal 1, status.exitstatus, output
     assert_match(/^FAIL\s+first/, output)
@@ -117,7 +120,7 @@ class ChecksRunnerTest < Minitest::Test
       { "name" => "first", "command" => "always-fails", "when" => %w[ci] },
       { "name" => "second", "command" => "fake-lint", "when" => %w[ci] }
     ]
-    output, status = run_in_repo("bin/ci")
+    output, status = run_in_repo("bin/checks", "ci")
 
     assert_equal 1, status.exitstatus, output
     assert_match(/^pass\s+second/, output)
@@ -151,7 +154,7 @@ class ChecksRunnerTest < Minitest::Test
 
   def test_a_command_that_cannot_start_fails_its_step_with_a_log
     steps [{ "name" => "missing", "command" => "no-such-tool --x", "when" => %w[ci] }]
-    output, status = run_in_repo("bin/ci")
+    output, status = run_in_repo("bin/checks", "ci")
 
     assert_equal 1, status.exitstatus, output
     assert_includes read("tmp/checks/missing.log"), "could not run no-such-tool --x"
@@ -162,7 +165,7 @@ class ChecksRunnerTest < Minitest::Test
   def test_a_tool_with_a_structured_format_writes_its_report_where_the_step_says
     steps [{ "name" => "xml", "command" => "fake-lint", "when" => %w[ci],
              "output" => { "format" => "xml", "args" => "--out {output}" } }]
-    output, status = run_in_repo("bin/ci")
+    output, status = run_in_repo("bin/checks", "ci")
 
     assert status.success?, output
     assert_match(/^pass\s+xml\s+tmp\/checks\/xml\.xml/, output)
@@ -171,7 +174,7 @@ class ChecksRunnerTest < Minitest::Test
 
   def test_a_tool_that_writes_its_report_to_standard_output_has_it_saved_to_the_report_file
     steps [{ "name" => "stdout", "command" => "fake-lint", "when" => %w[ci], "output" => { "format" => "txt" } }]
-    output, status = run_in_repo("bin/ci")
+    output, status = run_in_repo("bin/checks", "ci")
 
     assert status.success?, output
     assert_equal "checked 0 file(s): \n", read("tmp/checks/stdout.txt")
@@ -179,10 +182,58 @@ class ChecksRunnerTest < Minitest::Test
 
   def test_a_tool_without_a_structured_format_has_its_output_in_a_log
     steps [{ "name" => "plain", "command" => "always-fails", "when" => %w[ci] }]
-    output, = run_in_repo("bin/ci")
+    output, = run_in_repo("bin/checks", "ci")
 
     assert_match(/^FAIL\s+plain\s+tmp\/checks\/plain\.log/, output)
     assert_equal "failing\n", read("tmp/checks/plain.log")
+  end
+
+  def test_a_step_name_runs_only_that_step
+    steps [
+      { "name" => "first", "command" => "always-fails", "when" => %w[ci] },
+      { "name" => "second", "command" => "fake-lint", "when" => %w[ci] }
+    ]
+    output, status = run_in_repo("bin/checks", "ci", "second")
+
+    assert status.success?, output
+    refute_match(/first/, output)
+  end
+
+  # --- Rails' bin/ci reads the same list ---
+
+  def test_bin_ci_runs_each_ci_step_through_the_runner_and_fails_at_the_end
+    steps [
+      { "name" => "first", "command" => "always-fails", "when" => %w[ci] },
+      { "name" => "second", "command" => "fake-lint", "when" => %w[ci],
+        "output" => { "format" => "xml", "args" => "--out {output}" } },
+      { "name" => "commit-only", "command" => "fake-lint", "when" => %w[commit] }
+    ]
+    output, status = run_in_repo("bin/ci")
+
+    assert_equal 1, status.exitstatus, output
+    assert_match(/^FAIL\s+first\s+tmp\/checks\/first\.log/, output)
+    assert_match(/^pass\s+second\s+tmp\/checks\/second\.xml/, output)
+    refute_match(/commit-only/, output)
+    assert_includes output, "Continuous Integration failed"
+  end
+
+  def test_bin_ci_stops_after_a_failed_fail_fast_step
+    steps [
+      { "name" => "first", "command" => "always-fails", "when" => %w[ci], "fail_fast" => true },
+      { "name" => "second", "command" => "fake-lint", "when" => %w[ci] }
+    ]
+    output, status = run_in_repo("bin/ci")
+
+    assert_equal 1, status.exitstatus, output
+    assert_match(/^FAIL\s+first/, output)
+    refute_match(/second/, output)
+  end
+
+  def test_bin_ci_passes_when_every_step_passes
+    output, status = run_in_repo("bin/ci")
+
+    assert status.success?, output
+    assert_includes output, "Continuous Integration passed"
   end
 
   # --- Commit, push and CI read the same file ---
@@ -268,6 +319,7 @@ class ChecksRunnerTest < Minitest::Test
 
   def run_in_repo(*command)
     env = { "PATH" => "#{@bin}:#{ENV.fetch("PATH")}", "GIT_CONFIG_GLOBAL" => File::NULL }
-    Open3.capture2e(env, *command, chdir: @repo)
+    output, status = Open3.capture2e(env, *command, chdir: @repo)
+    [output.force_encoding(Encoding::UTF_8), status]
   end
 end

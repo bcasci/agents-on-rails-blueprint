@@ -1,5 +1,7 @@
-#!/usr/bin/env bash
-# bin/ci: a starter. The one command that runs every check, here and in CI (see ci.yml).
-# Rails 8.1 and later generate a bin/ci that reads config/ci.rb. This one reads config/checks.yml
-# instead, so the git hooks and CI share one list. Keep only one of the two lists.
-exec "$(dirname "$0")/checks" ci
+#!/usr/bin/env ruby
+# bin/ci, as Rails 8.1 and later generate it, unchanged. It runs config/ci.rb.
+require_relative "../config/boot"
+require "active_support/continuous_integration"
+
+CI = ActiveSupport::ContinuousIntegration
+require_relative "../config/ci"

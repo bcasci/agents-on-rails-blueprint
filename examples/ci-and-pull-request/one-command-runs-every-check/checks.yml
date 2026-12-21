@@ -1,5 +1,5 @@
 # config/checks.yml: a starter. The one list of every check the repo runs. bin/checks reads it,
-# the git hooks run it at commit and push, and bin/ci runs it in CI. Add a check by adding a step.
+# the git hooks run it at commit and push, and Rails' bin/ci runs its ci steps (see ci.rb). Add a check by adding a step.
 #
 # Each step:
 #   name:      a short name. Its output goes to tmp/checks/<name>.<format> or tmp/checks/<name>.log.
