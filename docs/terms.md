@@ -17,6 +17,8 @@ These are the words the blueprint uses, with the meaning it gives them. Every ch
 - **Proof**: the evidence beside a ticked line of the acceptance checklist, such as the name of a test or the output of a command.
 - **Pull request**: a request to merge a branch into the main branch. On GitHub it is where checks post their results and where the review happens.
 - **CI (continuous integration)**: the service that runs the checks on every push to a pull request, for example GitHub Actions.
+- **Workflow**: a file in the repo that tells the CI service which jobs to run and when, such as a file under `.github/workflows/` for GitHub Actions.
+- **Base branch**: the branch a pull request will merge into, usually main. The review reads its rules from the base branch, so a pull request cannot change its own review.
 - **Status**: the pass or fail mark that CI posts on a pull request. Boswell uses two: one for the automated checks and one for the review.
 - **Reviewing agent**: a second AI agent, started by CI, that judges the change against its requirements and against REVIEW.md. It does not write the change.
 - **REVIEW.md**: the file that tells the reviewing agent what counts as a problem that blocks a merge.

@@ -1,0 +1,27 @@
+# .github/workflows/ci.yml in Boswell (excerpt): the last job. Each group of bin/ci runs as its own
+# job, side by side. This job waits for all of them and posts the one status, so the status is
+# never green while a group is still running.
+  result:
+    name: Post boswell/all-ci-jobs result
+    needs: [pending, scope, group]
+    if: always()
+    runs-on: ubuntu-24.04
+    permissions:
+      statuses: write
+    steps:
+      - name: Post boswell/all-ci-jobs from the group results
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SCOPE_RESULT: ${{ needs.scope.result }}
+          GROUPS_RESULT: ${{ needs.group.result }}
+          STATUS_PATH: repos/${{ github.repository }}/statuses/${{ env.SHA }}
+        run: |
+          if [ "$GROUPS_RESULT" = cancelled ] || [ "$SCOPE_RESULT" = cancelled ]; then
+            state=error description="Superseded by a newer commit"
+          elif [ "$SCOPE_RESULT" = success ] && [ "$GROUPS_RESULT" = success ]; then
+            state=success description="All CI jobs passed"
+          else
+            state=failure description="A CI job failed"
+          fi
+          gh api --silent "$STATUS_PATH" -f state="$state" -f context=boswell/all-ci-jobs \
+            -f "description=$description"

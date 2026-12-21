@@ -1,0 +1,24 @@
+# .github/workflows/review.yml in Boswell (excerpt): the review reads its rules from the base branch.
+# The pull request goes in head/ as data. REVIEW.md, the standards and the review scripts come
+# from the base commit into rules/, and every script runs from rules/.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.SHA }}
+          path: head
+          fetch-depth: 0
+          # The review can read any file, so no token stays in .git/config for a read to show.
+          persist-credentials: false
+
+      # Cone mode also checks out the root files: REVIEW.md and AGENTS.md.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.BASE_SHA }}
+          path: rules
+          sparse-checkout: |
+            docs/standards
+            .claude/scripts
+          persist-credentials: false
+
+      # The status: the first check that failed is the result, else the code review's.
+      # A review that left no result posts error, never success.
+          state=$(jq -er '.state' "$result" 2>/dev/null) || state=error

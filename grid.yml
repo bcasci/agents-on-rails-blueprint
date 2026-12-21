@@ -92,7 +92,7 @@ chapters:
     status: planned
   - id: ci-and-pull-request
     path: docs/07-ci-and-pull-request.md
-    status: planned
+    status: written
   - id: weekly
     path: docs/08-weekly.md
     status: written
