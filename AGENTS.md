@@ -1,0 +1,27 @@
+# proofapp
+
+No product features yet: this is a new Rails 8.1 app. The owner will describe what it does and who uses it here.
+
+Stack: Rails 8.1 on Ruby 3.3, SQLite, with Solid Queue (jobs), Solid Cache and Solid Cable on SQLite too.
+Server-rendered HTML with Propshaft; no JavaScript bundler, no Turbo or Stimulus yet. Tests are Minitest
+with fixtures. Style is StandardRB with standard-rails (not RuboCop's Rails omakase config).
+Authorization will use Pundit; it is not installed yet.
+
+```bash
+bin/dev                    # start the app (bin/rails server)
+bin/ci                     # every check, the same command CI runs; the list is config/checks.yml.
+                           # Each step's findings are in tmp/checks/<step>.*; pass or fail is the exit code
+bin/rails test             # the tests; run them directly, never piped (| tail, | head): pass or fail is the exit code
+bin/standardrb --fix       # fix style automatically
+bin/setup --skip-server    # install gems, turn on the git hooks, set up the database (bin/rails db:prepare)
+```
+
+## Every change
+
+- Before you design or write code, read `docs/standards/INDEX.md` and open each standard the change touches.
+- Build it the Rails way. A design that needs a workaround of the framework is wrong; change the design.
+- Create a migration with `bin/rails g migration <Name>`. Never type a version.
+- Run `bin/ci` before you push, and fix every failed step it names.
+- The git hooks in `.githooks/` run the commit and push steps of `config/checks.yml`. Never skip them: fix what they report. An agent hook refuses `--no-verify`, `git commit -n` and changes of `core.hooksPath`.
+- Never read, print or edit the Rails credentials or their keys (`config/master.key`, `RAILS_MASTER_KEY`, `credentials:show`). Ask the owner. An agent hook refuses these commands.
+- No rule for private data is set yet: the app stores no customer data. The owner adds that rule with the first model that holds it.
