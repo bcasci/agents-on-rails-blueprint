@@ -12,6 +12,7 @@ name, built from that version of the blueprint. A pull request adds its entry un
 - A starter `pull_request_template.md` that holds the acceptance checklist.
 - The two workflow files that post the statuses are now rule files, listed under `owner_files`, because GitHub runs the pull request's own copy of them.
 - The merge starter has tests for each refusal, a clear refusal for an old commit and for a pull request that is not open, a marked place for your own conditions, and an answer for Dependabot. It is saved as `bin/merge`, and is now a rule file itself.
+- The weekly cleanup starter runs as it ships: `bin/weekly-cleanup` lists slow tests and approved exceptions past their end date, and keeps them in one GitHub issue. The workflow no longer has blanks to fill in. The step where an agent opens a pull request stays in it, commented out. `weekly-cleanup.template.yml` is now `weekly-cleanup.yml`.
 
 ## [0.1.0] - 2026-12-21
 
