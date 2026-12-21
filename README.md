@@ -53,16 +53,18 @@ Chapters 03 to 08 describe the concepts. A concept is one idea of the blueprint,
 - **Set for your repo**: the values you choose.
 - **Add your own**: where your own checks and tools fit at the same moment.
 
-If you are an AI agent asked to apply this blueprint to a Rails repo, start with [AGENTS.md](AGENTS.md).
+If you are an AI agent, start with [AGENTS.md](AGENTS.md). It sends you to one of two guides: [applying the blueprint to a Rails repo](docs/agents/apply-the-blueprint.md), or [maintaining this repo](docs/agents/maintain-this-repo.md).
 
 ## What is in the repo
 
 | Path | What it holds |
 | --- | --- |
 | [README.md](README.md) | This page, for people |
-| [AGENTS.md](AGENTS.md) | For AI agents: how to apply the blueprint to a Rails repo |
+| [AGENTS.md](AGENTS.md) | For AI agents: which of the two guides below to read |
+| [docs/agents/apply-the-blueprint.md](docs/agents/apply-the-blueprint.md) | For AI agents: how to apply the blueprint to a Rails repo |
+| [docs/agents/maintain-this-repo.md](docs/agents/maintain-this-repo.md) | For AI agents: how to change this repo itself |
 | [grid.yml](grid.yml) | The grid as data, one entry per box, with stable IDs |
-| [docs/](docs/) | The chapters, the terms list and the diagram |
+| [docs/](docs/) | The chapters, the terms list, the diagram and the two agent guides |
 | [examples/](examples/) | Excerpts, templates, configuration snippets, and rules with example inputs, grouped by column |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | How to help |
 | [bin/check-blueprint](bin/check-blueprint) | The repo's self-check, which keeps the documents consistent; CI runs it on every pull request |
