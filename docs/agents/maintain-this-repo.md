@@ -65,6 +65,17 @@ ruby test/generator_library_test.rb # needed when you change the generator libra
 
 CI runs all of them on every pull request, in `.github/workflows/check.yml`. When you change the self-check, add a test for the new rule. When you add a file, the self-check already covers it if it is a Markdown file (links and words to avoid) or a `cases.yml` under `examples/`.
 
+### What has been proven, and how
+
+Before version 0.2.0, an agent that did not build the examples tried each one. It wrote the expected results first.
+
+- **Every example in the example repo,** by doing the thing its check should catch. The review status and the merge script ran on a real pull request.
+- **The agent hooks, in the real Claude Code program,** started in a clone of the example repo. A small local server took the place of the AI model and sent scripted tool calls. So this proves that Claude Code loads the hooks and passes on their refusals. It does not show how a model reacts to one.
+- **The stop hook, twice:** as it ships, and with its checklist check turned on.
+- **The First stage, on a new Rails app,** by a fresh agent that had only this repo and the owner's answers. It wrote down each place where the guide was wrong or unclear.
+
+Not proven: the steps that need a credential (the agent that reviews a pull request, and the one that opens cleanup pull requests), and every coding tool except Claude Code.
+
 ## The list of deliverables
 
 [deliverables.yml](../../deliverables.yml) has one entry for each thing the next release promises a reader. An entry names the files that deliver the promise, the open issue that will, or both when part of it is there. The self-check fails when a file on the list is missing.
