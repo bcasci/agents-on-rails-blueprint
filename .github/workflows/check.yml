@@ -28,5 +28,7 @@ jobs:
         run: ruby test/review_workflow_test.rb
       - name: Test the starter merge script
         run: ruby test/merge_test.rb
+      - name: Test the starter weekly cleanup job
+        run: ruby test/weekly_cleanup_test.rb
       - name: Run the self-check
         run: ruby bin/check-blueprint

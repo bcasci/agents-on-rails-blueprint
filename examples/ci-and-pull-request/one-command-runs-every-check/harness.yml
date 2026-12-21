@@ -89,6 +89,9 @@ checks:
 #   test_ratio:           # lines of test per line of code, measured by a ci step
 #     value: 1.65
 #     better: lower
+#   slow_test_seconds:    # the seconds one test may take, measured by the weekly cleanup (bin/weekly-cleanup)
+#     value: 1.0
+#     better: lower
 limits: {}
 
 # --- exceptions -----------------------------------------------------------------------------------
