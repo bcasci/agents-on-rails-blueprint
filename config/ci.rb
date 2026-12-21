@@ -24,6 +24,7 @@ STEPS = group ? CHECKS[group] : CHECKS.values.flatten
 CI.run do
   STEPS.each do |check|
     step check.fetch("name"), "bin/checks", "ci", check.fetch("name")
-    break if check["fail_fast"] && !success?
+    # Stop when this fail_fast step failed. success? would also be false after an earlier failed step.
+    break if check["fail_fast"] && !results.last
   end
 end
