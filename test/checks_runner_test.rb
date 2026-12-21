@@ -149,7 +149,25 @@ class ChecksRunnerTest < Minitest::Test
     output, status = run_in_repo("bin/checks", "ci")
 
     assert_equal 2, status.exitstatus
-    assert_includes output, "each step needs a name, a command and a `when` list"
+    assert_includes output, "step broken: `when` must be a list of moments"
+  end
+
+  def test_exit_2_and_what_to_write_for_a_command_yaml_reads_as_a_boolean
+    write "config/checks.yml", "steps:\n  - name: broken\n    command: false\n    when: [ci]\n"
+    output, status = run_in_repo("bin/checks", "ci")
+
+    assert_equal 2, status.exitstatus, output
+    assert_includes output, "step broken: `command` must be text"
+  end
+
+  def test_exit_2_and_what_to_write_for_an_output_without_a_format
+    steps [{ "name" => "broken", "command" => "fake-lint", "when" => %w[ci], "output" => { "args" => "--out {output}" } }]
+    output, status = run_in_repo("bin/checks", "ci")
+
+    assert_equal 2, status.exitstatus, output
+    assert_includes output, "step broken: `output` needs a `format`"
+    assert_includes output, "format: json"
+    refute_match(/\.rb:\d+:in /, output) # a message, not a backtrace
   end
 
   def test_a_command_that_cannot_start_fails_its_step_with_a_log
@@ -307,6 +325,38 @@ class ChecksRunnerTest < Minitest::Test
     refute status.success?, "the push should be refused"
     assert_match(/^FAIL\s+erb/, output)
     assert_includes output, "commit the fixes, then push again"
+  end
+
+  def test_a_push_is_compared_with_the_remotes_default_branch
+    with_remote
+    git "checkout", "-q", "-b", "trunk", "main"
+    write "app/views/old.html.erb", "BAD\n"
+    git "add", "."
+    git "commit", "-q", "--no-verify", "-m", "already on the default branch, not part of this push"
+    git "push", "-q", "--no-verify", "origin", "trunk"
+    git "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/trunk"
+    git "checkout", "-q", "-b", "topic"
+    write "app/models/visit.rb", "class Visit; end\n"
+    git "add", "."
+    git "commit", "-q", "--no-verify", "-m", "change"
+    output, status = run_in_repo("git", "push", "origin", "topic")
+
+    assert status.success?, output
+    assert_match(/^skip\s+erb/, output)
+  end
+
+  def test_a_push_without_a_known_default_branch_says_how_to_set_it
+    remote = File.join(@dir, "remote.git")
+    system("git", "init", "-q", "--bare", remote, exception: true)
+    git "remote", "add", "origin", remote
+    git "push", "-q", "--no-verify", "origin", "main:trunk"
+    write "app/models/visit.rb", "class Visit; end\n"
+    git "add", "."
+    git "commit", "-q", "--no-verify", "-m", "change"
+    output, status = run_in_repo("git", "push", "origin", "main:feature")
+
+    refute status.success?, "the push should be refused"
+    assert_includes output, "git remote set-head origin --auto"
   end
 
   def test_a_commit_without_the_list_says_how_to_fix_it

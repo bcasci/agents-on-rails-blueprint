@@ -31,7 +31,7 @@ A second mistake is a status that does not say what it covers. If each CI job po
   | Moment | Command | Steps it runs | Files it checks |
   | --- | --- | --- | --- |
   | Commit (git hook) | `bin/checks commit` | the steps marked `commit`: fast linters | the staged files |
-  | Push (git hook) | `bin/checks push` | the steps marked `push`: usually the same linters | the files changed since the branch left main |
+  | Push (git hook) | `bin/checks push` | the steps marked `push`: usually the same linters | the files changed since the branch left the default branch |
   | CI, the CI run | `bin/ci` | the steps marked `ci`: every check, the tests and scans included | the whole repo |
 
   The agent's own checks while it works, the tests of what it changed and the review, are not steps in this list; chapter [04](04-the-agents-work.md#the-agent-tests-its-own-work) covers them.
