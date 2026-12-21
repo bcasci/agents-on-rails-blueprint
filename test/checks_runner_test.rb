@@ -229,6 +229,33 @@ class ChecksRunnerTest < Minitest::Test
     refute_match(/second/, output)
   end
 
+  def test_bin_ci_group_runs_only_the_steps_of_that_group
+    steps [
+      { "name" => "lint", "command" => "fake-lint", "when" => %w[ci] },
+      { "name" => "unit", "command" => "fake-lint", "when" => %w[ci], "group" => "tests" },
+      { "name" => "broken", "command" => "always-fails", "when" => %w[ci], "group" => "slow" }
+    ]
+    tests, tests_status = run_in_repo("bin/ci", "--group", "tests")
+    checks, checks_status = run_in_repo("bin/ci", "--group", "checks")
+    all, all_status = run_in_repo("bin/ci")
+
+    assert tests_status.success?, tests
+    assert_match(/^pass\s+unit/, tests)
+    refute_match(/lint|broken/, tests)
+    assert checks_status.success?, checks
+    assert_match(/^pass\s+lint/, checks)
+    refute_match(/unit|broken/, checks)
+    assert_equal 1, all_status.exitstatus, all
+    assert_match(/^pass\s+lint.*^pass\s+unit.*^FAIL\s+broken/m, all)
+  end
+
+  def test_bin_ci_refuses_a_group_the_list_does_not_name
+    output, status = run_in_repo("bin/ci", "--group", "nope")
+
+    assert_equal 1, status.exitstatus, output
+    assert_includes output, "The groups: checks."
+  end
+
   def test_bin_ci_passes_when_every_step_passes
     output, status = run_in_repo("bin/ci")
 

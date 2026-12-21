@@ -12,6 +12,8 @@
 #     format:  the report's file extension: json, xml, sarif, html, ...
 #     args:    the arguments that make the tool write it. {output} is replaced by the report's path.
 #              Without {output}, the tool's standard output is saved as the report.
+#   group:     optional. The group the step runs in on CI. `bin/ci --group NAME` runs one group, so
+#              CI can run the groups side by side, as separate jobs. Without it the step is in "checks".
 #   fail_fast: optional. true stops the run when this step fails. Otherwise every step runs, so one run
 #              reports every problem, and the run fails at the end.
 
@@ -41,10 +43,12 @@ steps:
     when: [ci]
 
   - name: tests
+    group: tests
     command: bin/rails test
     when: [ci]
 
   - name: system-tests
+    group: tests
     command: bin/rails test:system
     when: [ci]
 

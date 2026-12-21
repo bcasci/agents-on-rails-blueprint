@@ -41,7 +41,7 @@ A second mistake is a status that does not say what it covers. If each CI job po
 - **reek.** A tool that points out design problems in Ruby code. Boswell runs it as advice only.
 - **Any other tool.** Each tool is one more step in `config/checks.yml`. CI and the git hooks pick it up with no change to the workflow file or the hooks.
 
-If the full run gets slow, split it into groups that CI runs side by side, as Boswell does. The command stays the same; it takes a group name as an option.
+If the full run gets slow, split it into groups that CI runs side by side, as Boswell does. Give a step a `group` in `config/checks.yml`; a step without one is in the group `checks`. `bin/ci` still runs every group, and `bin/ci --group tests` runs one. In the workflow, run one job per group with `bin/ci --group <name>`, and add a final job that waits for all of them and posts the one status.
 
 ### In Boswell
 
@@ -60,7 +60,7 @@ def lint_steps
 end
 ```
 
-Notice that the repo's own checks, such as the policy test check, sit beside the standard tools as ordinary steps. In CI, Boswell runs each group of steps as its own job, and a final job that waits for all of them posts the single status `boswell/all-ci-jobs`. The starter list `checks.yml`, the command that runs it (`checks`, with a one-line `bin/ci`), a starter workflow and the Boswell excerpt are in [examples/ci-and-pull-request/one-command-runs-every-check/](../examples/ci-and-pull-request/one-command-runs-every-check/).
+Notice that the repo's own checks, such as the policy test check, sit beside the standard tools as ordinary steps. In CI, Boswell runs each group of steps as its own job, and a final job that waits for all of them posts the single status `boswell/all-ci-jobs`. The starter list `checks.yml`, the script that runs it (`checks`), the `config/ci.rb` that hands its `ci` steps and groups to Rails' `bin/ci`, a starter workflow and the Boswell excerpt are in [examples/ci-and-pull-request/one-command-runs-every-check/](../examples/ci-and-pull-request/one-command-runs-every-check/).
 
 ## Review by a second agent
 <!-- concept: review-by-second-agent -->
