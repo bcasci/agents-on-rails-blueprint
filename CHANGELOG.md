@@ -22,6 +22,8 @@ name, built from that version of the blueprint. A pull request adds its entry un
 - Two working agent hooks. One refuses a new file that a generator should make, from the `generators` section of `config/harness.yml`. The other refuses unsafe commands, with a marked place for your own refusals. Version 0.1.0 had only excerpts of Boswell's.
 - Two list items in `grid.yml` load as one item each. A comma outside quotes had split each in two, and `bin/check-blueprint` now fails on that.
 - A list of everything this version promises, [deliverables.yml](https://github.com/bcasci/agents-on-rails-blueprint/blob/main/deliverables.yml), with the files that deliver each promise. The self-check fails when one of those files is missing, and a version cannot be released while a promise on the list still waits for an issue. Version 0.1.0 shipped without things it had promised, and no check noticed.
+- Chapter 10's build order now includes the acceptance checklist and the hook that does not let the agent stop until done in the First stage, and the check for repeated database queries, mutation testing and screen testing in the Later stage. Version 0.1.0 left the last three out and put the first two in the Next stage. The guide for AI agents gives the same order.
+- Chapter 10 names four numbers that show whether the setup works, says where each comes from, and has the commands that read them from GitHub.
 
 ## [0.1.0] - 2026-12-21
 

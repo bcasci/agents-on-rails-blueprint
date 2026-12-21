@@ -10,29 +10,33 @@ Build the parts in three stages. Each stage protects the work of the next one.
 
 ### First: the base that every later check stands on
 
-These parts take a day or two, and every later part depends on them.
+Every later part depends on these. The first five give the agent its rules and refuse the mistakes a script can find. The last two give the agent a written target, and do not let it stop before it reaches that target.
 
 1. **The root instruction file and the standards index** ([03 · Instructions](03-instructions.md)). Write down the stack, the commands and the rules for every change. Start the standards documents with testing and with where logic goes.
 2. **One command that runs every check** ([07 · CI and the pull request](07-ci-and-pull-request.md#one-command-runs-every-check)). Make it the only list of checks, run it in CI on every push, and post one status. In a new app, run `bin/rails db:migrate` once and commit `db/schema.rb` first: without it, the tests hang with no message once they run in parallel.
 3. **Git hooks at commit and push** ([06 · Git hooks](06-git-hooks.md#checks-at-commit-and-push)), turned on by a setup script and by an agent hook when the session starts. Commit `config/harness.yml`, the file whose `checks` section is the list, and `bin/checks` before you turn the hooks on: the commit hook reads the list from the commit, and refuses every commit while the file is not in it.
 4. **The hook that refuses unsafe commands** ([05 · Agent hooks](05-agent-hooks.md#refusing-unsafe-commands)). Without it, the agent can skip the git hooks you just added. Build it in the same week.
 5. **Your first custom linter rule** ([06 · Git hooks](06-git-hooks.md#add-your-own)). Choose one mistake you do not want the agent to make, and write a rule that refuses it. The [example rules](../examples/git-hooks/checks-at-commit-and-push/custom-linter-rules/) are a starting point. One rule in place shows the whole path: the agent makes the mistake, the commit is refused, and the message says how to fix it.
+6. **The acceptance checklist before any edit** ([04 · The agent's work](04-the-agents-work.md#acceptance-checklist-before-any-edit)). A [working hook](../examples/agent-hooks/acceptance-checklist-first/) refuses the first edit until the agent has written the list of results the change must deliver.
+7. **The agent cannot stop until done** ([05 · Agent hooks](05-agent-hooks.md#the-agent-cannot-stop-until-done)). It comes last in this stage because it reads the checklist and the pull request's status. The [starter hook](../examples/agent-hooks/cannot-stop-until-done/) holds nobody until you fill in its `done?` method. Uncomment its three example checks: no uncommitted work, every line of the checklist ticked with proof, and the latest commit on an open pull request with no failed status. The third needs the `gh` command, signed in to GitHub.
 
-### Next: the acceptance checklist, from the first edit to the merge
+### Next: the review and the merge
 
-These parts carry the acceptance checklist through every step, and let the checks, not the agent, decide when the work is finished. Build them in this order, because each reads what the one before it wrote.
+These parts check the finished change against its checklist and its rules, and decide whether it may merge. Build them in this order, because each uses the one before it.
 
-1. **The acceptance checklist before any edit** ([04 · The agent's work](04-the-agents-work.md#acceptance-checklist-before-any-edit)).
-2. **The agent tests its own work** ([04 · The agent's work](04-the-agents-work.md#the-agent-tests-its-own-work)), with a REVIEW.md.
-3. **The review by a second agent** ([07 · CI and the pull request](07-ci-and-pull-request.md#review-by-a-second-agent)), which posts the second status.
-4. **The merge rules** ([07 · CI and the pull request](07-ci-and-pull-request.md#merge-rules)), with the list of rule files only the owner merges.
-5. **The agent cannot stop until done** ([05 · Agent hooks](05-agent-hooks.md#the-agent-cannot-stop-until-done)). It reads the checklist, the pull request and both statuses, so it comes last in this stage.
+1. **The agent tests its own work** ([04 · The agent's work](04-the-agents-work.md#the-agent-tests-its-own-work)), with a REVIEW.md, the file that says what blocks a merge.
+2. **The review by a second agent** ([07 · CI and the pull request](07-ci-and-pull-request.md#review-by-a-second-agent)), which posts the second status. The stop hook's third check reads every status on the pull request, so it sees this one without a change.
+3. **The merge rules** ([07 · CI and the pull request](07-ci-and-pull-request.md#merge-rules)), with the list of rule files only the owner merges.
 
 ### Later: when the repo shows the need
 
 Build these when you see the problem they solve, not before.
 
-- **New files come from generators** ([05 · Agent hooks](05-agent-hooks.md#new-files-come-from-generators)), for a kind of file the agent has written by hand and got wrong more than once.
+- **More custom linter rules** ([06 · Git hooks](06-git-hooks.md#add-your-own)), one each time the agent repeats a mistake that a pattern in the code can show.
+- **New files come from generators** ([05 · Agent hooks](05-agent-hooks.md#new-files-come-from-generators)), for a kind of file the agent has written by hand and got wrong more than once. Start from the [generator library](../examples/agent-session/generator-library/).
+- **A check for repeated database queries** ([04 · The agent's work](04-the-agents-work.md#add-your-own-1)), once the app has pages that list records together with their related records. The [starter check](../examples/agent-session/agent-tests-own-work/README.md#turning-on-the-check-for-repeated-queries) fails a test when a query runs once per row.
+- **Mutation testing** ([04 · The agent's work](04-the-agents-work.md#add-your-own-1)), which makes small deliberate bugs in the code to see whether a test notices. Add it when bugs get through although the tests pass. It is slow, so run it only on the lines a change touched.
+- **Screen testing by an agent** ([04 · The agent's work](04-the-agents-work.md#add-your-own-1)), when changes pass every test and still look wrong or cannot be used at some screen size.
 - **Numbers that only improve** ([06 · Git hooks](06-git-hooks.md#numbers-that-only-improve)), when you want to turn on a strict linter rule the code already breaks, or when a number such as test size starts to drift.
 - **The weekly cleanup** ([08 · The weekly cleanup](08-weekly.md)), once the repo has enough agent-written code for slow decay to show.
 
@@ -76,7 +80,55 @@ Each of these is described in its chapter. Together they mean the agent cannot s
 
 ### Signs it works
 
-- Most pull requests pass both statuses on the first or second push.
+Four numbers show whether the setup works. Look at how they move from month to month in your own repo; there is no right value to reach.
+
+| Number | What it tells the owner | Where it comes from |
+| --- | --- | --- |
+| Rounds of fixes per change | How much the agent still gets wrong when it pushes. When it falls, the earlier checks are finding more. | The pull request's commits and their statuses on GitHub: count the commits with a `failure`. |
+| How often each check stops the agent | Which mistakes keep coming back. A check that stops the agent often shows a rule to explain better, or to check earlier. A check that never stops it may not be needed. | For `ci` and `review`: the same statuses on GitHub, and the log of a failed `ci` run names the step that failed. For the agent hooks and git hooks: nothing in the starters records it, so you must add that. |
+| Time from the first push until all checks pass | How long a finished change waits. It grows with slow checks and with extra rounds. | The times of the same statuses: from the first `pending` until both statuses are `success` on the last commit. |
+| Problems found after merging | What every check missed. This is the number that matters most, because the other three can look good while bugs get through. | Nothing in the starters records it, so you must add that: a label on the issue. |
+
+#### Counting the first three
+
+This command lists every status of one pull request, oldest first. It needs the `gh` command, signed in to GitHub. Change the two names in `select` if your statuses are called something else.
+
+```bash
+repo=your-name/your-repo pr=123
+gh api "repos/$repo/pulls/$pr/commits?per_page=100" --jq '.[].sha' | while read -r sha; do
+  gh api "repos/$repo/commits/$sha/statuses?per_page=100" --jq '.[]
+    | select(.context == "ci" or .context == "review")
+    | [.created_at, .context, .state, .description] | @tsv' | sed "s/^/${sha:0:7} /"
+done | sort -k2
+```
+
+For the Boswell change that [chapter 09](09-one-change.md) follows, it gives these lines. Boswell's two statuses have other names, shown here as `ci` and `review`, the commit IDs are replaced by the push each belongs to, and the clock times by the minutes and seconds since the first line:
+
+```text
+first push   0:00  ci      pending  CI jobs running
+first push   0:09  review  pending  Reviewing
+first push   3:00  review  failure  2 Important findings
+first push   4:37  ci      error    Superseded by a newer commit
+second push  4:46  review  pending  Reviewing
+second push  4:47  ci      pending  CI jobs running
+second push  5:48  review  success  No Important findings
+second push  9:45  ci      success  All CI jobs passed
+```
+
+So this change had one round of fixes, the review stopped the agent once and CI never did, and the checks passed 9 minutes and 45 seconds after they first started. An `error` here is a run that a newer push cancelled, so it does not count as a stop. Two limits: if the agent pushed before it opened the pull request, the time starts at the pull request, because that is when CI starts; and a commit that a force push removed is no longer in the list.
+
+#### Recording the other two
+
+- **Refusals on the agent's machine.** Have `bin/checks` and each agent hook add one line to a file when they refuse: the date, the branch and the name of the check. An agent in a cloud session loses its disk when the session ends, so have it copy those lines into the pull request.
+- **Problems found after merging.** Create a label, such as `found-after-merge`, and put it on every issue that reports a problem in merged code. Name the pull request that caused it in the issue, so you can ask which check should have found it. This command lists those issues:
+
+  ```bash
+  gh api -X GET "repos/$repo/issues" -f state=all -f labels=found-after-merge -f per_page=100 \
+    --jq '.[] | [.created_at, .number, .title] | @tsv'
+  ```
+
+#### Signs you can see without counting
+
 - The agent rarely ends its work with a failed status, an unpushed commit or an unticked line, because the hook that runs when it tries to finish does not let it.
 - The review finds new kinds of problems, not the same ones again. A repeated finding is a check still to be written.
 - After a refusal, the agent's next step is the fix the message named, not another command that reaches the same result.
