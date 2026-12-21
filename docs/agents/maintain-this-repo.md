@@ -24,6 +24,7 @@ It has two kinds of readers. People read the README and the chapters to understa
 | `test/review_workflow_test.rb` | Tests of the starter review workflow: it runs the workflow's own steps against a stand-in for GitHub. |
 | `test/merge_test.rb` | Tests of the starter merge script, with the same stand-in for GitHub. |
 | `test/weekly_cleanup_test.rb` | Tests of the starter weekly job: its measuring script, the one issue it keeps, and its workflow file. |
+| `test/check_limits_test.rb` | Tests of the starter limits check: every case of its `cases.yml`, and the script in a throwaway repo. |
 
 ## How to write
 
@@ -50,6 +51,7 @@ ruby test/checks_runner_test.rb     # needed when you change the starter checks 
 ruby test/review_workflow_test.rb   # needed when you change review.yml, count-checklist or the pull request template (needs jq)
 ruby test/merge_test.rb             # needed when you change the merge script or count-checklist (needs jq)
 ruby test/weekly_cleanup_test.rb    # needed when you change the weekly cleanup script or its workflow (needs jq)
+ruby test/check_limits_test.rb      # needed when you change check-limits or its cases.yml
 ```
 
 CI runs all of them on every pull request, in `.github/workflows/check.yml`. When you change the self-check, add a test for the new rule. When you add a file, the self-check already covers it if it is a Markdown file (links and words to avoid) or a `cases.yml` under `examples/`.

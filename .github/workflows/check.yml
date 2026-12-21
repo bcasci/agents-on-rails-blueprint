@@ -34,5 +34,7 @@ jobs:
         run: ruby test/merge_test.rb
       - name: Test the starter weekly cleanup job
         run: ruby test/weekly_cleanup_test.rb
+      - name: Test the starter limits check against its cases
+        run: ruby test/check_limits_test.rb
       - name: Run the self-check
         run: ruby bin/check-blueprint
