@@ -46,7 +46,7 @@ Start from a mistake the agent has made more than once, where the code itself sh
 
 ## When a rule must be broken
 
-Sometimes the code is right and the rule does not fit. Then the owner can approve an exception: one file may break one rule until a date. It takes two parts, in one pull request:
+Sometimes the code is right and the rule does not fit. Then the owner can approve an exception: one file may break one rule. It takes two parts, in one pull request:
 
 1. In the file, the comment that the linter obeys:
 
@@ -61,11 +61,10 @@ Sometimes the code is right and the rule does not fit. Then the owner can approv
    exceptions:
      - check: Custom/NoValidateFalse
        subject: lib/tasks/import.rake
-       reason: The old system has customers with no name. The import is removed in February.
-       until: 2027-03-01
+       reason: The old system has customers with no name. The import must keep them.
    ```
 
-[check-exceptions](../check-exceptions), run in CI, fails when the comment has no such entry. After the end date it fails again and names the exception, until someone fixes the code or the owner renews the entry. No entry can approve a comment that turns off every rule at once, such as `rubocop:disable all`.
+[check-exceptions](../check-exceptions), run in CI, fails when the comment has no such entry. It also fails when an entry has no reason. No entry can approve a comment that turns off every rule at once, such as `rubocop:disable all`.
 
 The check reads comments. It does not see a rule turned off in the linter's settings, such as `Enabled: false` in `.rubocop_custom.yml`. To close that gap, add `.rubocop_custom.yml` and `.herb.yml` to `owner_files` in `config/harness.yml`; then a new custom rule needs the owner too.
 

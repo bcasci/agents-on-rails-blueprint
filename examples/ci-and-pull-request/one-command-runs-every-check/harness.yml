@@ -78,10 +78,10 @@ checks:
   #   command: bin/check-limits
   #   when: [ci]
 
-  # Fails when code turns off one of your custom linter rules with no approved exception, and when an
-  # exception is past its end date: the `exceptions` section below. Turn it on with your first custom rule.
-  # The script is examples/git-hooks/checks-at-commit-and-push/check-exceptions. It runs only in CI: at
-  # commit, one exception past its date would stop all work until the owner renews it.
+  # Fails when code turns off one of your custom linter rules with no approved exception: the
+  # `exceptions` section below. Turn it on with your first custom rule. The script is
+  # examples/git-hooks/checks-at-commit-and-push/check-exceptions. It runs only in CI, because it reads the
+  # whole repo, not only the files of one commit.
   # - name: exceptions
   #   command: bin/check-exceptions
   #   when: [ci]
@@ -118,23 +118,21 @@ checks:
 limits: {}
 
 # --- exceptions -----------------------------------------------------------------------------------
-# Findings kept on purpose, each until a date. Two scripts read this list:
+# Findings kept on purpose. Two scripts read this list:
 #   - The `exceptions` step above, bin/check-exceptions (docs/06-git-hooks.md, "Checks at commit and push").
 #     An entry approves the comment that turns one custom linter rule off in one file. The comment is what
 #     the linter obeys; the entry is the owner's approval. The step fails when the comment has no entry, and
-#     when any entry has no reason, has no end date, is past it, or ends more than 90 days ahead.
+#     when any entry has no reason.
 #   - The weekly cleanup, bin/weekly-cleanup (docs/08-weekly.md, "Weekly cleanup"). It leaves the finding
-#     out of its issue through the end date.
+#     out of its issue.
 # No other tool reads it. RuboCop, for example, does not know this file.
 #   check:   the custom linter rule, or the weekly cleanup's check, as its finding names it.
 #   subject: the file, or the weekly finding's place, as the finding gives it.
 #   reason:  one line on why it stays.
-#   until:   the last day it holds, at most 90 days ahead.
 # For example, with `customer.save(validate: false) # rubocop:disable Custom/NoValidateFalse` in the file:
 #   - check: Custom/NoValidateFalse
 #     subject: lib/tasks/import.rake
-#     reason: The old system has customers with no name. The import is removed in February.
-#     until: 2027-03-01
+#     reason: The old system has customers with no name. The import must keep them.
 exceptions: []
 
 # --- owner_files ----------------------------------------------------------------------------------
