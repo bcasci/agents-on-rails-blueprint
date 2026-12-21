@@ -21,7 +21,12 @@ Every concept in this chapter uses the same mechanism, so it is worth seeing onc
 3. The script decides. If it exits normally and prints nothing, the action goes ahead. If it refuses, it prints its reason, and the coding tool shows that reason to the agent instead of running the action. In Claude Code, a script refuses by exiting with code 2 and writing the reason to its error output, or by printing a small JSON answer (examples in each folder below).
 4. The agent reads the reason and acts on it. That is why every refusal names the fix.
 
-A hook script is ordinary code. Boswell writes its hooks in Ruby because the app is in Ruby; any language the machine can run works. Each hook has its own test, which feeds it example inputs and checks its answer.
+A hook script is ordinary code. Boswell writes its hooks in Ruby because the app is in Ruby; any language the machine can run works. Each hook has its own test, which feeds it example inputs and checks its answer. Put the test where the repo's one command for every check (chapter [07](07-ci-and-pull-request.md#one-command-runs-every-check)) runs it, such as `test/hooks/` in a Rails app, so a change that breaks a hook fails CI.
+
+Two things decide whether a hook acts at all:
+
+- **A hook that crashes does not refuse.** In Claude Code, only exit code 2 (or the JSON answer) refuses. Any other failure, such as an error in the script, is reported and the action goes ahead. So a hook must refuse when it cannot decide: catch its own errors, and refuse when it cannot read its input. Run its test on the Ruby (or other) version the repo uses, because a feature from a newer version makes the hook crash on an older one.
+- **Claude Code runs a repo's hooks only in a folder the person has trusted.** The first time Claude Code opens a folder, it asks the person whether to trust it. Until they say yes, the hooks in `.claude/settings.json` do not run. After you add hooks, tell the person to open the repo in Claude Code once and accept that prompt.
 
 Other coding tools have their own names for these moments, or none. Those columns are still to be explored; see the table in [the grid chapter](02-the-grid.md#other-coding-tools). A tool with no matching moment can still run the same checks in a git hook or in CI, later and more slowly.
 
@@ -43,7 +48,7 @@ Secrets are the second risk. A Rails app keeps its keys in encrypted credentials
 - A hook runs before every shell command and decides from the command's text alone, with no AI model.
 - It refuses any command that skips the git hooks: the "no verify" option of any git command, `git commit -n`, and any change of git's hooks folder setting (`core.hooksPath`) to anything other than the repo's own hooks folder.
 - It refuses any command that reads, decrypts or edits secret files.
-- Reading a setting is allowed, and so is a command that only mentions a flag inside quoted text, such as a commit message that says "use -n for a dry run". A script passed to `bash -c` is still checked, because it runs.
+- Reading a setting is allowed, and so is a commit message that mentions a flag, such as "use -n for a dry run". The hook reads the command the way the shell does: a quoted word is still an option (`git -c 'core.hooksPath=/dev/null'` skips the hooks), and only the value of an option such as `-m` is plain text. A script passed to `bash -c`, or a heredoc fed to a shell, is still checked, because it runs.
 - The refusal names what was refused, why, and what to do instead: fix what the git hook reports, or ask the owner to change the secret.
 
 The exact rule, with example commands and the expected answer for each, is in [examples/agent-hooks/refuse-unsafe-commands/](../examples/agent-hooks/refuse-unsafe-commands/). Build the hook in your repo's language and run every example through it.
@@ -74,7 +79,7 @@ if (matched = command[SECRET])
   exit 2
 end
 
-matched = skip(command) # --no-verify, commit -n, a change of core.hooksPath; quoted text blanked first
+matched = skip(command) # --no-verify, commit -n, a change of core.hooksPath; quoted text blanked first (see below)
 exit 0 unless matched
 
 reason = "hook-skip-guard: agents may not skip the git hooks. Fix what the hook reports and run the " \
@@ -83,7 +88,7 @@ puts JSON.generate({ hookSpecificOutput: { hookEventName: "PreToolUse", permissi
                                            permissionDecisionReason: reason } })
 ```
 
-Notice that the secret check looks at the whole command, quoted text included, because a secret is often read through a quoted Ruby snippet such as `bin/rails runner '...'`. The skip check blanks quoted text first, so a commit message can mention a flag. The two checks show the two ways Claude Code accepts a refusal: exit code 2 with a message, or a JSON answer. The folder [examples/agent-hooks/refuse-unsafe-commands/](../examples/agent-hooks/refuse-unsafe-commands/) has the rule, its examples, a longer excerpt and the settings entry.
+Notice that the secret check looks at the whole command, quoted text included, because a secret is often read through a quoted Ruby snippet such as `bin/rails runner '...'`. Boswell's skip check blanks all quoted text first, so a commit message can mention a flag. That goes too far: a quoted `-c 'core.hooksPath=/dev/null'` is blanked too, and slips through. The rule in the folder below fixes it by reading quotes the way the shell does. The two checks show the two ways Claude Code accepts a refusal: exit code 2 with a message, or a JSON answer. The folder [examples/agent-hooks/refuse-unsafe-commands/](../examples/agent-hooks/refuse-unsafe-commands/) has the rule, its examples, a longer excerpt and the settings entry.
 
 ## New files come from generators
 <!-- concept: new-files-from-generators -->

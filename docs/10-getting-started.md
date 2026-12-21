@@ -44,7 +44,7 @@ Only the agent hooks depend on the coding tool. The table in [the grid chapter](
 The owner is the person responsible for the repo. Once the checks run, the owner stops supervising each step and starts deciding the rules. In Boswell, that work is:
 
 - **Write the tasks.** An issue with clear results gives the agent a clear acceptance checklist. A vague issue gives a vague one.
-- **Own the rule files.** The instruction files, REVIEW.md, the limits and the list of approved exceptions to linter rules. Only the owner merges a change to them. An agent may propose a change; the owner decides.
+- **Own the rule files.** The instruction files, REVIEW.md, the limits, the list of approved exceptions to linter rules, and the agent hooks and git hooks. Only the owner merges a change to them. An agent may propose a change; the owner decides.
 - **Decide what blocks.** REVIEW.md says which problems stop a merge. The owner keeps that list short, and moves anything that is only a preference out of it.
 - **Answer blockers.** When the agent records a problem only a person can solve, or reports that it is stuck, the owner answers it. The checks make these reports rare and specific.
 - **Decide when to merge into main and when to deploy.** Boswell's agents merge their own green pull requests into feature branches, and wait for the owner's go-ahead to merge into main. In Boswell, deploying is a separate command that only a person runs.

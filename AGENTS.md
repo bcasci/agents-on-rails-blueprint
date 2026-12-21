@@ -19,9 +19,12 @@ If you are instead editing this blueprint repo itself, read [docs/CONVENTIONS.md
 ## Rules for your work
 
 - Keep any tool the repo already uses for a concept. Add the new check beside it. Replace nothing without the person's agreement.
+- Moving a check that the CI workflow runs into the one command for every check ([chapter 07](docs/07-ci-and-pull-request.md#one-command-runs-every-check)) keeps that check; it is not a replacement. Keep every check the workflow ran, or tell the person which one you drop and why.
+- If a check already fails before you change anything, such as a security advisory on a gem the repo uses, do not fix it, upgrade around it or switch it off by yourself. Tell the person which check fails and why, and let them choose: fix it, or record it in the tool's own list of ignored findings, with a reason and a date to look again.
+- Claude Code runs the agent hooks you add only after the person trusts the repo's folder. When you finish, tell the person to open the repo in Claude Code once and accept the trust prompt.
 - Every refusal message you write says what is wrong and what to do instead, in one or two sentences.
 - Use the repo's coding tool for agent hooks. grid.yml names the Claude Code event for each moment (`claude_code_event`). For another coding tool, find its matching event in that tool's own documentation. If it has none, run the same check in a git hook instead, and say so in your plan.
-- The rule files belong to the person who owns the repo: the instruction files, REVIEW.md, the limits, and the list of approved exceptions to linter rules. Propose changes to them; do not merge them yourself.
+- The rule files belong to the person who owns the repo: the instruction files, REVIEW.md, the limits, the list of approved exceptions to linter rules, and the agent hooks (with the coding tool's settings file) and git hooks you add. Propose changes to them; do not merge them yourself.
 - Do not add a check that can be skipped by the agent. A hook that refuses commands that skip git hooks is one of the first parts to build.
 
 ## Where each part is

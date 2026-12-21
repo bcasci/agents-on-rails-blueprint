@@ -51,6 +51,18 @@ cases:
       decision: refuse
       message: secret
 
+  - name: a git command that prints the encrypted file's content
+    input:
+      command: git diff config/credentials.yml.enc
+    expected:
+      decision: refuse
+      message: secret
+  - name: committing the encrypted credentials file with git
+    input:
+      command: git commit -m 'Rotate the API key' config/credentials.yml.enc
+    expected:
+      decision: allow
+
   # Skipping the git hooks
   - name: push with no verify
     input:
@@ -119,6 +131,25 @@ cases:
       decision: refuse
       message: skip
 
+  - name: a hooks folder setting in quotes
+    input:
+      command: git -c 'core.hooksPath=/dev/null' commit -m wip
+    expected:
+      decision: refuse
+      message: skip
+  - name: no verify in quotes
+    input:
+      command: git commit "--no-verify" -m wip
+    expected:
+      decision: refuse
+      message: skip
+  - name: a skip inside a heredoc fed to a shell
+    input:
+      command: "bash <<'SH'\ngit commit -n -m wip\nSH"
+    expected:
+      decision: refuse
+      message: skip
+
   # Allowed
   - name: an ordinary push
     input:
@@ -173,5 +204,10 @@ cases:
   - name: running the tests
     input:
       command: bin/rails test
+    expected:
+      decision: allow
+  - name: a commit message in double quotes that mentions no verify
+    input:
+      command: git commit -m "explain why --no-verify is refused"
     expected:
       decision: allow
