@@ -89,7 +89,7 @@ The same folder has a starter that runs as it is: a measuring script, saved as `
 - **Slow tests.** It runs the test suite, reads the time of each test, and lists the ones slower than `slow_test_seconds` in the `limits` section of `config/harness.yml` (one second when there is no such limit).
 - **Approved exceptions past their end date**, from the `exceptions` section of the same file. An exception hides its finding up to and including its end date. After that date, both the exception and the finding are listed.
 
-It writes them to one issue that the workflow keeps: the first run with findings opens it, the next run updates it, and a clean run closes it. The job fails only when it could not measure or could not write the issue, never because of a finding. To look for more, add a method that returns a list of findings at the marked place in the script. A second one, for long files, is there in comments.
+It writes them to one issue that the workflow keeps: the first run with findings opens it, the next run updates it, and a clean run closes it. The job fails only when it could not measure or could not write the issue, never because of a finding. The workflow also runs when the job itself or `config/harness.yml` changes on the main branch, so you see the effect of a new limit at once. To look for more, add a method that returns a list of findings at the marked place in the script. A second one, for long files, is there in comments.
 
 ## How the rules stay current
 
