@@ -29,7 +29,7 @@ This check reads the whole command, quoted text included, because a secret is of
 
 Refuse any git command that skips the git hooks:
 
-- the `--no-verify` option, or any shortening of it that git accepts, such as `--no-verif` or `--no-v`, given as an option of a git command;
+- the `--no-verify` option, or any shortening of it from `--no-v` up, such as `--no-verif` or `--no-v`, given as an option of a git command. Refuse every such shortening, even one git would reject as unclear for a given command;
 - `git commit -n`, alone or bundled with other short options, such as `-an` or `-nm`;
 - any change of the `core.hooksPath` setting: through `git -c`, `--config-env`, the `GIT_CONFIG_KEY_<n>` or `GIT_CONFIG_PARAMETERS` variables, or `git config` that sets or unsets it.
 
@@ -41,12 +41,13 @@ These are allowed:
 - other options that start the same way, such as `git push --no-verbose` or `git commit -uno`;
 - `-n` in other git commands, such as `git log -n 3`.
 
-Read each command the way the shell does. The shell removes quotes before git sees the words, so a quoted word is still an option: `git -c 'core.hooksPath=/dev/null' commit` and `git commit '--no-verify'` both skip the hooks. Text in quotes is safe only when it is the value of an option that takes one, such as the message after `-m` or `--message`; that is how a commit message can mention a flag. Do not blank out all quoted text: that is how a quoted `-c` setting slips through.
+Read each command the way the shell does. The shell removes quotes before git sees the words, so a quoted word is still an option: `git -c 'core.hooksPath=/dev/null' commit` and `git commit '--no-verify'` both skip the hooks. Text in quotes is safe only when it is the value of an option that takes one, such as the message after `-m` or `--message`, or the file after `-F` or `--file`; that is how a commit message can mention a flag. When you are not sure an option takes a value, treat the quoted word as an option: a wrong refusal is safer than a skip that gets through. Do not blank out all quoted text: that is how a quoted `-c` setting slips through.
 
 Also check every script that runs:
 
 - the script inside `bash -c '...'` or `sh -c "..."`;
-- the body of a heredoc fed to a shell, such as `bash <<'SH'`.
+- the body of a heredoc fed to a shell, such as `bash <<'SH'`, and a string fed to one, such as `bash <<< '...'`;
+- a command inside `$(...)`, backticks or `( ... )`, and the arguments of `eval` and `xargs`.
 
 The body of a heredoc fed to a command that only reads text, such as `git commit -F - <<'MSG'`, is a message, not a script.
 

@@ -11,14 +11,21 @@ The blueprint describes a design, not a package. You will build each part in the
 3. **Compare, one concept at a time.** For each concept in grid.yml, note one of three answers: already present, missing, or present with a different tool. Name the file that shows it.
 4. **Propose a plan before changing anything.** Show the person the comparison and the order you suggest. Start with the concepts in the "First" stage of [the getting-started chapter](../10-getting-started.md#the-order-to-build-in). Wait for the person's agreement.
 5. **Build each chosen part from its chapter.** Each concept has one section in one chapter, named in grid.yml under `chapter`. Four concepts are rules with exact behavior; their `rule_with_examples` folder holds a description and a list of example inputs with expected results. Build the rule in the repo's own language, and keep working until every example gives the expected result.
-6. **Fill in the templates** with the repo's own stack, commands and rules. A template marks each blank you must fill. Leave no blank unfilled.
-7. **Prove that each check acts.** For each check you add, make it fail once on purpose and show the person the refusal message. Then make it pass.
+6. **Fill in the templates** with the repo's own stack, commands and rules. A template marks each blank you must fill. Leave no blank unfilled. Three cases have no answer from the repo:
+   - A line or step for a part you are not building now, such as a later stage, or a linter the repo does not use: leave it out, and note it in your plan.
+   - A blank the repo cannot answer yet, such as the deploy command of an app with none: write that plainly ("No deploy is set up yet.") and list it for the person.
+   - A file the template says is generated, such as the standards index, with no generator yet: write it by hand and say so in the file.
+7. **Prove that each check acts.** For each check you add, make it fail once on purpose and show the person the refusal message. Then make it pass. Some parts need another kind of proof:
+   - A part that refuses nothing, such as the session-start hook that turns the git hooks on: undo its effect, run it, and show the effect is back.
+   - The push hook: make a commit that skipped the commit hook without a skip option, for example with `git commit-tree`, then push it.
+   - An agent hook: pipe the JSON the coding tool sends into the script, and show its exit code and message.
+   - CI on GitHub: if the repo has no GitHub remote yet, prove the one command locally, and tell the person that the status itself is still unproven.
 
 ## Rules for your work
 
 - Keep any tool the repo already uses for a concept. Add the new check beside it. Replace nothing without the person's agreement.
 - Moving a check that the CI workflow runs into the one command for every check ([chapter 07](../07-ci-and-pull-request.md#one-command-runs-every-check)) keeps that check; it is not a replacement. Keep every check the workflow ran, or tell the person which one you drop and why.
-- If a check already fails before you change anything, such as a security advisory on a gem the repo uses, do not fix it, upgrade around it or switch it off by yourself. Tell the person which check fails and why, and let them choose: fix it, or record it in the tool's own list of ignored findings (for Brakeman, `config/brakeman.ignore`; for bundler-audit, `config/bundler-audit.yml`), with a reason and a date to look again. If they leave the choice to you, record it, so the one status starts green and the finding stays visible.
+- If a check already fails before you change anything, such as a security advisory on a gem the repo uses, do not fix it, upgrade around it or switch it off by yourself. Tell the person which check fails and why, and let them choose: fix it, or record it in the tool's own list of ignored findings (for Brakeman, `config/brakeman.ignore`; for bundler-audit, `config/bundler-audit.yml`), with a reason and a date to look again. If they leave the choice to you, record a finding rated below Critical, so the one status starts green and the finding stays visible. Leave a Critical finding failing, and put it first in your report: silencing it is the person's decision.
 - Claude Code runs the agent hooks you add only after the person trusts the repo's folder. When you finish, tell the person to open the repo in Claude Code once and accept the trust prompt.
 - Every refusal message you write says what is wrong and what to do instead, in one or two sentences.
 - Use the repo's coding tool for agent hooks. grid.yml names the Claude Code event for each moment (`claude_code_event`). For another coding tool, find its matching event in that tool's own documentation. If it has none, run the same check in a git hook instead, and say so in your plan.
