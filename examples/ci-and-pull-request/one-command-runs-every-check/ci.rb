@@ -9,18 +9,21 @@
 # A step's group is its `group` key. A step without one is in the group "checks".
 require "yaml"
 
-CHECKS = YAML.load_file(File.expand_path("checks.yml", __dir__)).fetch("steps")
-                   .select { |check| check.fetch("when").include?("ci") }
-                   .group_by { |check| check.fetch("group", "checks") }
-
-group = ARGV[1] if ARGV[0] == "--group"
-abort "bin/ci: run it alone, or with --group NAME. The groups: #{CHECKS.keys.join(", ")}." unless
-  ARGV.empty? || CHECKS.key?(group)
-STEPS = group ? CHECKS[group] : CHECKS.values.flatten
+groups = YAML.load_file(File.expand_path("checks.yml", __dir__)).fetch("steps")
+  .select { |check| check.fetch("when").include?("ci") }
+  .group_by { |check| check.fetch("group", "checks") }
+checks = ARGV.empty? ? groups.values.flatten : (ARGV[0] == "--group" && groups[ARGV[1]])
 
 CI.run do
-  STEPS.each do |check|
-    step check.fetch("name"), "bin/checks", "ci", check.fetch("name")
-    break if check["fail_fast"] && !success?
+  if checks
+    checks.each do |check|
+      step check.fetch("name"), "bin/checks", "ci", check.fetch("name")
+      # This step's own result. success? would also count every step before it.
+      break if check["fail_fast"] && !results.last
+    end
+  else
+    failure "bin/ci: no group #{ARGV[1].inspect}",
+      "Run bin/ci alone, or with --group NAME. The groups: #{groups.keys.join(", ")}."
+    results << false
   end
 end

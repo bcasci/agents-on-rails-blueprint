@@ -256,6 +256,18 @@ class ChecksRunnerTest < Minitest::Test
     assert_includes output, "The groups: checks."
   end
 
+  def test_bin_ci_runs_a_passing_fail_fast_step_and_goes_on_after_an_earlier_failure
+    steps [
+      { "name" => "first", "command" => "always-fails", "when" => %w[ci] },
+      { "name" => "second", "command" => "fake-lint", "when" => %w[ci], "fail_fast" => true },
+      { "name" => "third", "command" => "fake-lint", "when" => %w[ci] }
+    ]
+    output, status = run_in_repo("bin/ci")
+
+    assert_equal 1, status.exitstatus, output
+    assert_match(/^pass\s+third/, output)
+  end
+
   def test_bin_ci_passes_when_every_step_passes
     output, status = run_in_repo("bin/ci")
 
@@ -295,6 +307,17 @@ class ChecksRunnerTest < Minitest::Test
     refute status.success?, "the push should be refused"
     assert_match(/^FAIL\s+erb/, output)
     assert_includes output, "commit the fixes, then push again"
+  end
+
+  def test_a_commit_without_the_list_says_how_to_fix_it
+    git "rm", "-q", "--cached", "config/checks.yml"
+    git "commit", "-q", "--no-verify", "-m", "the list is not committed yet"
+    write "app/models/visit.rb", "class Visit; end\n"
+    git "add", "app"
+    output, status = commit
+
+    refute status.success?, "the commit should be refused"
+    assert_includes output, "Stage it with the commit (git add config/checks.yml)"
   end
 
   def test_an_unstaged_edit_does_not_decide_the_commit

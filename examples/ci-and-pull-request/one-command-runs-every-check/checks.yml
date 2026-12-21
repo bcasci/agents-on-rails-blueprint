@@ -38,10 +38,18 @@ steps:
       format: sarif
       args: --format sarif --output {output}
 
+  # Rails' own bin/bundler-audit reads config/bundler-audit.yml, the list of ignored advisories, only
+  # when it gets no arguments or just `check`. So give it no output args: they would drop that list.
+  - name: bundler-audit
+    command: bin/bundler-audit check
+    when: [ci]
+
   - name: importmap-audit
     command: bin/importmap audit
     when: [ci]
 
+  # A new app has no db/schema.rb until its first migration. Run bin/rails db:migrate once and
+  # commit db/schema.rb, or bin/rails test hangs with no message once it runs tests in parallel.
   - name: tests
     group: tests
     command: bin/rails test
