@@ -47,7 +47,8 @@ Also check every script that runs:
 
 - the script inside `bash -c '...'` or `sh -c "..."`;
 - the body of a heredoc fed to a shell, such as `bash <<'SH'`, and a string fed to one, such as `bash <<< '...'`;
-- a command inside `$(...)`, backticks or `( ... )`, and the arguments of `eval` and `xargs`.
+- a command inside `$(...)`, backticks or `( ... )`, and the arguments of `eval` and `xargs`;
+- a command after a word of the shell, such as `then`, `do`, `!` or `{`, or after a program that runs another one, such as `env`, `nohup` or `timeout`.
 
 The body of a heredoc fed to a command that only reads text, such as `git commit -F - <<'MSG'`, is a message, not a script.
 

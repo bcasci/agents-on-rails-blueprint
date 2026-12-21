@@ -71,7 +71,7 @@ The check reads comments. It does not see a rule turned off in the linter's sett
 ## What these rules do not do
 
 - They read one file and see only what is written there. SQL held in a variable, or a write inside a method the migration calls, passes.
-- They cannot stop a comment that turns them off (`rubocop:disable`, `herb:disable`). A separate check does that: see "When a rule must be broken" below.
+- They cannot stop a comment that turns them off (`rubocop:disable`, `herb:disable`). A separate check does that: see "When a rule must be broken" above.
 
 ## Run the tests
 
