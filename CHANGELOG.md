@@ -21,6 +21,7 @@ name, built from that version of the blueprint. A pull request adds its entry un
 - A working generator library in [examples/agent-session/generator-library/](https://github.com/bcasci/agents-on-rails-blueprint/tree/main/examples/agent-session/generator-library): a model, a test file and a custom linter rule. The files they make cite your rules and mark each decision the agent must still make. A citation of a rule that does not exist stops the generator before it writes a file, and a check fails while a mark remains.
 - Two working agent hooks. One refuses a new file that a generator should make, from the `generators` section of `config/harness.yml`. The other refuses unsafe commands, with a marked place for your own refusals. Version 0.1.0 had only excerpts of Boswell's.
 - Two list items in `grid.yml` load as one item each. A comma outside quotes had split each in two, and `bin/check-blueprint` now fails on that.
+- A list of everything this version promises, [deliverables.yml](https://github.com/bcasci/agents-on-rails-blueprint/blob/main/deliverables.yml), with the files that deliver each promise. The self-check fails when one of those files is missing, and a version cannot be released while a promise on the list still waits for an issue. Version 0.1.0 shipped without things it had promised, and no check noticed.
 
 ## [0.1.0] - 2026-12-21
 

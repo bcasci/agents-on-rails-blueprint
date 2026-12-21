@@ -2,7 +2,8 @@
 # frozen_string_literal: true
 
 # The self-check of this blueprint repo. It keeps the blueprint's own documents consistent:
-# grid.yml, docs/grid.svg, the chapters, the terms list, the links and the rule examples.
+# grid.yml, docs/grid.svg, the chapters, the terms list, the links and the rule examples. It also
+# confirms that everything deliverables.yml promises is there.
 # It decides pass or fail with plain code and no AI model. People who use the blueprint
 # never run it.
 #
@@ -46,6 +47,7 @@ class Check
     check_banned_words
     check_links
     check_rule_examples
+    check_deliverables
   end
 
   # --- grid.yml -------------------------------------------------------------------------------
@@ -357,6 +359,63 @@ class Check
     end
   rescue Psych::Exception => e
     problem(relative, "does not parse: #{e.message}")
+  end
+
+  # --- deliverables.yml -----------------------------------------------------------------------
+
+  def check_deliverables
+    list = YAML.safe_load(read("deliverables.yml"), permitted_classes: [], aliases: false)
+    entries = list["deliverables"] if list.is_a?(Hash)
+    unless entries.is_a?(Array) && entries.any?
+      problem("deliverables.yml", "needs a non-empty `deliverables:` list")
+      return
+    end
+    unless list["version"].to_s.match?(/\A\d+\.\d+\.\d+\z/)
+      problem("deliverables.yml", "needs a `version:` such as 0.2.0")
+      return
+    end
+
+    released = Gem::Version.new(read("VERSION").strip) >= Gem::Version.new(list["version"])
+    entries.each_with_index { |entry, index| check_deliverable(entry, index, released ? list["version"] : nil) }
+  rescue Errno::ENOENT => e
+    problem(e.message[/[^\/]+\z/], "is missing")
+  rescue Psych::Exception => e
+    problem("deliverables.yml", "does not parse: #{e.message}")
+  end
+
+  # `released` is the list's version once the VERSION file has reached it, and nil before that.
+  def check_deliverable(entry, index, released)
+    unless entry.is_a?(Hash) && !entry["promise"].to_s.strip.empty?
+      problem("deliverables.yml", "entry #{index + 1} needs a promise")
+      return
+    end
+    where = "deliverables.yml \"#{entry["promise"]}\""
+    unknown = entry.keys - %w[promise paths issue]
+    problem(where, "has an unknown key: #{unknown.join(", ")}") if unknown.any?
+
+    paths = Array(entry["paths"])
+    problem(where, "needs paths, or the number of the issue that will deliver it") if paths.empty? && !entry.key?("issue")
+    paths.each do |file|
+      problem(where, "lists #{file}, which does not exist") unless File.file?(path(file.to_s))
+      if file.to_s.match?(%r{\Atest/.*_test\.rb\z}) && !ci_commands.include?("ruby #{file}")
+        problem(where, "lists #{file}, which .github/workflows/check.yml does not run")
+      end
+    end
+
+    return unless entry.key?("issue")
+
+    if !entry["issue"].is_a?(Integer)
+      problem(where, "needs its issue as a number without #, such as `issue: 12`")
+    elsif released
+      problem(where, "still waits for issue #{entry["issue"]}, but VERSION has reached #{released}. Deliver it, or " \
+                     "set `version:` to the next version if this list is now for that one")
+    end
+  end
+
+  def ci_commands
+    @ci_commands ||= YAML.safe_load(read(".github/workflows/check.yml"), permitted_classes: [], aliases: false)
+                         .fetch("jobs").values.flat_map { |job| job.fetch("steps") }
+                         .flat_map { |step| step["run"].to_s.lines.map(&:strip) }
   end
 
   # --- helpers --------------------------------------------------------------------------------

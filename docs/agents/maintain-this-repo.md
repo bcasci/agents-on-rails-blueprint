@@ -13,12 +13,13 @@ It has two kinds of readers. People read the README and the chapters to understa
 | Part | What it is |
 | --- | --- |
 | [grid.yml](../../grid.yml) | The source of truth for every ID, name and path: the columns, steps, moments, chapters, concepts and boxes. When a chapter and grid.yml disagree, the chapter is wrong. |
+| [deliverables.yml](../../deliverables.yml) | Everything the next release promises a reader, and the files that deliver each promise. Only the owner merges a change to it. |
 | [docs/grid.svg](../grid.svg) | The diagram. Each box in grid.yml has a group in the SVG with the same ID and label. |
 | The chapters, `docs/01-*.md` to `docs/10-*.md` | One file per chapter, at the `path` grid.yml gives it. Chapters 03 to 08 have one section per concept, in the layout [docs/CONVENTIONS.md](../CONVENTIONS.md) describes. |
 | [docs/terms.md](../terms.md) | The meaning of each term, and the words the repo does not use. |
 | [docs/CONVENTIONS.md](../CONVENTIONS.md) | The IDs, file paths, heading layout, example forms and writing style that every chapter and example follows. Read it before your first change. |
 | [examples/](../../examples/) | Excerpts from Boswell, templates, configuration snippets and the four rules with example inputs, in `examples/<column id>/<concept id>/`. |
-| [bin/check-blueprint](../../bin/check-blueprint) | The self-check, which keeps the documents consistent with grid.yml. Its tests are in `test/check_blueprint_test.rb`. |
+| [bin/check-blueprint](../../bin/check-blueprint) | The self-check, which keeps the documents consistent with grid.yml and confirms that the files in deliverables.yml exist. Its tests are in `test/check_blueprint_test.rb`. |
 | `test/custom_linter_rules_test.rb` | Runs the tests of the example linter rules, and proves that RuboCop, StandardRB and Herb load them. |
 | `test/acceptance_checklist_hook_test.rb`, `test/stop_hook_test.rb` | Tests of the two starter agent hooks, which are working code. They run every case of the hook's `cases.yml`. `test/agent_hook_test_case.rb` holds what they share. |
 | `test/checks_runner_test.rb` | Tests of the starter checks runner, the starter `config/harness.yml` it reads, and the starter git hooks, which are working code. |
@@ -46,7 +47,7 @@ It has two kinds of readers. People read the README and the chapters to understa
 Run these from the repo root before you push. Each one must exit with status 0.
 
 ```bash
-ruby bin/check-blueprint            # the self-check: grid.yml, diagram, chapters, terms, links, rule examples
+ruby bin/check-blueprint            # the self-check: grid.yml, diagram, chapters, terms, links, rule examples, deliverables
 ruby test/check_blueprint_test.rb   # needed when you change bin/check-blueprint
 ruby test/acceptance_checklist_hook_test.rb   # needed when you change that starter hook, its settings.json or its cases.yml
 ruby test/stop_hook_test.rb                   # the same, for the stop hook
@@ -62,6 +63,15 @@ ruby test/generator_library_test.rb # needed when you change the generator libra
 
 CI runs all of them on every pull request, in `.github/workflows/check.yml`. When you change the self-check, add a test for the new rule. When you add a file, the self-check already covers it if it is a Markdown file (links and words to avoid) or a `cases.yml` under `examples/`.
 
+## The list of deliverables
+
+[deliverables.yml](../../deliverables.yml) has one entry for each thing the next release promises a reader. An entry names the files that deliver the promise, the open issue that will, or both when part of it is there. The self-check fails when a file on the list is missing.
+
+- **Change the list first.** When the scope of a release grows or shrinks, change the list before any file it affects. This includes a promise made in a conversation or in a plan.
+- **Only the owner merges a change to the list,** so nobody drops a promise without the owner knowing. An agent may merge it when the owner has seen that change and said to merge it. No check enforces this rule. If your pull request finishes an issue on the list, leave the list alone and say so in the description. The release step below replaces the issue numbers with files.
+- **Write the scenarios for a proof from the list,** one for each entry, not from the chapters. A chapter cannot show what was left out of it.
+- **Do not rely on the self-check alone.** It sees that a file exists. It cannot see what the file says, or anything in agents-on-rails-example.
+
 ## Pull requests
 
 - Keep each pull request to one subject, and say in its description what you checked and how.
@@ -76,10 +86,12 @@ The file [VERSION](../../VERSION) holds the current version, such as `0.1.0`. On
 
 This repo and [agents-on-rails-example](https://github.com/bcasci/agents-on-rails-example) always release the same version number, and the example goes first. Open the release pull requests when every issue in the milestone named after the version, such as `v0.2.0`, is closed.
 
-1. Pick the number. While the version starts with 0, raise the middle number when a reader gets something new or must change something (`0.1.0` to `0.2.0`), and the last number when the release only has fixes (`0.1.0` to `0.1.1`).
-2. Release the example. Update it to match the blueprint, change the blueprint version its README names, and follow "Releases" in its `AGENTS.md`.
-3. Release this repo with a pull request that changes `VERSION` and, in [CHANGELOG.md](../../CHANGELOG.md), moves the entries under `## [Unreleased]` to a new heading such as `## [0.2.0] - 2027-01-15`. Those entries become the release notes, so use full web addresses for links there.
-4. After the merge, read the result of the `release` workflow and confirm that the release exists.
+1. Finish the list. In a pull request that the owner merges, remove each issue number from [deliverables.yml](../../deliverables.yml) after you confirm that the issue is closed and its result is there, and list the files that deliver it. Then read the whole list back to the owner, each promise with where to find it, and wait for the owner to agree. The self-check fails the release pull request while an issue number is left.
+2. Pick the number. While the version starts with 0, raise the middle number when a reader gets something new or must change something (`0.1.0` to `0.2.0`), and the last number when the release only has fixes (`0.1.0` to `0.1.1`).
+3. Release the example. Update it to match the blueprint, change the blueprint version its README names, and follow "Releases" in its `AGENTS.md`.
+4. Release this repo with a pull request that changes `VERSION` and, in [CHANGELOG.md](../../CHANGELOG.md), moves the entries under `## [Unreleased]` to a new heading such as `## [0.2.0] - 2027-01-15`. Those entries become the release notes, so use full web addresses for links there.
+5. After the merge, read the result of the `release` workflow and confirm that the release exists.
+6. Start the next list. When the next version's scope is agreed, set `version:` in deliverables.yml to that version and add its promises. Keep the entries of the last release, so the self-check still notices when one of their files disappears.
 
 The workflow does nothing when the tag already exists. It creates no tag, and fails with the reason, unless all of these are true: `CHANGELOG.md` has entries for the version, the version's milestone has no open issues (a version without a milestone is fine), the `check` workflow passed on that commit, and the example has the same version's tag, a README that names this version, and a latest CI run on `main` that passed. After a failed run, fix what it reports. The next push to `main` tries again, or you can re-run the failed run.
 
