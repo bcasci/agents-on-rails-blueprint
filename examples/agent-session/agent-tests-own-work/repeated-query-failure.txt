@@ -1,0 +1,18 @@
+# What the agent sees. Copied from a real run of the customers page test in agents-on-rails-example,
+# after includes(:orders) was removed from the controller.
+
+CustomersControllerTest#test_shows_the_date_of_a_customer's_last_order:
+Prosopite::NPlusOneQueriesError: N+1 queries detected (0.3ms):
+  SELECT "orders".* FROM "orders" WHERE "orders"."customer_id" = ?
+  SELECT "orders".* FROM "orders" WHERE "orders"."customer_id" = ?
+  SELECT "orders".* FROM "orders" WHERE "orders"."customer_id" = ?
+Possible fix:
+  Customer.includes(:orders) where the customers are loaded, at app/views/customers/index.html.erb:11
+Context:
+  CustomersControllerTest#test_shows_the_date_of_a_customer's_last_order
+Call stack:
+  app/models/customer.rb:9:in `map'
+  app/models/customer.rb:9:in `last_order_on'
+  app/views/customers/index.html.erb:15
+  app/views/customers/index.html.erb:11
+  test/controllers/customers_controller_test.rb:5:in `block in <class:CustomersControllerTest>'

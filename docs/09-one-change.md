@@ -6,7 +6,7 @@ The change is an invented one, in an invented Rails app that keeps customers and
 
 ## The task
 
-A person opens an issue: "Show each customer's last order date on the customer page. Show 'No orders yet' when the customer has none." They give it to an agent and leave.
+A person opens an issue: "Show each customer's last order date on the customers page. Show 'No orders yet' for a customer who has none." They give it to an agent and leave.
 
 ## 1 · Session starts
 
@@ -18,7 +18,7 @@ The agent opens the standards documents for views and for tests, because the cha
 
 ## 2 · Write the acceptance checklist
 
-The agent tries to edit the customer page first. A hook refuses the edit before the tool runs (Claude Code: PreToolUse), because no acceptance checklist exists for this change yet:
+The agent tries to edit the customers page first. A hook refuses the edit before the tool runs (Claude Code: PreToolUse), because no acceptance checklist exists for this change yet:
 
 ```text
 Write the acceptance checklist first: the issue's results, one per line.
@@ -27,15 +27,15 @@ Write the acceptance checklist first: the issue's results, one per line.
 The agent goes back to the issue and writes two lines, both unticked:
 
 ```markdown
-- [ ] The customer page shows the date of the customer's last order
-- [ ] The customer page shows "No orders yet" when the customer has no order
+- [ ] The customers page shows the date of each customer's last order
+- [ ] The customers page shows "No orders yet" for a customer with no order
 ```
 
 Now the hook allows edits ([chapter 04](04-the-agents-work.md#acceptance-checklist-before-any-edit)).
 
 ## 3 · Build
 
-The agent needs a test file for the customer page. It tries to write `test/controllers/customers_controller_test.rb` by hand. That file does not exist yet, and test files are one of the kinds that must come from a generator, so a hook refuses before the tool runs:
+The agent needs a test file for the customers page. It tries to write `test/controllers/customers_controller_test.rb` by hand. That file does not exist yet, and test files are one of the kinds that must come from a generator, so a hook refuses before the tool runs:
 
 ```text
 create-block: a new test file starts from its generator, not a hand-written file.
@@ -46,7 +46,19 @@ The agent runs the generator. The new file has a marker where the agent must dec
 
 ## 4 · Check
 
-The agent runs the tests of the files it changed, and they pass. As its instructions say, it also searches the tests for the text it changed on the page. The search finds an older system test (a test that drives a browser) of the customer page, which expected the page's old layout. The agent runs it, and it fails. The agent fixes that test and runs both files again. They pass ([chapter 04](04-the-agents-work.md#the-agent-tests-its-own-work)).
+The agent runs the tests of the files it changed. One fails, although the page shows the right dates. The page asks the database for the orders of one customer at a time, and a check in the test suite fails any test in which a query repeats like that:
+
+```text
+N+1 queries detected (0.3ms):
+  SELECT "orders".* FROM "orders" WHERE "orders"."customer_id" = ?
+  SELECT "orders".* FROM "orders" WHERE "orders"."customer_id" = ?
+Possible fix:
+  Customer.includes(:orders) where the customers are loaded, at app/views/customers/index.html.erb:11
+```
+
+The agent makes the controller load all the orders in one query, and the tests pass ([chapter 04](04-the-agents-work.md#the-agent-tests-its-own-work)).
+
+As its instructions say, it also searches the tests for the text it changed on the page. The search finds an older system test (a test that drives a browser) of the customers page, which expected the page's old layout. The agent runs it, and it fails. The agent fixes that test and runs both files again. They pass ([chapter 04](04-the-agents-work.md#the-agent-tests-its-own-work)).
 
 ## 5 · Commit
 
@@ -68,7 +80,7 @@ The agent pushes. The push hook checks everything being pushed, and passes. The 
 
 The agent tries to finish. The hook that runs when the agent tries to finish (Claude Code: Stop) finds that both statuses are still running, so it lets the agent stop and wait ([chapter 05](05-agent-hooks.md#the-agent-cannot-stop-until-done)).
 
-The checks pass. The review fails. The reviewing agent opened the test named beside the second line and found that it creates a customer with one order, so it never shows "No orders yet". The line is ticked, but its proof does not prove it.
+The checks pass. The review fails. The reviewing agent opened the test named beside the second line and found that every customer in it has an order, so the page never shows "No orders yet". The line is ticked, but its proof does not prove it.
 
 The failed status wakes the agent. If it tries to finish now, the hook refuses:
 
@@ -76,7 +88,7 @@ The failed status wakes the agent. If it tries to finish now, the hook refuses:
 review failed: fix what it reports, commit, and push.
 ```
 
-The agent fixes the test so the customer has no order, runs it, commits and pushes. Both workflows run again on the new commit. Both pass.
+The agent fixes the test so that one customer has no order, runs it, commits and pushes. Both workflows run again on the new commit. Both pass.
 
 ## 8 · Merge
 
