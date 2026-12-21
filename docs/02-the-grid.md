@@ -1,6 +1,6 @@
 # 02 · The grid
 
-The whole blueprint fits on one diagram. This chapter explains how to read it. The same content is in [grid.yml](../grid.yml) as data, so that an agent can read it; every box below has the same ID there.
+The whole blueprint fits on one diagram. This chapter explains how to read it. The same content is in [grid.yml](../grid.yml) as data, so that an agent can read it. Each column, step, moment, box and concept has an entry there with a stable ID.
 
 ![The grid: four places where checks run, the eight steps of one change, and a weekly job](grid.svg)
 
@@ -22,17 +22,17 @@ Each row is a step in the life of one change. The agent session column lists the
 1. **Session starts.** The agent receives the task: an issue, a written requirement, or a prompt.
 2. **Write the acceptance checklist.** Before editing any code, the agent writes the list of results the change must deliver.
 3. **Build.** The agent writes the code and its tests. New files of chosen kinds come from generators.
-4. **Check.** The agent runs the tests and a review. A failure sends it back to step 3.
+4. **Check.** The agent runs the tests of what it changed, and the same review the pull request will get. A failure sends it back to step 3. Just before the push (step 6), it runs every check and the review again on the final commit.
 5. **Commit.** Each delivered line of the checklist is ticked, with proof.
 6. **Push and open a pull request.** The pull request description carries the acceptance checklist.
 7. **Wait for the checks.** If a check fails, the agent fixes the problem and pushes again. If the review finds a problem, the agent fixes it or answers it.
-8. **Merge.** The pull request merges when both statuses pass. A merge never deploys.
+8. **Merge.** The pull request merges when both statuses pass: the one for the checks and the one for the review. Who may merge is a choice for each repo (chapter 07). A merge never deploys.
 
 A weekly job runs separately, at the bottom of the grid. It is not part of any one change.
 
 ## Moments: when a check runs
 
-A check runs at a moment. The blueprint gives each moment a plain name. Because the blueprint comes from work in Claude Code, each agent hook moment also names its Claude Code event, for example "Before a tool runs · Claude Code: PreToolUse".
+Steps describe the agent's work. Moments describe when a check runs. A check runs at a moment, and one moment can come up in several steps: "before a tool runs" happens at every file edit and every shell command. The blueprint gives each moment a plain name. Because the blueprint comes from work in Claude Code, each agent hook moment also names its Claude Code event, for example "Before a tool runs · Claude Code: PreToolUse".
 
 | Moment | Where | Claude Code event |
 | --- | --- | --- |
@@ -56,7 +56,7 @@ Only the agent hooks column depends on the coding tool. Git hooks, CI and the pu
 | Before a tool runs | PreToolUse | To be explored | To be explored | To be explored |
 | Agent tries to finish | Stop | To be explored | To be explored | To be explored |
 
-A tool with no matching event can still use the blueprint. A setup script points git to the repo's hooks, the same checks run in the commit hook instead, and the pull request checks stop unfinished work from merging.
+A tool with no matching event can still use the blueprint. The repo's setup script (in Rails, `bin/setup`) points git to the repo's hooks, the same checks run in the commit hook instead, and the pull request checks stop unfinished work from merging.
 
 ## The boxes
 
@@ -66,30 +66,30 @@ The arrows show the order. A dashed arrow from the agent session to another colu
 
 ## The loop that keeps the agent working
 
-The "Tries to finish" box is the center of the design. Each time the agent tries to end its work, a hook checks four things: uncommitted work, an unticked line on the acceptance checklist, a missing or unpushed pull request, and a failed status. If any of them remains, the hook refuses and tells the agent what to do next. The agent goes back to work.
+The "Tries to finish" box is the center of the design. Each time the agent tries to end its work, a hook checks five things in order: uncommitted work, an unticked line on the acceptance checklist, a missing pull request, a latest commit that is not pushed, and a failed status. If any of them remains, the hook refuses and tells the agent what to do next. The agent goes back to work.
 
-If the checks on the pull request are still running, the agent may wait for them. Their result wakes it again.
+If the checks on the pull request are still running, the agent may stop and wait for them. Boswell's agents run where GitHub's results reach the session as an event, so the result starts the agent again. Where your coding tool cannot do that, a person or the merge script picks up the result instead.
 
 So the agent does not decide that it is finished. The checks do.
 
 ## The concepts on the grid
 
-Each box holds one or more concepts. A concept is one idea of the blueprint, with three parts: what to keep as is, what to set for your repo, and where to add your own. Each concept has one chapter.
+Each box holds one or more concepts. A concept is one idea of the blueprint, with three parts: what to keep as is, what to set for your repo, and where to add your own. Each concept has one chapter. The middle column of the table gives the box's label as it appears in the diagram, with its column.
 
 | Concept | Box where it acts | Chapter |
 | --- | --- | --- |
-| Instructions the agent reads first | 1 · Session starts | [03 · Instructions](03-instructions.md) |
-| Acceptance checklist before any edit | Before a file edit | [04 · The agent's work](04-the-agents-work.md) |
-| The agent tests its own work | 4 · Check | [04 · The agent's work](04-the-agents-work.md) |
-| Refusing unsafe commands | Before a tool runs | [05 · Agent hooks](05-agent-hooks.md) |
-| New files come from generators | Before a tool runs | [05 · Agent hooks](05-agent-hooks.md) |
-| The agent cannot stop until done | Tries to finish | [05 · Agent hooks](05-agent-hooks.md) |
-| Checks at commit and push | pre-commit, pre-push | [06 · Git hooks](06-git-hooks.md) |
-| Numbers that only improve | pre-commit, On push: checks | [06 · Git hooks](06-git-hooks.md) |
-| One command runs every check | On push: checks | [07 · CI and the pull request](07-ci-and-pull-request.md) |
-| Review by a second agent | On push: review | [07 · CI and the pull request](07-ci-and-pull-request.md) |
-| Merge rules | Results on the PR, 8 · Merge | [07 · CI and the pull request](07-ci-and-pull-request.md) |
-| Weekly cleanup | Every week, separately | [08 · The weekly cleanup](08-weekly.md) |
+| Instructions the agent reads first | Agent session: 1 · Session starts | [03 · Instructions](03-instructions.md) |
+| Acceptance checklist before any edit | Agent hooks: Before a file edit | [04 · The agent's work](04-the-agents-work.md) |
+| The agent tests its own work | Agent session: 4 · Check | [04 · The agent's work](04-the-agents-work.md) |
+| Refusing unsafe commands | Agent hooks: Before a tool runs | [05 · Agent hooks](05-agent-hooks.md) |
+| New files come from generators | Agent hooks: Before a tool runs | [05 · Agent hooks](05-agent-hooks.md) |
+| The agent cannot stop until done | Agent hooks: Tries to finish | [05 · Agent hooks](05-agent-hooks.md) |
+| Checks at commit and push | git hooks: pre-commit, pre-push | [06 · Git hooks](06-git-hooks.md) |
+| Numbers that only improve | git hooks: pre-commit; CI: On push: checks | [06 · Git hooks](06-git-hooks.md) |
+| One command runs every check | CI: On push: checks | [07 · CI and the pull request](07-ci-and-pull-request.md) |
+| Review by a second agent | CI: On push: review | [07 · CI and the pull request](07-ci-and-pull-request.md) |
+| Merge rules | CI: Results on the PR; Agent session: 8 · Merge | [07 · CI and the pull request](07-ci-and-pull-request.md) |
+| Weekly cleanup | CI: Every week, separately | [08 · The weekly cleanup](08-weekly.md) |
 
 ## What follows
 

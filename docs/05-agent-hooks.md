@@ -94,7 +94,7 @@ For chosen kinds of files, a new file must come from a generator, a command that
 
 ### The mistake it prevents
 
-Some files in a Rails app must follow a pattern with several parts. In Boswell, a new AI tool class needs its base class, its translations in every language and a test. The instructions said to use the generator. Agents kept writing these files by hand, and each time one part was missing. The instruction was there; the agent skipped it. A refusal at the moment of writing turned a rule the agent forgot into a step it cannot skip.
+Some files in a Rails app must follow a pattern with several parts. In Boswell, a new tool class for the app's built-in AI assistant needs its base class, its translations in every language and a test. The instructions said to use the generator. Agents kept writing these files by hand, and each time one part was missing. The instruction was there; the agent skipped it. A refusal at the moment of writing turned a rule the agent forgot into a step it cannot skip.
 
 A generator fixes the parts that never change, but some decisions still belong to the agent: which cases a test needs, which fixture to use. If the template simply fills those with defaults, the agent leaves the defaults in place. So the generated file marks each such decision, and a check fails while any mark remains.
 
@@ -165,12 +165,12 @@ An agent ends its turn when it believes it is done, and it often believes this t
   3. No pull request, or one closed without merging: push and open one, or reopen it.
   4. The latest commit is not on the pull request: push it.
   5. A failed status: fix what it reports and push again.
-- Some states let the agent stop without being done, because waiting is the right answer:
+- The hook also lets the agent stop in these states, because waiting or reporting is the right answer:
   - **The checks are still running.** The agent may stop and wait; the result wakes it again. The hook does not hold it in a loop.
   - **The pull request is merged.** The work is done.
   - **The agent recorded a blocker**, a problem only a person can solve, and reported it.
   - **The same refusal repeats** with no new commit. After a set number of repeats, the hook asks the agent to report what it tried and what stops it, and then lets it stop. Without this, a stuck agent would loop forever.
-- The hook acts only when the agent is working on a change, marked by a small state file that the agent's task writes when it starts. A session that is only answering a question is never held.
+- The hook acts only when the agent is working on a change, marked by a small state file that the agent writes when it starts a change (in Boswell, the build skill writes it). A session that is only answering a question is never held.
 
 The exact rule, with example states and the expected answer for each, is in [examples/agent-hooks/cannot-stop-until-done/](../examples/agent-hooks/cannot-stop-until-done/).
 
