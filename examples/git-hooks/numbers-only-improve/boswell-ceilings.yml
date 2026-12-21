@@ -1,0 +1,14 @@
+# .claude/build/ceilings.yml (Boswell, excerpt)
+# ceilings.yml: the most lines each listed file may have. `.claude/build/check-drift` fails when a
+# listed file has more lines than its ceiling, or when a listed file does not exist.
+#
+# This is an owner file: a PR that changes it gets the label owner-merges, so only the product owner
+# raises a ceiling. Each ceiling is its file's line count plus 10%, at least 5 lines, rounded up to a
+# multiple of 5, so a small fix needs no raise; a higher ceiling stays.
+# app/assets/stylesheets/layout.css is the exception: its ceiling is its exact line count, lowered by each
+# cleanup, so a new style goes to a Basecoat class or utilities first.
+.claude/build/check-drift: 30
+.claude/build/plan-read: 55
+.claude/hooks/pre-bash-guard.rb: 85
+.claude/hooks/pre-edit-create-block.rb: 100
+app/assets/stylesheets/layout.css: 980
