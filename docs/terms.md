@@ -33,6 +33,7 @@ These are the words the blueprint uses, with the meaning it gives them. Every ch
 - **Reviewing agent**: a second AI agent, started by CI, that judges the change against its requirements and against REVIEW.md. It does not write the change.
 - **REVIEW.md**: the file that tells the reviewing agent what counts as a problem that blocks a merge.
 - **Generator**: a command that creates a new file from a template, such as `bin/rails generate`.
+- **Citation**: a pointer to one rule, written as the path of its standards document, `#`, and the rule's ID, such as `docs/standards/models.md#scopes`. The ID is an anchor on the line above the rule: `<a name="scopes"></a>`.
 - **Standards document**: a short document about one topic, such as testing or naming, that says how the repo does it. The root instruction file points to an index of them.
 - **Standards index**: one short list of the standards documents, with one line each saying when to read it. The root instruction file points to it.
 - **Root instruction file**: the instruction file at the top of the repo, such as AGENTS.md, that the agent reads when its session starts. For Claude Code, make CLAUDE.md a link to AGENTS.md.

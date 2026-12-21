@@ -78,6 +78,13 @@ checks:
   #   command: bin/check-limits
   #   when: [ci]
 
+  # Fails while a decision that a generator left open is still in a file. Turn it on when you add the
+  # generators (examples/agent-session/generator-library/ in the blueprint).
+  # - name: generator-todos
+  #   command: bin/check-generator-todos
+  #   files: ["*", ".*"]
+  #   when: [commit, ci]
+
   # [FILL: one step for each other check: i18n-tasks, Prettier, your own scripts.]
   # An advice-only step prints findings and never fails: pass the tool's own flag for that, and
   # say so in a comment, for example:
@@ -144,8 +151,8 @@ owner_files:
 #   generator: the command that makes the file.
 #   why:       what the generator gets right that a hand-written file misses.
 # For example:
-#   - name: model test
-#     paths: [test/models/**/*_test.rb]
-#     generator: bin/rails generate my_app:test <name>
-#     why: The file starts with a marker for each case the test must decide.
+#   - name: model
+#     paths: [app/models/*.rb] # not app/models/concerns/
+#     generator: bin/rails generate custom:model <Name> <field:type ...>, or <Name> --plain for a class with no table
+#     why: It cites the rules a model must follow, and makes the test and the migration too.
 generators: []

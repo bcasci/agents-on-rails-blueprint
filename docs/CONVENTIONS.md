@@ -29,6 +29,8 @@ The IDs in use:
 | A rule with example inputs | `examples/<column id>/<concept id>/RULE.md` and `cases.yml` in the same folder |
 | The self-check | `bin/check-blueprint`, with its tests in `test/check_blueprint_test.rb` |
 
+The generators for `new-files-from-generators` are the one exception: the agent runs them in its session, so they are in `examples/agent-session/generator-library/`.
+
 The column of a concept is its `column` in grid.yml. For example, the examples for refusing unsafe commands go in `examples/agent-hooks/refuse-unsafe-commands/`.
 
 ## Writing a chapter
@@ -138,3 +140,12 @@ The starter `checks` runner, `harness.yml` and `ci.rb` in `examples/ci-and-pull-
 ## Tests of the example linter rules
 
 The rules in `examples/git-hooks/checks-at-commit-and-push/custom-linter-rules/` are working code too. Each file sits at the path it has in a Rails repo. `test/custom_linter_rules_test.rb` runs the tests that ship with them, then runs RuboCop, StandardRB and Herb on code that breaks each rule. It needs the rubocop and standard gems, and Node. The example repo has the same rules: when you change one here, change it there.
+
+## Tests of the starter agent hooks and the generator library
+
+These are working code too:
+
+- `test/agent_hooks_test.rb` runs the starter hooks in `examples/agent-hooks/refuse-unsafe-commands/` (with every case in its `cases.yml`) and `examples/agent-hooks/new-files-from-generators/`, the way Claude Code runs them. It needs git.
+- `test/generator_library_test.rb` makes a small Rails app, copies `examples/agent-session/generator-library/` into it, runs the tests that ship with the generators, and generates, migrates and saves a model. It needs the rails and sqlite3 gems.
+
+CI runs both. The example repo has the same hooks and generators: when you change one here, change it there.
