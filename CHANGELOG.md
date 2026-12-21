@@ -31,6 +31,8 @@ name, built from that version of the blueprint. A pull request adds its entry un
 - Principle 2 in chapter 01 has an example of how Boswell applies it, like the other four.
 - The starter hook that refuses unsafe commands also reads a git command after a word of the shell (`if ...; then`, a loop, `{`, `!`) and after `timeout`, or after `nice`, `sudo` or `env` with an option that takes a value. Before, `if true; then git commit -n; fi` got through. Its `cases.yml` has eight more cases.
 - The same hook refuses `config/*.key`, `kamal secrets` and `.kamal/secrets`. Before, it knew a key file only by its full name, and nothing of Kamal, Rails' deploy tool.
+- The starter `ci.yml` also runs on a push to `main`, as the workflow Rails generates does. Before, the commit that a merge creates had no `ci` status, although chapter 07 says to deploy only a commit whose checks passed.
+- The guide for AI agents answers the questions a fresh agent had in the First stage: where to work, what goes in AGENTS.md first, where the tests of the hooks are, and what to do with the checklist when there is no pull request.
 - The commit and push steps of the starter `harness.yml` check a changed agent hook too. The pattern `*.rb` does not match the hidden folder `.claude/`.
 - Chapter 05 names the RuboCop setting that must come with an `Include` for the agent hooks. Without it, RuboCop checked only the hooks and none of the app.
 

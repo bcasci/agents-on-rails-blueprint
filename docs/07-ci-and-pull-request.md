@@ -36,7 +36,8 @@ A second mistake is a status that does not say what it covers. If each CI job po
 
   The agent's own checks while it works, the tests of what it changed and the review, are not steps in this list; chapter [04](04-the-agents-work.md#the-agent-tests-its-own-work) covers them.
 - For its checks, the CI workflow runs `bin/ci` and nothing else. Nobody keeps a second list of checks in the workflow file. To repeat a failure, the agent runs `bin/ci`, or `bin/checks ci NAME` for the one step that failed: it is the same command `bin/ci` gives each step.
-- CI posts one status for the whole command, with a fixed name, on the latest commit of the pull request. It posts "pending" when it starts and the final result when every part has ended.
+- CI also runs on each push to the main branch, as the workflow Rails generates does. A merge creates a new commit there, and only a commit whose checks passed is deployed.
+- CI posts one status for the whole command, with a fixed name, on the latest commit of the pull request, or on the commit pushed to main. It posts "pending" when it starts and the final result when every part has ended.
 - A failure names the step that failed, so the agent knows what to fix without reading the whole log.
 
 ### Set for your repo
