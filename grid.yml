@@ -95,7 +95,7 @@ chapters:
     status: planned
   - id: weekly
     path: docs/08-weekly.md
-    status: planned
+    status: written
   - id: one-change
     path: docs/09-one-change.md
     status: planned

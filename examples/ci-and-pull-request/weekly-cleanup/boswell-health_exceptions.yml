@@ -1,0 +1,15 @@
+# config/health_exceptions.yml (Boswell), with its links removed.
+# Findings of the weekly health sweep kept on purpose. Each entry stops
+# one finding from counting until its end date; after that it counts again unless someone renews it. Any session
+# may add one. The weekly issue lists every entry.
+#
+# - sensor: flaky                      # as the finding names it
+#   subject: test/system/foo_test.rb x # exactly as the finding gives it
+#   reason: One line on why it stays.
+#   issue: <the weekly issue's link>
+#   until: 2026-12-12                  # a flaky test: 7 days; anything else: at most 90
+- sensor: ceiling
+  subject: .claude/hooks/pre-bash-guard.rb
+  reason: Unchanged for weeks; 77 lines under a ceiling of count plus 10%, so it is near it by design.
+  issue: <the weekly issue's link>
+  until: 2027-03-14

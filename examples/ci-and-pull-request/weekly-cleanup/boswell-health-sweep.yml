@@ -1,0 +1,28 @@
+# .github/workflows/health-sweep.yml (Boswell), cut to the parts that show the idea.
+# Code measures first. The agent runs only when something tripped, and it opens pull requests
+# that a person merges. Nothing in this job fails on a finding.
+name: Health sweep
+
+on:
+  schedule:
+    - cron: "0 7 * * 1" # Monday 07:00 UTC, after Debride
+  workflow_dispatch:
+
+jobs:
+  sweep:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write # push the cleanup branches
+      issues: write # the weekly issue
+      pull-requests: write # the cleanup PRs
+    steps:
+      # ... check out main, set up Ruby, install debride, flay and Claude Code,
+      # and download last week's state (Debride's names, reek's count, flay's matches) ...
+
+      - name: Measure
+        id: measure
+        run: bin/health-sweep tmp/health/now tmp/health/last/state.json
+
+      - name: Open the cleanup PRs
+        if: steps.measure.outputs.tripped == 'true'
+        run: .claude/scripts/health-sweep-fix "${{ steps.measure.outputs.issue }}" tmp/health/now/findings.json

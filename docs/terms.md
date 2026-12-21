@@ -27,6 +27,11 @@ These are the words the blueprint uses, with the meaning it gives them. Every ch
 - **Rule files**: the files that set the rules for the agent: the instruction files (AGENTS.md and similar), REVIEW.md, the limits, and the list of approved exceptions to linter rules. Only the owner merges changes to them.
 - **Limit**: a number the checks enforce, such as lines of test per line of code. It can be lowered but never raised.
 - **Recorded existing problems**: a list of problems that were in the code before a check was added. The check ignores them, so only new problems fail.
+- **Scheduled job**: a CI job that runs on a timer, such as every Monday morning, instead of on a push.
+- **Flaky test**: a test that fails and passes on the same code, so its failures cannot be trusted.
+- **Dead code**: code that nothing calls any more. Tools that look for it can only guess in Rails, because Rails often calls methods by names built while the app runs.
+- **Mutation testing**: a way to test the tests. A tool makes one small deliberate bug at a time and runs the tests; a bug that no test catches points at a missing test.
+- **Exception (to a finding)**: a finding kept on purpose, recorded with a reason and an end date. After the date, the finding counts again.
 
 ## Words we do not use
 

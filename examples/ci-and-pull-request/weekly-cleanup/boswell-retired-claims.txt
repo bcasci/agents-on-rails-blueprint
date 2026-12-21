@@ -1,0 +1,7 @@
+# .claude/retired-claims.txt (Boswell), cut to its header and one group.
+# Retired claims: sentences and names that are false or retired. `.claude/scripts/retired-claims`
+# fails when one appears in a tracked file. The match is a fixed string and ignores case.
+# Each group starts with a comment that gives the reason. One claim per line.
+
+# The coder commits and pushes. Each agent states its own commit rule (.claude/agent-authoring.md).
+uncommitted for the caller
