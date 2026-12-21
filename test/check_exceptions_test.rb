@@ -9,7 +9,6 @@
 # Run: ruby test/check_exceptions_test.rb
 
 require "minitest/autorun"
-require "date"
 require "fileutils"
 require "open3"
 require "tmpdir"
@@ -20,7 +19,6 @@ class CheckExceptionsTest < Minitest::Test
   STARTER = File.expand_path("../examples/ci-and-pull-request/one-command-runs-every-check/harness.yml", __dir__)
   RULE = "Custom/NoValidateFalse"
   MODEL = "app/models/customer.rb"
-  TODAY = Time.now.utc.to_date # the script reads the date in UTC
   VIEW = "app/views/customers/show.html.erb"
 
   def setup
@@ -36,7 +34,7 @@ class CheckExceptionsTest < Minitest::Test
 
   # --- The whole life of an exception ---
 
-  def test_an_approved_exception_lets_one_file_break_one_rule_until_its_date
+  def test_an_approved_exception_lets_one_file_break_one_rule
     write MODEL, "customer.save(validate: false)\n"
     linters_find [RULE]
 
@@ -44,12 +42,8 @@ class CheckExceptionsTest < Minitest::Test
     linters_find []
     assert_fails "#{MODEL}:1: this comment turns off #{RULE} with no approved exception"
 
-    exceptions entry("until" => TODAY)
+    exceptions entry
     assert_passes
-
-    exceptions entry("until" => TODAY - 1)
-    assert_equal ["config/harness.yml: the exception for #{RULE} in #{MODEL} ended on #{TODAY - 1}. Fix the code " \
-                  "and remove the entry, or ask the owner to renew it. Its reason was: An old import."], assert_fails
   end
 
   def test_it_covers_an_erb_rule_too
@@ -70,20 +64,6 @@ class CheckExceptionsTest < Minitest::Test
     end
     exceptions "not an entry"
     assert_fails "needs check and subject and reason."
-  end
-
-  def test_an_entry_needs_an_end_date
-    [nil, "soon"].each do |value|
-      exceptions entry("until" => value)
-      assert_fails "the exception for #{RULE} in #{MODEL} needs an end date"
-    end
-  end
-
-  def test_an_end_date_is_at_most_90_days_ahead
-    exceptions entry("until" => TODAY + 90)
-    assert_passes
-    exceptions entry("until" => TODAY + 91)
-    assert_fails "more than 90 days ahead. The latest end date today is #{TODAY + 90}."
   end
 
   def test_an_entry_covers_only_its_own_file_and_rule
@@ -152,7 +132,7 @@ class CheckExceptionsTest < Minitest::Test
   private
 
   def entry(changes = {})
-    { "check" => RULE, "subject" => MODEL, "reason" => "An old import.", "until" => TODAY + 30 }.merge(changes)
+    { "check" => RULE, "subject" => MODEL, "reason" => "An old import." }.merge(changes)
   end
 
   def exceptions(*entries) = write("config/harness.yml", { "exceptions" => entries }.to_yaml)

@@ -49,36 +49,19 @@ class WeeklyCleanupTest < Minitest::Test
     assert_empty findings
   end
 
-  def test_an_exception_hides_its_finding_through_its_end_date
-    [Time.now.utc.to_date, Time.now.utc.to_date + 30].each do |date|
-      harness "exceptions" => [exception(date)]
-      run_script
-
-      assert_empty findings
-    end
-  end
-
-  def test_an_exception_past_its_end_date_is_a_finding_and_hides_nothing
-    harness "exceptions" => [exception(Time.now.utc.to_date - 1)]
+  def test_an_exception_hides_its_finding
+    harness "exceptions" => [exception]
     run_script
 
-    assert_equal ["slow-test", "expired-exception"], findings.map { |finding| finding["check"] }
-    assert_includes findings.last["detail"], "ended on #{Time.now.utc.to_date - 1}"
+    assert_empty findings
   end
 
   def test_an_exception_for_another_test_or_check_hides_nothing
-    harness "exceptions" => [exception(Time.now.utc.to_date + 1).merge("subject" => "OtherTest#test_x"),
-                             exception(Time.now.utc.to_date + 1).merge("check" => "long-file")]
+    harness "exceptions" => [exception.merge("subject" => "OtherTest#test_x"),
+                             exception.merge("check" => "long-file")]
     run_script
 
     assert_equal [SLOW], findings.map { |finding| finding["subject"] }
-  end
-
-  def test_an_exception_without_an_end_date_is_a_finding
-    harness "exceptions" => [exception(nil)]
-    run_script
-
-    assert_includes findings.last["detail"], "has no end date"
   end
 
   def test_a_failing_test_does_not_fail_the_job
@@ -143,12 +126,12 @@ class WeeklyCleanupTest < Minitest::Test
     assert_includes output, "Opened issue #9."
   end
 
-  def test_the_issue_lists_the_exceptions_that_still_hold
+  def test_the_issue_lists_the_exceptions
     tests({ SLOW => 2.5, "OrderTest#test_another" => 3.0 })
-    harness "exceptions" => [exception(Time.now.utc.to_date + 9)]
+    harness "exceptions" => [exception]
     run_script("--issue")
 
-    assert_includes @github.writes.first.last, "`#{SLOW}`, until #{Time.now.utc.to_date + 9}: It waits for a real clock."
+    assert_includes @github.writes.first.last, "`#{SLOW}`: It waits for a real clock."
   end
 
   # --- The workflow ---
@@ -199,7 +182,7 @@ class WeeklyCleanupTest < Minitest::Test
 
   def harness(sections = {}) = File.write(File.join(@repo, "config/harness.yml"), { "limits" => {}, "exceptions" => [] }.merge(sections).to_yaml)
 
-  def exception(date) = { "check" => "slow-test", "subject" => SLOW, "reason" => "It waits for a real clock.", "until" => date }
+  def exception = { "check" => "slow-test", "subject" => SLOW, "reason" => "It waits for a real clock." }
 
   def open_issues(*list) = @github.answer(ISSUES, list)
 

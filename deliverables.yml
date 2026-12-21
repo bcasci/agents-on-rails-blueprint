@@ -142,7 +142,7 @@ deliverables:
       - examples/ci-and-pull-request/one-command-runs-every-check/ci.rb
       - examples/ci-and-pull-request/one-command-runs-every-check/ci.yml
       - test/checks_runner_test.rb
-  - promise: Approved exceptions in config/harness.yml that take effect and expire
+  - promise: Approved exceptions in config/harness.yml that take effect
     issue: 38
   - promise: A workflow that counts the acceptance checklist and posts the review status, with its templates
     paths:

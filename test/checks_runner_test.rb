@@ -169,9 +169,9 @@ class ChecksRunnerTest < Minitest::Test
     assert_includes starter["owner_files"], "config/harness.yml"
 
     list = { "checks" => [{ "name" => "ruby", "command" => "fake-lint", "files" => ["*.rb"], "when" => %w[ci] }],
-             "exceptions" => [{ "check" => "fake-lint", "subject" => "a.rb", "reason" => "kept", "until" => Date.new(2027, 1, 1) }] }
+             "exceptions" => [{ "check" => "fake-lint", "subject" => "a.rb", "reason" => "kept", "added" => Date.new(2027, 1, 1) }] }
     write "config/harness.yml", list.to_yaml
-    assert_includes read("config/harness.yml"), "until: 2027-01-01"
+    assert_includes read("config/harness.yml"), "added: 2027-01-01"
     output, status = run_in_repo("bin/checks", "ci")
     assert status.success?, output
     output, status = run_in_repo("bin/ci")

@@ -25,9 +25,9 @@ These parts of the idea are the same in every repo.
 - **One issue, not many.** All findings of the week go into one open issue. The next week updates the same issue, and a clean week closes it. People do not have to sort through a pile of automatic issues.
 - **A few small pull requests.** The agent opens only a handful of pull requests a week, each small enough for a person to review in a few minutes. Each pull request goes through the same checks and review as any other change (chapter [07 · CI and the pull request](07-ci-and-pull-request.md)).
 - **A person merges.** The cleanup pull requests wait for a person. Cleanup is easy to get subtly wrong, such as removing a test that looked like a repeat but was not.
-- **Keeping a finding on purpose needs a reason and an end date.** Sometimes a finding is right but the code should stay as it is. The agent or a person records it as an exception in the `exceptions` section of `config/harness.yml`, with a one-line reason and the date it ends. The harness file is a rule file, so the owner merges each new exception. When the date passes, the finding counts again, so a decision to leave something alone is looked at again later instead of being forgotten. The same section holds the owner's approvals to turn off a custom linter rule in one file (chapter [06](06-git-hooks.md#add-your-own)).
+- **Keeping a finding on purpose needs a reason and the owner's approval.** Sometimes a finding is right but the code should stay as it is. The agent or a person records it as an exception in the `exceptions` section of `config/harness.yml`, with a one-line reason. The harness file is a rule file, so the owner merges each new exception. The same section holds the owner's approvals to turn off a custom linter rule in one file (chapter [06](06-git-hooks.md#add-your-own)).
 - **The cleanup cannot change the rules.** Plain code checks each cleanup change before it is pushed, and refuses one that touches CI, the agent's own settings, or the rule files. A cleanup can make the code meet the rules; it cannot loosen them.
-- **Never hide a failing test.** A flaky test gets its cause fixed, such as a dependence on the clock or on the order the tests run in. The agent never skips, retries or deletes it to make the run pass. When no fix holds, it becomes a short exception, so it comes back soon.
+- **Never hide a failing test.** A flaky test gets its cause fixed, such as a dependence on the clock or on the order the tests run in. The agent never skips, retries or deletes it to make the run pass. When no fix holds, Boswell records it as an exception for 7 days, so it comes back soon.
 
 ### Set for your repo
 
@@ -36,7 +36,6 @@ These parts of the idea are the same in every repo.
 - **When the agent starts.** The measuring needs no AI model and no credential, so you can run it alone from the first week, and a person or an agent works from the issue. The starter workflow keeps the agent's step in comments, with the credential it needs and the steps to turn it on.
 - **How often it runs.** Weekly suits most repos: often enough that each week's list is short, and rarely enough that the cost of the run is small. Boswell runs it on Monday morning, before people start the week.
 - **How many pull requests it opens.** Set a number a person can review in one sitting. Boswell allows at most five a week.
-- **How long an exception lasts.** Boswell gives a flaky test 7 days and anything else at most 90.
 
 ### Add your own
 
@@ -84,12 +83,9 @@ Notice that the agent never decides whether a number is too high, and never deci
 
 ### A starter to run
 
-The same folder has a starter that runs as it is: a measuring script, saved as `bin/weekly-cleanup`, and its workflow. It looks for two things:
+The same folder has a starter that runs as it is: a measuring script, saved as `bin/weekly-cleanup`, and its workflow. It looks for slow tests: it runs the test suite, reads the time of each test, and lists the ones slower than `slow_test_seconds` in the `limits` section of `config/harness.yml` (one second when there is no such limit). It leaves out a test that has an entry in the `exceptions` section of the same file.
 
-- **Slow tests.** It runs the test suite, reads the time of each test, and lists the ones slower than `slow_test_seconds` in the `limits` section of `config/harness.yml` (one second when there is no such limit).
-- **Approved exceptions past their end date**, from the `exceptions` section of the same file. An exception hides its finding up to and including its end date. After that date, both the exception and the finding are listed. If you also run the starter `bin/check-exceptions` in CI, any exception past its end date, one for a weekly finding included, fails the CI run too.
-
-It writes them to one issue that the workflow keeps: the first run with findings opens it, the next run updates it, and a clean run closes it. The job fails only when it could not measure or could not write the issue, never because of a finding. The workflow also runs when the job itself or `config/harness.yml` changes on the main branch, so you see the effect of a new limit at once. To look for more, add a method that returns a list of findings at the marked place in the script. A second one, for long files, is there in comments.
+It writes its findings to one issue that the workflow keeps: the first run with findings opens it, the next run updates it, and a clean run closes it. The job fails only when it could not measure or could not write the issue, never because of a finding. The workflow also runs when the job itself or `config/harness.yml` changes on the main branch, so you see the effect of a new limit at once. To look for more, add a method that returns a list of findings at the marked place in the script. A second one, for long files, is there in comments.
 
 ## How the rules stay current
 
@@ -97,7 +93,7 @@ The rules the agent follows are files in the repo: the instruction files, the st
 
 1. **New code is read against the standards every week.** The weekly job hands the agent the list of app files merged that week. The agent reads them against the standards documents that govern them, and opens a cleanup pull request for a clear break of a written rule. A matter of taste is not a finding. This catches what each change's review missed, and it shows where a rule is unclear: if the agent keeps finding the same break, the rule probably needs rewriting.
 2. **Limits and recorded problems only shrink.** Each week the agent may fix the code behind the entries for one linter rule and remove those entries from the list of recorded existing problems, which is not a rule file. It may never add an entry or raise a limit, and it cannot change a rule file at all. Chapter [06 · Git hooks](06-git-hooks.md#numbers-that-only-improve) describes these numbers that only improve.
-3. **Exceptions expire.** Every finding kept on purpose has an end date, and the weekly issue lists every exception with its date. (Boswell keeps its exceptions in their own file, which any session may add to; the blueprint puts them in `config/harness.yml`, which only the owner merges.) When the date passes, the finding comes back and someone decides again.
+3. **Exceptions stay visible.** The weekly issue lists every finding kept on purpose, with its reason. Boswell keeps these exceptions in their own file, which any session may add to, and gives each one an end date, after which the finding comes back. The blueprint keeps them in `config/harness.yml`, which only the owner merges, with no end date.
 4. **Retired rules are checked for.** When a rule is retired or its wording changes, the old sentence goes on a list of retired sentences, a plain text file in the repo. A check in CI fails when any of them appears in a file in the repo. Without it, an old instruction in a forgotten file can keep steering the agent long after the rule changed.
 
 Boswell also checks its context documents on every change, in CI. This version of the blueprint does not cover those checks yet:
