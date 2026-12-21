@@ -60,7 +60,7 @@ The agent could add `--no-verify` to skip the hook. Before that shell command ru
 
 ## 6 · Push and open a pull request
 
-Before the push, the agent runs the command that runs every check, the same one CI will run, on the final commit. It passes. It runs the same review the pull request will get, against REVIEW.md, and the review finds nothing that blocks.
+Before the push, the agent runs the same review the pull request will get, against REVIEW.md, on the final commit, and the review finds nothing that blocks. It does not run the full CI run, `bin/ci`: CI runs it after the push.
 
 The agent pushes. The push hook checks everything being pushed, and passes. The agent opens a pull request with the acceptance checklist in its description. CI starts two workflows: the checks, and the review ([chapter 07](07-ci-and-pull-request.md)).
 

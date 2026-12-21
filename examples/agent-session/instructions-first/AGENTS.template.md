@@ -14,7 +14,7 @@ Stack: [FILL: Rails version, database, front end, and the main gems an agent wil
 
 ```bash
 [FILL: command]   # start or reload the app
-[FILL: command]   # run every check, the same command CI runs (for example bin/ci)
+[FILL: command]   # the CI run: every check, the command CI runs (for example bin/ci). Run it to repeat a CI failure
 [FILL: command]   # run the tests; say how to read the result, such as "pass or fail is the exit code"
 [FILL: command]   # fix style automatically
 [FILL: command]   # set up the database
