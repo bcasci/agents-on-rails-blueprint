@@ -6,6 +6,7 @@ Examples for the concept explained in [chapter 03](../../../docs/03-instructions
 | --- | --- |
 | [AGENTS.template.md](AGENTS.template.md) | A root AGENTS.md with blanks to fill: the stack, the commands, the rules for every change, and the pointer to the standards index. |
 | [standard.template.md](standard.template.md) | A standards document with blanks to fill, with the one-line description that the index lists. |
+| [harness.template.md](harness.template.md) | A standards document about the harness itself: which of its parts to test and how, and when to add a check. It has one blank to fill. |
 | [area-AGENTS.template.md](area-AGENTS.template.md) | An AGENTS.md for one folder, such as `app/models/`, with blanks to fill: a short checklist that points to the standards document. |
 | [SKILL.template.md](SKILL.template.md) | A skill (saved instructions for a repeated task) with blanks to fill: its name, when to use it, its steps and how to tell it worked. |
 | [boswell-standards-index.md](boswell-standards-index.md) | Part of Boswell's standards index: one line per document, saying when to read it. |

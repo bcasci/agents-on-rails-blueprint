@@ -35,6 +35,7 @@ name, built from that version of the blueprint. A pull request adds its entry un
 - The guide for AI agents answers the questions a fresh agent had in the First stage: where to work, what goes in AGENTS.md first, where the tests of the hooks are, and what to do with the checklist when there is no pull request.
 - The commit and push steps of the starter `harness.yml` check a changed agent hook too. The pattern `*.rb` does not match the hidden folder `.claude/`.
 - Chapter 05 names the RuboCop setting that must come with an `Include` for the agent hooks. Without it, RuboCop checked only the hooks and none of the app.
+- A short standards document that an app copies as `docs/standards/harness.md`. It says which parts of the harness to test and how, what not to test, and when to add a check.
 
 ## [0.1.0] - 2026-12-21
 
