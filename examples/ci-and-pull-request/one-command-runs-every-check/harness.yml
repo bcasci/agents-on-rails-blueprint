@@ -122,6 +122,7 @@ owner_files:
   - .claude/settings.json
   - .claude/hooks/**/*
   - .githooks/**/*
+  - bin/merge
 
 # --- generators -----------------------------------------------------------------------------------
 # The kinds of new files that must come from a generator (docs/05-agent-hooks.md, "New files come from
