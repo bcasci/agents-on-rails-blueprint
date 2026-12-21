@@ -23,7 +23,6 @@ deliverables:
     paths: [README.md, AGENTS.md, docs/agents/apply-the-blueprint.md, docs/agents/maintain-this-repo.md]
   - promise: The principles, each with an example of how Boswell applies it
     paths: [docs/01-principles.md]
-    issue: 39
   - promise: For each concept, what to keep, what to set and what to add
     paths:
       - docs/02-the-grid.md
@@ -34,15 +33,16 @@ deliverables:
       - docs/07-ci-and-pull-request.md
       - docs/08-weekly.md
   - promise: One agent for each task, explained
-    issue: 36
+    paths:
+      - docs/04-the-agents-work.md
+      - examples/agent-session/one-agent-per-task/coder.md
+      - examples/agent-session/one-agent-per-task/task-prompt.template.md
   - promise: One recorded change, followed from start to merge
     paths: [docs/09-one-change.md]
-    issue: 34
   - promise: The order to build in, with every check the plan placed in it
     paths: [docs/10-getting-started.md]
-    issue: 37
   - promise: The numbers that show the setup works, and how to count them
-    issue: 35
+    paths: [docs/10-getting-started.md]
   - promise: The meaning of each term
     paths: [docs/terms.md]
 
@@ -55,7 +55,9 @@ deliverables:
     paths:
       - examples/agent-session/instructions-first/area-AGENTS.template.md
       - examples/agent-session/instructions-first/SKILL.template.md
-    issue: 31
+      # The ones at work: .claude/skills/add-a-model/SKILL.md and app/models/AGENTS.md in the example repo.
+  - promise: A short standards document about testing and maintaining the harness, for the app to copy
+    paths: [examples/agent-session/instructions-first/harness.template.md]
   - promise: A generator library whose generators cite your rules
     paths:
       - examples/agent-session/generator-library/lib/generators/custom/base.rb
@@ -130,7 +132,7 @@ deliverables:
       - examples/git-hooks/numbers-only-improve/cases.yml
       - examples/git-hooks/numbers-only-improve/check-limits
       - test/check_limits_test.rb
-    issue: 49
+      # The real limit: limits.test_ratio in config/harness.yml in the example repo.
 
   # --- CI and the pull request --------------------------------------------------------------------
   - promise: One settings file and one command that runs every check, and the workflow that posts the ci status
@@ -142,7 +144,10 @@ deliverables:
       - examples/ci-and-pull-request/one-command-runs-every-check/ci.yml
       - test/checks_runner_test.rb
   - promise: Approved exceptions in config/harness.yml that take effect
-    issue: 38
+    paths:
+      - examples/ci-and-pull-request/one-command-runs-every-check/harness.yml
+      - examples/git-hooks/checks-at-commit-and-push/check-exceptions
+      - test/check_exceptions_test.rb
   - promise: A workflow that counts the acceptance checklist and posts the review status, with its templates
     paths:
       - examples/ci-and-pull-request/review-by-second-agent/review.yml
@@ -155,13 +160,13 @@ deliverables:
     paths:
       - examples/ci-and-pull-request/merge-rules/merge
       - test/merge_test.rb
-    issue: 51
+      # The first real one: pull request 25 of the example repo.
   - promise: A weekly job that keeps its findings in one issue, with one finished run in the example repo
     paths:
       - examples/ci-and-pull-request/weekly-cleanup/weekly-cleanup
       - examples/ci-and-pull-request/weekly-cleanup/weekly-cleanup.yml
       - test/weekly_cleanup_test.rb
-    issue: 52
+      # The issue: number 22 in the example repo.
 
   # --- This repo ----------------------------------------------------------------------------------
   - promise: A self-check that also fails when something on this list is missing
@@ -169,4 +174,4 @@ deliverables:
   - promise: A changelog, a version, and a workflow that releases it
     paths: [CHANGELOG.md, VERSION, .github/workflows/release.yml]
   - promise: Every example tried end to end by an agent that did not build it, with the results recorded
-    issue: 33
+    paths: [docs/agents/maintain-this-repo.md]
