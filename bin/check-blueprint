@@ -1,0 +1,390 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# The self-check of this blueprint repo. It keeps the blueprint's own documents consistent:
+# grid.yml, docs/grid.svg, the chapters, the terms list, the links and the rule examples.
+# It decides pass or fail with plain code and no AI model. People who use the blueprint
+# never run it.
+#
+# Usage: ruby bin/check-blueprint        (from anywhere; needs only Ruby, no gems)
+# Exit:  0 when every check passes, 1 with one line per problem otherwise.
+#
+# The rules it enforces are listed in docs/CONVENTIONS.md, "What the self-check confirms".
+
+require "yaml"
+require "set"
+
+ROOT = File.expand_path("..", __dir__)
+CONCEPT_HEADINGS = ["The mistake it prevents", "Keep as is", "Set for your repo", "Add your own", "In Boswell"].freeze
+CONCEPT_MARKER = /<!--\s*concept:\s*([a-z0-9-]+)\s*-->/
+SKIP_DIRS = %w[.git node_modules vendor tmp].freeze
+
+class Check
+  attr_reader :problems
+
+  def initialize
+    @problems = []
+  end
+
+  def problem(where, message)
+    @problems << "#{where}: #{message}"
+  end
+
+  def path(relative) = File.join(ROOT, relative)
+
+  def read(relative) = File.read(path(relative), encoding: "UTF-8")
+
+  def run
+    @grid = load_grid
+    return unless @grid
+
+    check_grid
+    check_svg
+    check_chapters
+    check_grid_chapter_names_concepts
+    check_terms
+    check_banned_words
+    check_links
+    check_rule_examples
+  end
+
+  # --- grid.yml -------------------------------------------------------------------------------
+
+  def load_grid
+    grid = YAML.safe_load(read("grid.yml"), permitted_classes: [], aliases: false)
+    unless grid.is_a?(Hash)
+      problem("grid.yml", "must be a mapping at the top level")
+      return
+    end
+    %w[columns steps moments chapters concepts boxes].each do |key|
+      next if grid[key].is_a?(Array) && !grid[key].empty?
+
+      problem("grid.yml", "needs a non-empty `#{key}:` list")
+      return nil
+    end
+    grid
+  rescue Errno::ENOENT
+    problem("grid.yml", "is missing")
+    nil
+  rescue Psych::Exception => e
+    problem("grid.yml", "does not parse: #{e.message}")
+    nil
+  end
+
+  def ids(key) = @grid[key].map { |entry| entry["id"] }
+
+  def by_id(key) = @grid[key].to_h { |entry| [entry["id"], entry] }
+
+  def check_grid
+    %w[columns steps moments chapters concepts boxes].each do |key|
+      @grid[key].each_with_index do |entry, index|
+        problem("grid.yml #{key}[#{index}]", "has no id") if entry["id"].to_s.strip.empty?
+      end
+      duplicates = ids(key).tally.select { |_, count| count > 1 }.keys
+      problem("grid.yml #{key}", "repeats the id #{duplicates.join(", ")}") if duplicates.any?
+    end
+
+    column_ids = ids("columns").to_set
+    step_ids = ids("steps").to_set
+    moments = by_id("moments")
+    chapter_ids = ids("chapters").to_set
+    concept_ids = ids("concepts").to_set
+
+    @grid["chapters"].each do |chapter|
+      where = "grid.yml chapter #{chapter["id"]}"
+      problem(where, "needs a path under docs/") unless chapter["path"].to_s.start_with?("docs/")
+      problem(where, "status must be planned or written") unless %w[planned written].include?(chapter["status"])
+    end
+
+    @grid["concepts"].each do |concept|
+      where = "grid.yml concept #{concept["id"]}"
+      %w[name keep_as_is].each do |key|
+        problem(where, "needs a #{key}") if concept[key].to_s.strip.empty?
+      end
+      %w[set_for_your_repo add_your_own boswell_example].each do |key|
+        problem(where, "needs a non-empty #{key} list") unless concept[key].is_a?(Array) && concept[key].any?
+      end
+      problem(where, "names an unknown column #{concept["column"]}") unless column_ids.include?(concept["column"])
+      problem(where, "names an unknown chapter #{concept["chapter"]}") unless chapter_ids.include?(concept["chapter"])
+      rule = concept["rule_with_examples"]
+      if rule && rule != "examples/#{concept["column"]}/#{concept["id"]}/"
+        problem(where, "rule_with_examples must be examples/#{concept["column"]}/#{concept["id"]}/")
+      end
+    end
+
+    used_concepts = Set.new
+    @grid["boxes"].each do |box|
+      where = "grid.yml box #{box["id"]}"
+      problem(where, "needs a label") if box["label"].to_s.strip.empty?
+      problem(where, "names an unknown column #{box["column"]}") unless column_ids.include?(box["column"])
+      problem(where, "names an unknown step #{box["step"]}") unless step_ids.include?(box["step"])
+      if box["moment"]
+        moment = moments[box["moment"]]
+        if moment.nil?
+          problem(where, "names an unknown moment #{box["moment"]}")
+        elsif box["claude_code_event"] != moment["claude_code_event"]
+          problem(where, "claude_code_event #{box["claude_code_event"].inspect} differs from its moment's " \
+                         "#{moment["claude_code_event"].inspect}")
+        end
+      end
+      unless box["concepts"].is_a?(Array) && box["concepts"].any?
+        problem(where, "needs a non-empty concepts list")
+        next
+      end
+      box["concepts"].each do |id|
+        used_concepts << id
+        problem(where, "names an unknown concept #{id}") unless concept_ids.include?(id)
+      end
+    end
+    (concept_ids - used_concepts).each { |id| problem("grid.yml concept #{id}", "is in no box") }
+  end
+
+  # --- docs/grid.svg --------------------------------------------------------------------------
+
+  def check_svg
+    svg = read("docs/grid.svg")
+    groups = {}
+    svg.scan(%r{<g\b[^>]*\bid="box-([a-z0-9-]+)"[^>]*>(.*?)</g>}m) { |id, body| groups[id] = body }
+    texts = ->(body) { body.scan(%r{<text\b[^>]*>(.*?)</text>}m).flatten.map { |t| decode(t).strip } }
+
+    @grid["boxes"].each do |box|
+      body = groups[box["id"]]
+      if body.nil?
+        problem("docs/grid.svg", "has no group id=\"box-#{box["id"]}\" for the box in grid.yml")
+      elsif texts.call(body).first != box["label"]
+        problem("docs/grid.svg", "box-#{box["id"]} shows #{texts.call(body).first.inspect} as its title, " \
+                                 "but grid.yml labels it #{box["label"].inspect}")
+      end
+    end
+    (groups.keys - ids("boxes")).each do |id|
+      problem("docs/grid.svg", "has box-#{id}, which grid.yml does not list")
+    end
+    ids("columns").each do |id|
+      problem("docs/grid.svg", "has no group id=\"column-#{id}\"") unless svg.include?(%(id="column-#{id}"))
+    end
+  rescue Errno::ENOENT
+    problem("docs/grid.svg", "is missing")
+  end
+
+  def decode(text)
+    text.gsub("&amp;", "&").gsub("&lt;", "<").gsub("&gt;", ">").gsub("&quot;", '"').gsub("&#39;", "'")
+  end
+
+  # --- chapters -------------------------------------------------------------------------------
+
+  def check_chapters
+    concepts_by_chapter = @grid["concepts"].group_by { |concept| concept["chapter"] }
+    listed = @grid["chapters"].map { |chapter| chapter["path"] }.to_set
+    readme = read("README.md")
+
+    Dir.glob(path("docs/[0-9][0-9]-*.md")).each do |file|
+      relative = file.delete_prefix("#{ROOT}/")
+      problem(relative, "is a chapter file that grid.yml does not list") unless listed.include?(relative)
+    end
+
+    @grid["chapters"].each do |chapter|
+      relative = chapter["path"]
+      exists = File.file?(path(relative))
+      if chapter["status"] == "planned"
+        problem(relative, "exists, but grid.yml says planned; set its status to written") if exists
+        next
+      end
+      unless exists
+        problem(relative, "is missing, but grid.yml says written")
+        next
+      end
+      unless readme.include?("(#{relative})")
+        problem("README.md", "does not link the written chapter #{relative}")
+      end
+      check_concept_sections(relative, (concepts_by_chapter[chapter["id"]] || []).map { |c| c["id"] })
+    end
+  end
+
+  def check_concept_sections(relative, expected)
+    lines = strip_fences(read(relative)).lines
+    sections = {}
+    current = nil
+    lines.each do |line|
+      if (marker = line[CONCEPT_MARKER, 1])
+        current = marker
+        problem(relative, "has two sections for the concept #{marker}") if sections.key?(marker)
+        sections[marker] = []
+      elsif line.start_with?("## ")
+        current = nil
+      elsif current && (heading = line[/\A### (.+?)\s*\z/, 1])
+        sections[current] << heading
+      end
+    end
+
+    sections.each_key do |id|
+      problem(relative, "has a section for #{id}, which grid.yml assigns to another chapter") unless expected.include?(id)
+    end
+    expected.each do |id|
+      headings = sections[id]
+      if headings.nil?
+        problem(relative, "has no section marked <!-- concept: #{id} -->")
+      elsif headings.select { |h| CONCEPT_HEADINGS.include?(h) } != CONCEPT_HEADINGS
+        problem(relative, "the section for #{id} needs the headings #{CONCEPT_HEADINGS.join(", ")} in that order " \
+                          "(found: #{headings.join(", ")})")
+      end
+    end
+  end
+
+  def check_grid_chapter_names_concepts
+    text = read("docs/02-the-grid.md")
+    @grid["concepts"].each do |concept|
+      next if text.include?(concept["name"])
+
+      problem("docs/02-the-grid.md", "does not name the concept \"#{concept["name"]}\"")
+    end
+  rescue Errno::ENOENT
+    nil # reported by check_chapters
+  end
+
+  # --- terms ----------------------------------------------------------------------------------
+
+  def terms_sections
+    text = read("docs/terms.md")
+    used = text[/^## Terms used in this repo\n(.*?)(?=^## |\z)/m, 1]
+    avoided = text[/^## Words we do not use\n(.*?)(?=^## |\z)/m, 1]
+    [used, avoided]
+  end
+
+  def check_terms
+    used, avoided = terms_sections
+    problem("docs/terms.md", "needs a section \"## Terms used in this repo\"") if used.nil?
+    problem("docs/terms.md", "needs a section \"## Words we do not use\"") if avoided.nil?
+    return if used.nil?
+
+    terms = used.lines.grep(/\A- /)
+    problem("docs/terms.md", "lists no terms") if terms.empty?
+    terms.each do |line|
+      match = line.chomp.match(/\A- \*\*(.+?)\*\*:\s*(.*)\z/)
+      if match.nil?
+        problem("docs/terms.md", "a term line must read \"- **Term**: definition\": #{line.strip}")
+      elsif match[2].strip.length < 10
+        problem("docs/terms.md", "the term \"#{match[1]}\" has no definition")
+      end
+    end
+  rescue Errno::ENOENT
+    problem("docs/terms.md", "is missing")
+  end
+
+  def banned_words
+    _, avoided = terms_sections
+    return [] if avoided.nil?
+
+    avoided.lines.filter_map { |line| line[/\A- "([^"]+)":/, 1] }
+  rescue Errno::ENOENT
+    []
+  end
+
+  def check_banned_words
+    words = banned_words
+    return if words.empty?
+
+    pattern = /\b(?:#{words.map { |w| Regexp.escape(w) }.join("|")})\b/i
+    markdown_files.each do |relative|
+      text = strip_fences(read(relative))
+      text = text.sub(/^## Words we do not use\n.*?(?=^## |\z)/m, "") if relative == "docs/terms.md"
+      text.each_line.with_index(1) do |line, number|
+        prose = line.gsub(/`[^`]*`/, "")
+        found = prose[pattern]
+        problem("#{relative}:#{number}", "uses \"#{found}\"; see docs/terms.md \"Words we do not use\"") if found
+      end
+    end
+  end
+
+  # --- links ----------------------------------------------------------------------------------
+
+  def check_links
+    markdown_files.each do |relative|
+      text = strip_fences(read(relative)).gsub(/`[^`]*`/, "")
+      text.scan(/!?\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/).flatten.each do |target|
+        next if target.match?(%r{\A[a-z][a-z0-9+.-]*:}i) || target.start_with?("#")
+
+        file = target.split("#").first
+        next if file.nil? || file.empty?
+
+        resolved = File.expand_path(file, File.dirname(path(relative)))
+        problem(relative, "links to #{target}, which does not exist") unless File.exist?(resolved)
+      end
+    end
+  end
+
+  # --- rule examples --------------------------------------------------------------------------
+
+  def check_rule_examples
+    written = @grid["chapters"].select { |c| c["status"] == "written" }.map { |c| c["id"] }.to_set
+    @grid["concepts"].each do |concept|
+      folder = concept["rule_with_examples"]
+      next unless folder && written.include?(concept["chapter"])
+
+      %w[RULE.md cases.yml].each do |name|
+        problem(folder, "needs #{name}, because its chapter is written") unless File.file?(path(File.join(folder, name)))
+      end
+    end
+
+    Dir.glob(path("examples/**/cases.yml")).each do |file|
+      check_cases(file.delete_prefix("#{ROOT}/"))
+    end
+  end
+
+  def check_cases(relative)
+    data = YAML.safe_load(read(relative), permitted_classes: [], aliases: false)
+    unless data.is_a?(Hash) && data["rule"].is_a?(String) && !data["rule"].strip.empty?
+      problem(relative, "needs a `rule:` sentence at the top level")
+    end
+    cases = data.is_a?(Hash) ? data["cases"] : nil
+    unless cases.is_a?(Array) && cases.any?
+      problem(relative, "needs a non-empty `cases:` list")
+      return
+    end
+    cases.each_with_index do |example, index|
+      unless example.is_a?(Hash)
+        problem(relative, "case #{index + 1} must be a mapping")
+        next
+      end
+      label = example["name"] || "case #{index + 1}"
+      problem(relative, "case #{index + 1} needs a name") if example["name"].to_s.strip.empty?
+      %w[input expected].each do |key|
+        problem(relative, "#{label} needs #{key}") if !example.key?(key) || example[key].nil? || example[key] == ""
+      end
+    end
+  rescue Psych::Exception => e
+    problem(relative, "does not parse: #{e.message}")
+  end
+
+  # --- helpers --------------------------------------------------------------------------------
+
+  def markdown_files
+    Dir.glob(path("**/*.md"), File::FNM_DOTMATCH)
+       .map { |file| file.delete_prefix("#{ROOT}/") }
+       .reject { |relative| SKIP_DIRS.any? { |dir| relative.split("/").include?(dir) } }
+       .sort
+  end
+
+  # Replaces the lines of fenced code blocks with blank lines, so line numbers stay the same.
+  def strip_fences(text)
+    inside = false
+    text.each_line.map do |line|
+      if line.match?(/\A\s*(```|~~~)/)
+        inside = !inside
+        "\n"
+      else
+        inside ? "\n" : line
+      end
+    end.join
+  end
+end
+
+check = Check.new
+check.run
+if check.problems.empty?
+  puts "check-blueprint: all checks pass"
+  exit 0
+end
+
+puts check.problems
+puts "check-blueprint: #{check.problems.size} problem#{"s" unless check.problems.size == 1}"
+exit 1

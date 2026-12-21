@@ -1,0 +1,332 @@
+# The grid as data. People read the picture (docs/grid.svg); agents read this file.
+#
+# Every ID in this file is stable. Chapters, examples and the SVG refer to these IDs,
+# and bin/check-blueprint fails when they disagree. Rename an ID only in a pull request
+# that renames it everywhere. See docs/CONVENTIONS.md.
+
+version: 1
+
+# The places where a check can run. Each is a column of the diagram.
+columns:
+  - id: agent-session
+    name: Agent session
+    what: The agent's own work, step by step, inside its coding tool.
+    example: Claude Code
+  - id: agent-hooks
+    name: Agent hooks
+    what: Scripts the coding tool runs automatically at set moments. They can refuse what the agent is about to do.
+    example: .claude/hooks/ registered in .claude/settings.json
+  - id: git-hooks
+    name: git hooks
+    what: Scripts git runs when the agent commits or pushes, on the same machine.
+    example: .githooks/
+  - id: ci-and-pull-request
+    name: CI and the pull request
+    what: Checks that run on a server for every push to a pull request, and the rules for merging it.
+    example: GitHub Actions
+
+# The moments in the life of one change. Each is a row of the diagram.
+steps:
+  - id: 1
+    name: Session starts
+  - id: 2
+    name: Write the acceptance checklist
+  - id: 3
+    name: Build
+  - id: 4
+    name: Check
+  - id: 5
+    name: Commit
+  - id: 6
+    name: Push and open a pull request
+  - id: 7
+    name: Wait for the checks
+  - id: 8
+    name: Merge
+  - id: weekly
+    name: Every week, separately
+
+# The moments at which a check runs, by their plain names. claude_code_event is the name
+# Claude Code gives the same moment. Moments outside the agent's tool have no such event.
+moments:
+  - id: session-starts
+    name: Session starts
+    claude_code_event: SessionStart
+  - id: before-a-tool-runs
+    name: Before a tool runs
+    claude_code_event: PreToolUse
+  - id: agent-tries-to-finish
+    name: Agent tries to finish
+    claude_code_event: Stop
+  - id: at-commit
+    name: At commit
+    git_hook: pre-commit
+  - id: at-push
+    name: At push
+    git_hook: pre-push
+  - id: on-pull-request-push
+    name: On every push to a pull request
+  - id: on-schedule
+    name: On a schedule
+
+# The chapters of the guide. status: planned means the chapter is not written yet;
+# the pull request that writes it changes the status to written.
+chapters:
+  - id: principles
+    path: docs/01-principles.md
+    status: written
+  - id: the-grid
+    path: docs/02-the-grid.md
+    status: written
+  - id: instructions
+    path: docs/03-instructions.md
+    status: planned
+  - id: the-agents-work
+    path: docs/04-the-agents-work.md
+    status: planned
+  - id: agent-hooks
+    path: docs/05-agent-hooks.md
+    status: planned
+  - id: git-hooks
+    path: docs/06-git-hooks.md
+    status: planned
+  - id: ci-and-pull-request
+    path: docs/07-ci-and-pull-request.md
+    status: planned
+  - id: weekly
+    path: docs/08-weekly.md
+    status: planned
+  - id: one-change
+    path: docs/09-one-change.md
+    status: planned
+  - id: getting-started
+    path: docs/10-getting-started.md
+    status: planned
+
+# The ideas of the blueprint. Each concept has one section in one chapter, with the
+# headings "Keep as is", "Set for your repo" and "Add your own".
+# boswell_example paths are files in Boswell, not in this repo.
+# rule_with_examples is set only for the four rules with exact behavior.
+concepts:
+  - id: instructions-first
+    name: Instructions the agent reads first
+    column: agent-session
+    chapter: instructions
+    keep_as_is: A root AGENTS.md lists the stack, the commands and the rules, and points to one standards document per topic. The agent reads them before writing code.
+    set_for_your_repo: [your stack, your commands, your rules, your standards documents]
+    add_your_own: [AGENTS.md files in sub-folders, skills (saved instructions for repeated tasks)]
+    boswell_example: [AGENTS.md, CLAUDE.md, docs/standards/INDEX.md]
+
+  - id: acceptance-checklist-first
+    name: Acceptance checklist before any edit
+    column: agent-hooks
+    chapter: the-agents-work
+    keep_as_is: The agent writes the acceptance checklist before editing code. A hook refuses file edits until the checklist has at least one line.
+    set_for_your_repo: [where the checklist is stored, what counts as proof]
+    add_your_own: [extra required lines, such as a summary of the result or notes from manual testing]
+    boswell_example: [.claude/hooks/pre-edit-done-criteria.rb]
+    rule_with_examples: examples/agent-hooks/acceptance-checklist-first/
+
+  - id: agent-tests-own-work
+    name: The agent tests its own work
+    column: agent-session
+    chapter: the-agents-work
+    keep_as_is: Before committing, the agent runs the tests and a review against REVIEW.md. Any failure sends it back to building.
+    set_for_your_repo: [which tests run, which reviews run]
+    add_your_own: [a check for repeated database queries, mutation testing, an agent that tests screens at desktop and phone sizes]
+    boswell_example: [REVIEW.md]
+
+  - id: refuse-unsafe-commands
+    name: Refusing unsafe commands
+    column: agent-hooks
+    chapter: agent-hooks
+    keep_as_is: A hook refuses commands that skip git hooks or read secret files.
+    set_for_your_repo: [which commands are refused, which files are refused, the message shown]
+    add_your_own: [refusals for risks specific to your repo]
+    boswell_example: [.claude/hooks/pre-bash-guard.rb]
+    rule_with_examples: examples/agent-hooks/refuse-unsafe-commands/
+
+  - id: new-files-from-generators
+    name: New files come from generators
+    column: agent-hooks
+    chapter: agent-hooks
+    keep_as_is: For chosen kinds of files, a hook refuses a hand-written new file and names the generator to run. The generated file marks each decision the agent must still make, and CI fails while any mark remains.
+    set_for_your_repo: [which kinds of files, your templates]
+    add_your_own: [your own generators]
+    boswell_example: [.claude/hooks/pre-edit-create-block.rb, .claude/create-blocks.yml]
+
+  - id: cannot-stop-until-done
+    name: The agent cannot stop until done
+    column: agent-hooks
+    chapter: agent-hooks
+    keep_as_is: Each time the agent tries to finish, a hook checks for uncommitted work, unticked lines, a missing or unpushed pull request, and failed statuses. If any remain, the agent must continue.
+    set_for_your_repo: [the items checked, how many times the same refusal may repeat before the agent may stop and report]
+    add_your_own: [your own finishing items]
+    boswell_example: [.claude/hooks/stop-done-loop.rb]
+    rule_with_examples: examples/agent-hooks/cannot-stop-until-done/
+
+  - id: checks-at-commit-and-push
+    name: Checks at commit and push
+    column: git-hooks
+    chapter: git-hooks
+    keep_as_is: A git hook checks the staged files at commit, and everything being pushed at push, before anything leaves the machine.
+    set_for_your_repo: [which linters run]
+    add_your_own: [RuboCop, Herb, i18n-tasks, Prettier, your custom linter rules]
+    boswell_example: [.githooks/pre-commit, .githooks/pre-push]
+
+  - id: numbers-only-improve
+    name: Numbers that only improve
+    column: git-hooks
+    chapter: git-hooks
+    keep_as_is: Existing problems are recorded in a list, so only new problems fail. A limit, such as lines of test per line of code, can be lowered but never raised.
+    set_for_your_repo: [which numbers, their starting values]
+    add_your_own: [test coverage, known slow queries]
+    boswell_example: [.rubocop_todo.yml, .claude/build/ceilings.yml]
+    rule_with_examples: examples/git-hooks/numbers-only-improve/
+
+  - id: one-command-runs-every-check
+    name: One command runs every check
+    column: ci-and-pull-request
+    chapter: ci-and-pull-request
+    keep_as_is: The same command runs all checks on the agent's machine and in CI. CI posts the result as the first status.
+    set_for_your_repo: [which checks it includes]
+    add_your_own: [Brakeman, reek, any other tool]
+    boswell_example: [bin/ci, config/ci.rb, .github/workflows/ci.yml]
+
+  - id: review-by-second-agent
+    name: Review by a second agent
+    column: ci-and-pull-request
+    chapter: ci-and-pull-request
+    keep_as_is: In CI, a script confirms that every line of the acceptance checklist is ticked. Then a separate AI agent judges each line against the requirements and reviews the code against REVIEW.md. It posts the second status.
+    set_for_your_repo: [what REVIEW.md says blocks a merge]
+    add_your_own: [extra reviewers, such as a security review]
+    boswell_example: [.github/workflows/review.yml, REVIEW.md]
+
+  - id: merge-rules
+    name: Merge rules
+    column: ci-and-pull-request
+    chapter: ci-and-pull-request
+    keep_as_is: A pull request merges only when both statuses pass on its latest commit. Changes to rule files need the owner. Merging never deploys.
+    set_for_your_repo: [which files only the owner may merge, who merges]
+    add_your_own: [more required statuses, GitHub branch protection, CODEOWNERS]
+    boswell_example: [.claude/scripts/build-gh]
+
+  - id: weekly-cleanup
+    name: Weekly cleanup
+    column: ci-and-pull-request
+    chapter: weekly
+    keep_as_is: A scheduled job looks for slow or unreliable tests, dead code and numbers that drift. It opens one issue and a few small pull requests.
+    set_for_your_repo: [what it looks for, how often it runs]
+    add_your_own: [dependency updates, other cleanups]
+    boswell_example: [.github/workflows/health-sweep.yml, .github/workflows/debride.yml]
+
+# The boxes of the diagram. Each box has the same id in docs/grid.svg (as box-<id>)
+# and shows its label as its title there.
+boxes:
+  - id: session-starts
+    label: 1 · Session starts
+    column: agent-session
+    step: 1
+    concepts: [instructions-first]
+  - id: write-checklist
+    label: 2 · Write checklist
+    column: agent-session
+    step: 2
+    concepts: [acceptance-checklist-first]
+  - id: build
+    label: 3 · Build
+    column: agent-session
+    step: 3
+    concepts: [new-files-from-generators]
+  - id: check
+    label: 4 · Check
+    column: agent-session
+    step: 4
+    concepts: [agent-tests-own-work]
+  - id: commit
+    label: 5 · Commit
+    column: agent-session
+    step: 5
+    concepts: [acceptance-checklist-first]
+  - id: push-open-pr
+    label: 6 · Push, open PR
+    column: agent-session
+    step: 6
+    concepts: [acceptance-checklist-first]
+  - id: wait-for-checks
+    label: 7 · Wait for checks
+    column: agent-session
+    step: 7
+    concepts: [cannot-stop-until-done]
+  - id: merge
+    label: 8 · Merge
+    column: agent-session
+    step: 8
+    concepts: [merge-rules]
+
+  - id: hook-session-starts
+    label: Session starts
+    column: agent-hooks
+    step: 1
+    moment: session-starts
+    claude_code_event: SessionStart
+    concepts: [checks-at-commit-and-push]
+  - id: hook-before-file-edit
+    label: Before a file edit
+    column: agent-hooks
+    step: 2
+    moment: before-a-tool-runs
+    claude_code_event: PreToolUse
+    concepts: [acceptance-checklist-first]
+  - id: hook-before-tool-runs
+    label: Before a tool runs
+    column: agent-hooks
+    step: 3
+    moment: before-a-tool-runs
+    claude_code_event: PreToolUse
+    concepts: [refuse-unsafe-commands, new-files-from-generators]
+  - id: hook-tries-to-finish
+    label: Tries to finish
+    column: agent-hooks
+    step: 7
+    moment: agent-tries-to-finish
+    claude_code_event: Stop
+    concepts: [cannot-stop-until-done]
+
+  - id: git-pre-commit
+    label: pre-commit
+    column: git-hooks
+    step: 5
+    moment: at-commit
+    concepts: [checks-at-commit-and-push, numbers-only-improve]
+  - id: git-pre-push
+    label: pre-push
+    column: git-hooks
+    step: 6
+    moment: at-push
+    concepts: [checks-at-commit-and-push]
+
+  - id: ci-checks
+    label: "On push: checks"
+    column: ci-and-pull-request
+    step: 6
+    moment: on-pull-request-push
+    concepts: [one-command-runs-every-check, numbers-only-improve]
+  - id: ci-review
+    label: "On push: review"
+    column: ci-and-pull-request
+    step: 6
+    moment: on-pull-request-push
+    concepts: [review-by-second-agent]
+  - id: ci-results
+    label: Results on the PR
+    column: ci-and-pull-request
+    step: 7
+    moment: on-pull-request-push
+    concepts: [merge-rules]
+  - id: weekly
+    label: Every week, separately
+    column: ci-and-pull-request
+    step: weekly
+    moment: on-schedule
+    concepts: [weekly-cleanup]

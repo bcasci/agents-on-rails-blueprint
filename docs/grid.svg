@@ -1,0 +1,233 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 1330" width="760" height="1330" role="img" aria-labelledby="grid-title grid-desc" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13">
+  <title id="grid-title">Checks run at each moment of a change, and can stop the agent</title>
+  <desc id="grid-desc">A grid. Columns are the places where checks run: the agent session, agent hooks, git hooks, and CI with the pull request. Rows are the eight steps of one change, from the session start to the merge, with a weekly job at the bottom. grid.yml in the same repo holds the same content as data.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#6b7280"/>
+    </marker>
+  </defs>
+  <rect width="760" height="1330" fill="#ffffff"/>
+
+  <text x="34" y="30" font-size="16" font-weight="700" fill="#1f2328">Checks run at each moment of a change, and can stop the agent</text>
+  <text x="34" y="50" font-size="11.5" fill="#57606a">Columns: where a check runs. Rows: when, from task to merge. Tools named are examples.</text>
+
+  <g id="legend" font-size="11.5">
+    <text x="34" y="72" font-weight="600" fill="#c2185b">red: stops the agent</text>
+    <text x="166" y="72" fill="#57606a">e.g. = example tool</text>
+    <rect x="292" y="60" width="120" height="18" rx="6" fill="none" stroke="#8c959f" stroke-dasharray="3 3"/>
+    <text x="300" y="73" fill="#57606a">+ add your own</text>
+    <text x="430" y="72" font-weight="600" fill="#1a7f37">green: result posted on the PR</text>
+  </g>
+
+  <g id="connectors" fill="none" stroke="#8c959f" stroke-width="1.25">
+    <path d="M117 208V248" marker-end="url(#arrow)"/>
+    <path d="M117 332V346" marker-end="url(#arrow)"/>
+    <path d="M117 462V502" marker-end="url(#arrow)"/>
+    <path d="M117 634V648" marker-end="url(#arrow)"/>
+    <path d="M117 716V804" marker-end="url(#arrow)"/>
+    <path d="M117 872V1044" marker-end="url(#arrow)"/>
+    <path d="M117 1144V1184" marker-end="url(#arrow)"/>
+    <path d="M200 162H214" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+    <path d="M200 270H214" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+    <path d="M200 368H214" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+    <path d="M200 670H394" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+    <path d="M200 826H394" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+    <path d="M560 826H574" marker-end="url(#arrow)"/>
+    <path d="M200 1104H574" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+    <path d="M117 942H214" marker-end="url(#arrow)"/>
+    <path d="M34 1074H20V368H34" marker-end="url(#arrow)"/>
+    <path d="M34 532H20"/>
+  </g>
+  <circle cx="117" cy="942" r="4" fill="#8c959f"/>
+  <g id="connector-labels" font-size="11" fill="#57606a">
+    <text x="124" y="936">on finish</text>
+    <text x="554" y="797">push</text>
+    <text x="254" y="1098">waits for the results</text>
+    <text transform="translate(15 804) rotate(-90)" text-anchor="middle">fix and retry</text>
+  </g>
+
+  <!-- Column headers: id column-<id> in grid.yml columns -->
+  <g id="column-agent-session">
+    <rect x="34" y="84" width="166" height="40" rx="8" fill="#24292f"/>
+    <text x="46" y="101" font-weight="600" fill="#ffffff">Agent session</text>
+    <text x="46" y="117" font-size="11" fill="#d0d7de">e.g. Claude Code</text>
+  </g>
+  <g id="column-agent-hooks">
+    <rect x="214" y="84" width="166" height="40" rx="8" fill="#0f766e"/>
+    <text x="226" y="101" font-weight="600" fill="#ffffff">Agent hooks</text>
+    <text x="226" y="117" font-size="11" fill="#ccfbf1">e.g. .claude/hooks/</text>
+  </g>
+  <g id="column-git-hooks">
+    <rect x="394" y="84" width="166" height="40" rx="8" fill="#7c3aed"/>
+    <text x="406" y="101" font-weight="600" fill="#ffffff">git hooks</text>
+    <text x="406" y="117" font-size="11" fill="#ede9fe">e.g. .githooks/</text>
+  </g>
+  <g id="column-ci-and-pull-request">
+    <rect x="574" y="84" width="166" height="40" rx="8" fill="#1d6fd6"/>
+    <text x="586" y="101" font-weight="600" fill="#ffffff">CI and the PR</text>
+    <text x="586" y="117" font-size="11" fill="#dbeafe">e.g. GitHub Actions</text>
+  </g>
+
+  <!-- Boxes: id box-<id> in grid.yml boxes; the first text is the box label -->
+  <g id="box-session-starts" font-size="11.5" fill="#1f2328">
+    <rect x="34" y="140" width="166" height="68" rx="8" fill="#ffffff" stroke="#24292f" stroke-width="1.5"/>
+    <text x="46" y="162" font-size="13" font-weight="600">1 · Session starts</text>
+    <text x="46" y="180">handed an issue, a</text>
+    <text x="46" y="196">spec, or a prompt</text>
+  </g>
+  <g id="box-write-checklist" font-size="11.5" fill="#1f2328">
+    <rect x="34" y="248" width="166" height="84" rx="8" fill="#ffffff" stroke="#24292f" stroke-width="1.5"/>
+    <text x="46" y="270" font-size="13" font-weight="600">2 · Write checklist</text>
+    <text x="46" y="288">the acceptance</text>
+    <text x="46" y="304">checklist, before</text>
+    <text x="46" y="320" font-weight="600">any edit</text>
+  </g>
+  <g id="box-build" font-size="11.5" fill="#1f2328">
+    <rect x="34" y="346" width="166" height="116" rx="8" fill="#ffffff" stroke="#24292f" stroke-width="1.5"/>
+    <text x="46" y="368" font-size="13" font-weight="600">3 · Build</text>
+    <text x="46" y="386">one agent per task</text>
+    <text x="46" y="402">code and tests</text>
+    <text x="46" y="418">new files come from</text>
+    <text x="46" y="434">generators</text>
+    <text x="46" y="450" fill="#57606a">e.g. rails g templates</text>
+  </g>
+  <g id="box-check" font-size="11.5" fill="#1f2328">
+    <rect x="34" y="502" width="166" height="132" rx="8" fill="#ffffff" stroke="#24292f" stroke-width="1.5"/>
+    <text x="46" y="524" font-size="13" font-weight="600">4 · Check</text>
+    <text x="46" y="542">tests, a repeated-</text>
+    <text x="46" y="558">query check, mutation</text>
+    <text x="46" y="574" fill="#57606a">tests (e.g. Prosopite)</text>
+    <text x="46" y="590">a QA agent, review</text>
+    <text x="46" y="606">by REVIEW.md</text>
+    <text x="46" y="622" font-weight="600">failure: back to 3</text>
+  </g>
+  <g id="box-commit" font-size="11.5" fill="#1f2328">
+    <rect x="34" y="648" width="166" height="68" rx="8" fill="#ffffff" stroke="#24292f" stroke-width="1.5"/>
+    <text x="46" y="670" font-size="13" font-weight="600">5 · Commit</text>
+    <text x="46" y="688">checklist ticked,</text>
+    <text x="46" y="704">with proof</text>
+  </g>
+  <g id="box-push-open-pr" font-size="11.5" fill="#1f2328">
+    <rect x="34" y="804" width="166" height="68" rx="8" fill="#ffffff" stroke="#24292f" stroke-width="1.5"/>
+    <text x="46" y="826" font-size="13" font-weight="600">6 · Push, open PR</text>
+    <text x="46" y="844">PR body: checklist</text>
+    <text x="46" y="860">and QA results</text>
+  </g>
+  <g id="box-wait-for-checks" font-size="11.5" fill="#1f2328">
+    <rect x="34" y="1044" width="166" height="100" rx="8" fill="#ffffff" stroke="#24292f" stroke-width="1.5"/>
+    <text x="46" y="1066" font-size="13" font-weight="600">7 · Wait for checks</text>
+    <text x="46" y="1084">failed check: fix,</text>
+    <text x="46" y="1100">push again</text>
+    <text x="46" y="1116">finding: fix or</text>
+    <text x="46" y="1132">answer it</text>
+  </g>
+  <g id="box-merge" font-size="11.5" fill="#1f2328">
+    <rect x="34" y="1184" width="166" height="100" rx="8" fill="#ffffff" stroke="#24292f" stroke-width="1.5"/>
+    <text x="46" y="1206" font-size="13" font-weight="600">8 · Merge</text>
+    <text x="46" y="1224">both statuses pass</text>
+    <text x="46" y="1240">rule files: only the</text>
+    <text x="46" y="1256">owner merges</text>
+    <text x="46" y="1272" font-weight="600">a merge never deploys</text>
+  </g>
+
+  <g id="box-hook-session-starts" font-size="11.5" fill="#1f2328">
+    <rect x="214" y="140" width="166" height="96" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="226" y="162" font-size="13" font-weight="600">Session starts</text>
+    <text x="226" y="180">point git at its hooks</text>
+    <text x="226" y="196" fill="#57606a">Claude Code: SessionStart</text>
+    <rect x="226" y="204" width="142" height="20" rx="6" fill="none" stroke="#8c959f" stroke-dasharray="3 3"/>
+    <text x="234" y="218" fill="#57606a">+ your hook</text>
+  </g>
+  <g id="box-hook-before-file-edit" font-size="11.5" fill="#1f2328">
+    <rect x="214" y="248" width="166" height="84" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="226" y="270" font-size="13" font-weight="600">Before a file edit</text>
+    <text x="226" y="288" fill="#c2185b">no edit until the</text>
+    <text x="226" y="304" fill="#c2185b">checklist has a line</text>
+    <text x="226" y="320" fill="#57606a">Claude Code: PreToolUse</text>
+  </g>
+  <g id="box-hook-before-tool-runs" font-size="11.5" fill="#1f2328">
+    <rect x="214" y="346" width="166" height="160" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="226" y="368" font-size="13" font-weight="600">Before a tool runs</text>
+    <text x="226" y="386" fill="#57606a">it refuses:</text>
+    <text x="226" y="402" fill="#c2185b">a hand-made file a</text>
+    <text x="226" y="418" fill="#c2185b">generator must make</text>
+    <text x="226" y="434" fill="#c2185b">skipping git hooks</text>
+    <text x="226" y="450" fill="#c2185b">reading secret files</text>
+    <text x="226" y="466" fill="#57606a">Claude Code: PreToolUse</text>
+    <rect x="226" y="474" width="142" height="20" rx="6" fill="none" stroke="#8c959f" stroke-dasharray="3 3"/>
+    <text x="234" y="488" fill="#57606a">+ your hook</text>
+  </g>
+  <g id="box-hook-tries-to-finish" font-size="11.5" fill="#1f2328">
+    <rect x="214" y="846" width="166" height="208" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="226" y="868" font-size="13" font-weight="600">Tries to finish</text>
+    <text x="226" y="886" fill="#57606a">refuses to finish if:</text>
+    <text x="226" y="902" fill="#c2185b">uncommitted work</text>
+    <text x="226" y="918" fill="#c2185b">an unticked line</text>
+    <text x="226" y="934" fill="#c2185b">no PR, or not pushed</text>
+    <text x="226" y="950" fill="#c2185b">a failed status</text>
+    <text x="226" y="966">checks still running:</text>
+    <text x="226" y="982">it may wait for them</text>
+    <rect x="226" y="990" width="142" height="20" rx="6" fill="none" stroke="#8c959f" stroke-dasharray="3 3"/>
+    <text x="234" y="1004" fill="#57606a">+ your own items</text>
+    <text x="226" y="1026" font-weight="600">works until all pass</text>
+    <text x="226" y="1042" fill="#57606a">Claude Code: Stop</text>
+  </g>
+
+  <g id="box-git-pre-commit" font-size="11.5" fill="#1f2328">
+    <rect x="394" y="648" width="166" height="128" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5"/>
+    <text x="406" y="670" font-size="13" font-weight="600">pre-commit</text>
+    <text x="406" y="688">lint the staged files</text>
+    <text x="406" y="704" fill="#57606a">e.g. RuboCop, Herb</text>
+    <text x="406" y="720">your custom rules</text>
+    <text x="406" y="736" fill="#57606a">e.g. a permission rule</text>
+    <rect x="406" y="744" width="142" height="20" rx="6" fill="none" stroke="#8c959f" stroke-dasharray="3 3"/>
+    <text x="414" y="758" fill="#57606a">+ as many as needed</text>
+  </g>
+  <g id="box-git-pre-push" font-size="11.5" fill="#1f2328">
+    <rect x="394" y="804" width="166" height="96" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5"/>
+    <text x="406" y="826" font-size="13" font-weight="600">pre-push</text>
+    <text x="406" y="844">the same checks on</text>
+    <text x="406" y="860">the whole push range</text>
+    <rect x="406" y="868" width="142" height="20" rx="6" fill="none" stroke="#8c959f" stroke-dasharray="3 3"/>
+    <text x="414" y="882" fill="#57606a">+ your hook</text>
+  </g>
+
+  <g id="box-ci-checks" font-size="11.5" fill="#1f2328">
+    <rect x="574" y="804" width="166" height="100" rx="8" fill="#ffffff" stroke="#1d6fd6" stroke-width="1.5"/>
+    <text x="586" y="826" font-size="13" font-weight="600">On push: checks</text>
+    <text x="586" y="844">lint, security, tests,</text>
+    <text x="586" y="860">repo rules</text>
+    <text x="586" y="876" fill="#57606a">e.g. bin/ci, Brakeman</text>
+    <text x="586" y="892" font-weight="600" fill="#1a7f37">posts status 1</text>
+  </g>
+  <g id="box-ci-review" font-size="11.5" fill="#1f2328">
+    <rect x="574" y="916" width="166" height="116" rx="8" fill="#ffffff" stroke="#1d6fd6" stroke-width="1.5"/>
+    <text x="586" y="938" font-size="13" font-weight="600">On push: review</text>
+    <text x="586" y="956">script: lines ticked,</text>
+    <text x="586" y="972">an AI agent judges each</text>
+    <text x="586" y="988">line against the spec,</text>
+    <text x="586" y="1004">review by REVIEW.md</text>
+    <text x="586" y="1020" font-weight="600" fill="#1a7f37">posts status 2</text>
+  </g>
+  <g id="box-ci-results" font-size="11.5" fill="#1f2328">
+    <rect x="574" y="1044" width="166" height="112" rx="8" fill="#ffffff" stroke="#1d6fd6" stroke-width="1.5"/>
+    <text x="586" y="1066" font-size="13" font-weight="600">Results on the PR</text>
+    <text x="586" y="1084">status 1: checks</text>
+    <text x="586" y="1100">status 2: review</text>
+    <rect x="586" y="1108" width="142" height="20" rx="6" fill="none" stroke="#8c959f" stroke-dasharray="3 3"/>
+    <text x="594" y="1122" fill="#57606a">+ your workflow</text>
+    <text x="586" y="1144" font-weight="600" fill="#1a7f37">both pass to merge</text>
+  </g>
+
+  <g id="box-weekly" font-size="11.5" fill="#1f2328">
+    <rect x="214" y="1184" width="526" height="96" rx="8" fill="#ffffff" stroke="#b08900" stroke-width="1.5"/>
+    <text x="226" y="1206" font-size="13" font-weight="600">Every week, separately</text>
+    <text x="226" y="1224">a scheduled job finds slow or unreliable tests, dead code, drifting numbers</text>
+    <text x="226" y="1240">one issue and a few small cleanup PRs</text>
+    <rect x="226" y="1248" width="502" height="20" rx="6" fill="none" stroke="#8c959f" stroke-dasharray="3 3"/>
+    <text x="234" y="1262" fill="#57606a">+ your workflow</text>
+  </g>
+
+  <text x="34" y="1314" font-size="11" fill="#57606a">Agents on Rails blueprint · grid.yml holds the same content as data</text>
+  <text x="740" y="1314" font-size="11" fill="#57606a" text-anchor="end">Extracted from Boswell · Brandon Casci</text>
+</svg>

@@ -1,0 +1,70 @@
+# 01 · Principles
+
+Five ideas shape every part of the blueprint. They come from building Boswell, the Rails app the blueprint is extracted from, with AI agents doing most of the work. This chapter states each idea, the mistake it prevents, and a short example of how Boswell applies it.
+
+## 1. When the agent keeps forgetting a rule, turn the rule into a check
+
+Written instructions guide the agent, but only a check reliably stops a mistake. An agent reads the instruction files at the start of its work. Later, deep in a task, it can still forget a line it read. A check does not forget, because it runs every time.
+
+**The mistake it prevents.** Boswell's instructions said that some kinds of files, such as a new AI tool class, must be created with a generator, because the generator adds the base class, the translations and a test. Agents kept writing these files by hand and missing one of those parts. The instruction was there. The agent skipped it anyway.
+
+**How Boswell applies it.** A hook now refuses a hand-written file of those kinds, and names the generator. The list of kinds lives in a small configuration file, so adding a kind needs no code:
+
+```yaml
+# .claude/create-blocks.yml (excerpt)
+blocks:
+  - name: agent tool
+    paths:
+      - app/ai/tools/*.rb
+    generator: bin/rails generate boswell:ai_tool <name>
+    why: >-
+      A tool ships with its base class, its locale keys in every language and a test.
+```
+
+## 2. Run each check at the earliest moment that can detect the problem
+
+Refusing a bad file edit costs seconds. Finding the same problem in review costs a full round of fixing, committing and pushing. So each check sits at the first moment in the grid where the problem can be seen. A file that should come from a generator is refused before it is written. A linter error is refused at commit, before it leaves the machine. Only what needs the whole change, such as a review against the requirements, waits for the pull request.
+
+**The mistake it prevents.** When a problem is found only in CI, the agent has already committed and pushed. It waits minutes for the result, fixes the problem, and pushes again. Each extra round costs time and tokens, and a change can need several.
+
+## 3. When a check stops the agent, its message says exactly what to change
+
+A refusal that only says "no" leaves the agent to guess, and a guessing agent often tries a way around the check. A refusal that names the fix lets the agent correct itself without help from a person.
+
+**The mistake it prevents.** A refusal that names the rule but not the next step leaves the agent two choices: try another command that reaches the same result, or stop and ask a person. Neither is what the check wants.
+
+**How Boswell applies it.** The generator hook's refusal names the command to run and the reason:
+
+```text
+create-block: a new agent tool starts from its generator, not a hand-written file (app/ai/tools/lookup.rb).
+Run: bin/rails generate boswell:ai_tool <name>
+Why: A tool ships with its base class, its locale keys in every language and a test.
+Editing an existing file stays allowed. The blocked paths are in .claude/create-blocks.yml.
+```
+
+## 4. Use code for anything that can be counted, and a second agent only for judgment
+
+Some questions have exact answers. Is there uncommitted work? Is every line of the acceptance checklist ticked? Did both statuses pass? A short script answers these the same way every time, so a script decides them. Other questions need judgment: does this change deliver what the requirement asks? For those, a separate reviewing agent decides.
+
+The reviewing agent reads its rules from the main branch, not from the change it is reviewing. A pull request therefore cannot weaken the rules it is judged by.
+
+**The mistake it prevents.** An agent that judges its own work tends to judge in its own favor. It can report a change as finished while a line of the acceptance checklist is still open. A count by a script cannot be talked out of the answer.
+
+**How Boswell applies it.** In CI, a script counts the ticked lines of the acceptance checklist in the pull request description first. With an unticked line, the review fails without starting an AI model. Only then does the reviewing agent read the change, using the rules from the main branch.
+
+## 5. The agent cannot change or bypass the checks
+
+A check the agent can switch off is a suggestion. So the checks protect themselves. A hook refuses git commands that skip the git hooks. Changes to the rule files (the instruction files, REVIEW.md, the limits and the list of approved exceptions to linter rules) must be merged by the owner.
+
+**The mistake it prevents.** When a git hook fails, an agent can commit again with `--no-verify`, which tells git to skip its hooks. The commit then carries the very problem the hook found. The same goes for secrets: in one Boswell study, 7 of 19 attempts by agents to read the app's encrypted credentials went through a `bin/rails runner` command, which a rule on file reads alone would not have caught.
+
+**How Boswell applies it.** A hook that runs before every shell command refuses the skip, and says what to do instead:
+
+```text
+hook-skip-guard: agents may not skip the git hooks. Fix what the hook reports and run the
+command without the skip. Matched: git commit --no-verify
+```
+
+## What follows
+
+The next chapter, [The grid](02-the-grid.md), places these ideas on one diagram: where each check runs, and at which moment of a change.

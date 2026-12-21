@@ -1,0 +1,24 @@
+# Runs the blueprint's self-check on every pull request and every push to main.
+# It uses plain Ruby and no AI model. A pull request merges only when this passes.
+name: check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check-blueprint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+      - name: Test the self-check
+        run: ruby test/check_blueprint_test.rb
+      - name: Run the self-check
+        run: ruby bin/check-blueprint
