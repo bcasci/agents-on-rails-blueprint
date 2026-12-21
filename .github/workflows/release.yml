@@ -70,8 +70,8 @@ jobs:
           echo "::error::The check workflow did not pass on $GITHUB_SHA: $result"
           exit 1
 
-      # The example app is released first, because its README names the blueprint version it was built from.
-      - name: Check that the example app is ready for this version
+      # The example is released first, because its README names the blueprint version it was built from.
+      - name: Check that the example is ready for this version
         if: steps.version.outputs.release
         run: |
           gh api --silent "repos/$EXAMPLE/git/ref/tags/v$VERSION" || { echo "::error::Cannot read the tag v$VERSION of $EXAMPLE. Release the example first. This workflow can read it only while that repo is public."; exit 1; }

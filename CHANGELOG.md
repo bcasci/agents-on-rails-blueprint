@@ -1,6 +1,6 @@
 # Changelog
 
-Each version of the blueprint is a git tag and a GitHub release in this repo. The example app,
+Each version of the blueprint is a git tag and a GitHub release in this repo. The example,
 [agents-on-rails-example](https://github.com/bcasci/agents-on-rails-example), gets a tag with the same
 name, built from that version of the blueprint. A pull request adds its entry under Unreleased.
 

@@ -71,11 +71,11 @@ If you are an AI agent, start with [AGENTS.md](AGENTS.md). It sends you to one o
 | [CONTRIBUTING.md](CONTRIBUTING.md) | How to help |
 | [bin/check-blueprint](bin/check-blueprint) | The repo's self-check, which keeps the documents consistent; CI runs it on every pull request |
 
-## Versions and the example app
+## Versions and the example
 
 The blueprint is versioned with git tags. [CHANGELOG.md](CHANGELOG.md) lists what each version holds.
 
-[agents-on-rails-example](https://github.com/bcasci/agents-on-rails-example) is a new Rails app built from v0.1.0 of this blueprint, the First stage only. It shows one possible result, not a template.
+[agents-on-rails-example](https://github.com/bcasci/agents-on-rails-example) is an example. It shows what a new Rails repo can look like once the First stage of this blueprint, v0.1.0, has been applied to it. Your own repo will look different, with the standards and tools you choose.
 
 ## License
 
