@@ -129,7 +129,7 @@ The limit on test lines per code line is one number in one file. A CI step measu
 ceiling: 1.65
 ```
 
-Notice the two ways Boswell stops a list or a limit from moving the wrong way. A separate CI step fails a change that adds an entry for one of Boswell's own linter rules, unless the owner listed it in an approvals file. And the file of length limits is a rule file, so only the owner can merge a raise. The weekly cleanup (chapter 08 · The weekly cleanup) then picks entries off the list, one cop at a time, in small changes.
+Notice the two ways Boswell stops a list or a limit from moving the wrong way. A separate CI step fails a change that adds an entry for one of Boswell's own linter rules, unless the owner listed it in an approvals file. And the file of length limits is a rule file, so only the owner can merge a raise. The weekly cleanup (chapter [08 · The weekly cleanup](08-weekly.md)) then picks entries off the list, one cop at a time, in small changes.
 
 More excerpts are in [examples/git-hooks/numbers-only-improve/](../examples/git-hooks/numbers-only-improve/).
 
