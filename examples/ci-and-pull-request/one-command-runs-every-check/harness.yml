@@ -117,6 +117,8 @@ owner_files:
   - REVIEW.md
   - config/harness.yml
   - .github/review/**/*
+  - .github/workflows/ci.yml       # GitHub runs the pull request's own copy of these two, so a change
+  - .github/workflows/review.yml   # to one could make its own status pass
   - .claude/settings.json
   - .claude/hooks/**/*
   - .githooks/**/*

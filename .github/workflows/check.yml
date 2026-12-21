@@ -24,5 +24,7 @@ jobs:
         run: gem install activesupport -v '~> 8.1.0' --no-document
       - name: Test the starter checks runner and hooks
         run: ruby test/checks_runner_test.rb
+      - name: Test the starter review workflow
+        run: ruby test/review_workflow_test.rb
       - name: Run the self-check
         run: ruby bin/check-blueprint
