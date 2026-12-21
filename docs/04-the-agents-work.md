@@ -24,16 +24,17 @@ Writing the checklist first also makes the agent read the requirements before it
 - Each line names one result, in words a person can check. It is ticked only when the result is delivered, with proof beside it.
 - The checklist goes into the pull request description, so the checks that run later read the same list. Work is not finished while any line is unticked (see [the grid](02-the-grid.md#the-loop-that-keeps-the-agent-working)).
 
-The exact rule the hook applies, with example inputs and the expected decision for each, is in [examples/agent-hooks/acceptance-checklist-first/](../examples/agent-hooks/acceptance-checklist-first/).
+The exact rule the hook applies, with example inputs and the expected decision for each, is in [examples/agent-hooks/acceptance-checklist-first/](../examples/agent-hooks/acceptance-checklist-first/). The folder has a working starter of the hook, [pre-edit-acceptance-checklist.rb](../examples/agent-hooks/acceptance-checklist-first/pre-edit-acceptance-checklist.rb).
 
 ### Set for your repo
 
-- **Where the checklist is stored.** It needs a home the hook can find while the agent works, and a place in the pull request. Boswell keeps a working copy in a folder per branch under `tmp/`, ignored by git, and copies it into the pull request description between two marker comments. A file in the repo, or the description of a draft pull request opened early, also works. Pick a place that belongs to one branch, so two changes never share a list.
+- **Where the checklist is stored.** It needs a home the hook can find while the agent works, and a place in the pull request. Boswell keeps a working copy in a folder per branch under `tmp/`, ignored by git, and copies it into the pull request description between two marker comments. A file in the repo, or the description of a draft pull request opened early, also works. The starter hook uses `tmp/changes/<branch>/checklist.md`. Pick a place that belongs to one branch, so two changes never share a list.
+- **When a change is in progress.** The starter hook treats every branch except `main` and `master` as a change. Boswell's hook looks for a state file that its build command writes, so an edit outside a build is never refused.
 - **What counts as proof.** Decide what the agent must write beside a ticked line. Boswell asks for the test file and test name that show the result, or a command and its output, or the number of a case from manual testing (QA), where a person or a second agent tries the screens by hand and numbers each case. Name the kinds you accept in your instruction files, so the reviewing agent can hold the agent to them.
 
 ### Add your own
 
-- **Extra required lines.** Some repos want the same line on every checklist, such as "summary of the result written for the issue" or "manual testing notes attached". Add them when the checklist is created, so the agent cannot leave them out.
+- **Extra required lines.** Some repos want the same line on every checklist, such as "summary of the result written for the issue" or "manual testing notes attached". Add them when the checklist is created, or name them in the starter hook's `required_lines` method, which refuses edits until each one is on the list.
 - **Where the lines come from.** Boswell fills the first lines from the numbered acceptance criteria of the issue or written requirement, and lets the agent write its own lines only when the issue lists no criteria. If your issues have criteria in a fixed format, copy them the same way.
 
 ### In Boswell
@@ -76,7 +77,7 @@ A ticked checklist in a Boswell pull request looks like this:
 <!-- done:end -->
 ```
 
-The folder [examples/agent-hooks/acceptance-checklist-first/](../examples/agent-hooks/acceptance-checklist-first/) also has a template for the checklist, the hook's registration in Claude Code, and the short script Boswell uses to count ticked and unticked lines.
+The folder [examples/agent-hooks/acceptance-checklist-first/](../examples/agent-hooks/acceptance-checklist-first/) also has a template for the checklist, a [filled-in checklist](../examples/agent-hooks/acceptance-checklist-first/acceptance-checklist.example.md) for the change of chapter 09, the hook's registration in Claude Code, and the short script Boswell uses to count ticked and unticked lines.
 
 ## The agent tests its own work
 <!-- concept: agent-tests-own-work -->

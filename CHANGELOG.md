@@ -6,6 +6,8 @@ name, built from that version of the blueprint. A pull request adds its entry un
 
 ## [Unreleased]
 
+- A working starter of the hook that refuses file edits until the acceptance checklist has a line, `pre-edit-acceptance-checklist.rb`, and a filled-in checklist that shows what a good one looks like.
+- A working starter of the hook that sends the agent back while its work is unfinished, `stop-until-done.rb`. You write one method, `done?`; three real checks are in it as commented code.
 - A starter check that fails a test when a page runs the same database query once per row of a list, in `examples/agent-session/agent-tests-own-work/`. Chapter 09 shows the failure an agent sees.
 - Two new templates in `examples/agent-session/instructions-first/`: an AGENTS.md for one folder, and a skill. Chapter 03 says where Claude Code looks for each, checked against its documentation.
 - The review starter works without a credential: `review.yml` counts the acceptance checklist and posts the `review` status, which says that no agent reviewed the code. The reviewing agent stays in the file, commented out, with the steps to turn it on. Editing the description runs the count again. Pull requests from Dependabot pass without a checklist.
