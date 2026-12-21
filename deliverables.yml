@@ -124,7 +124,7 @@ deliverables:
       - examples/git-hooks/checks-at-commit-and-push/custom-linter-rules/.herb/rules/custom-no-literal-text.mjs
       - examples/git-hooks/checks-at-commit-and-push/custom-linter-rules/.herb.yml
       - test/custom_linter_rules_test.rb
-  - promise: A check for numbers that only improve, its rule and example inputs
+  - promise: A check for numbers that only improve, its rule and example inputs, and one real limit in the example repo
     paths:
       - examples/git-hooks/numbers-only-improve/RULE.md
       - examples/git-hooks/numbers-only-improve/cases.yml

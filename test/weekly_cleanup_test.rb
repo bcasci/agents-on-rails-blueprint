@@ -49,16 +49,6 @@ class WeeklyCleanupTest < Minitest::Test
     assert_empty findings
   end
 
-  def test_without_a_limit_no_test_is_run_and_nothing_is_found
-    harness "limits" => {}
-    tests({}) # a test run would fail with "timed no test"
-    output, status = run_script
-
-    assert status.success?, output
-    assert_empty findings
-    assert_includes output, "No limit named slow_test_seconds"
-  end
-
   def test_an_exception_hides_its_finding
     harness "exceptions" => [exception]
     run_script
@@ -190,7 +180,7 @@ class WeeklyCleanupTest < Minitest::Test
     FileUtils.chmod(0o755, path)
   end
 
-  def harness(sections = {}) = File.write(File.join(@repo, "config/harness.yml"), { "limits" => { "slow_test_seconds" => { "value" => 1.0, "better" => "lower" } }, "exceptions" => [] }.merge(sections).to_yaml)
+  def harness(sections = {}) = File.write(File.join(@repo, "config/harness.yml"), { "limits" => {}, "exceptions" => [] }.merge(sections).to_yaml)
 
   def exception = { "check" => "slow-test", "subject" => SLOW, "reason" => "It waits for a real clock." }
 
