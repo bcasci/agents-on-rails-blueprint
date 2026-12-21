@@ -1,0 +1,26 @@
+# .claude/create-blocks.yml (excerpt)
+# .claude/hooks/pre-edit-create-block.rb reads this file on each Write, Edit and MultiEdit. It refuses a new
+# file whose path, from the root of its repository, matches a glob of an entry, and shows the agent
+# the entry's generator and why. An edit or a rewrite of an existing file stays allowed, and so does
+# a generator run through Bash.
+#
+# To block a new kind of file, add an entry; to unblock it, remove the entry. No code changes.
+blocks:
+  - name: agent tool
+    paths:
+      - app/ai/tools/*.rb
+    generator: bin/rails generate boswell:ai_tool <name> [--acting]
+    why: >-
+      A tool ships with its base class, its locale keys in every language and a test. Then decide each
+      generator TODO marker it leaves (bin/generator-todo-check).
+
+  - name: test file
+    paths:
+      - test/models/**/*_test.rb
+      - test/controllers/**/*_test.rb
+      - test/policies/**/*_test.rb
+    generator: bin/rails generate boswell:test <name> --type=<model|form|command|query|helper|view_model|controller|policy>
+    why: >-
+      The file starts with a marker for each case choice: one it per branch the code takes, with the
+      value on each side of a comparison. If the class has a test file, edit that one instead. Then
+      decide each generator TODO marker it leaves (bin/generator-todo-check).

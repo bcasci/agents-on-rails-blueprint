@@ -40,7 +40,7 @@ If you are a person, read the chapters in order. Each one is short.
 2. [The grid](docs/02-the-grid.md): how to read the diagram, the plain name of each moment, and the concepts placed on it.
 3. Instructions the agent reads first (coming soon)
 4. [The agent's work and the acceptance checklist](docs/04-the-agents-work.md): the acceptance checklist the agent writes before any edit, and how it tests its own work before pushing.
-5. Agent hooks (coming soon)
+5. [Agent hooks](docs/05-agent-hooks.md): the hooks that refuse unsafe commands, require generators for chosen new files, and keep the agent working until the pull request is finished.
 6. Git hooks (coming soon)
 7. [CI and the pull request](docs/07-ci-and-pull-request.md): one command for every check, the review by a second agent, and the rules for merging.
 8. [The weekly cleanup](docs/08-weekly.md): the scheduled job that finds slow decay across the repo, and how the rules stay current.
