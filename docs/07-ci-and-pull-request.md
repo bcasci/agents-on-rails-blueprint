@@ -11,7 +11,7 @@ Nothing in this column depends on the coding tool. It works the same whichever a
 
 **When it acts:** On every push to a pull request · a CI workflow on `pull_request`. The agent also runs the same command on its own machine before it pushes.
 
-The repo has one command that runs every automated check: the linters, the security scans, the custom checks and the tests. The agent runs it on its own machine before it pushes. CI runs the very same command on every push and posts the result on the pull request as a status, a pass or fail mark tied to one commit.
+The repo has one list of every automated check, and one command that runs it: the linters, the security scans, the custom checks and the tests. The git hooks run the same list at commit and push (chapter [06](06-git-hooks.md#checks-at-commit-and-push)), each step that applies there. The agent runs the whole list on its own machine before it pushes. CI runs the very same command on every push and posts the result on the pull request as a status, a pass or fail mark tied to one commit.
 
 ### The mistake it prevents
 
@@ -21,20 +21,24 @@ A second mistake is a status that does not say what it covers. If each CI job po
 
 ### Keep as is
 
-- One command runs every check. In Rails 8.1 and later, new apps come with one: `bin/ci`, which reads its steps from `config/ci.rb`. Another command works as well, as long as it is the only list.
+- One list of checks, one command. Each check is a step with a name, a command, the moments it runs at (commit, push, CI) and, optionally, the kinds of files it checks. Rails 8.1 and later generate a `bin/ci` with its own list in `config/ci.rb`; the starter here replaces that list with `config/checks.yml`, so the git hooks can share it. Keep only one list.
+- Every step runs, even after one fails, so one run reports every problem, and the run fails at the end. A step that is slow or that later steps depend on can be marked to stop the run when it fails.
+- Each step's output goes to a file, one per step: the tool's own structured report in whatever format it supports (JSON, XML, SARIF and so on), or else everything it printed. The screen shows only pass or fail and the file's path, so the agent reads the exact findings without searching a long log.
+- The command exits 0 when every step passed, 1 when a step failed, and 2 when it was called wrongly or the list cannot be read.
 - The agent runs this command before it pushes, and CI runs the same command after it pushes. Nobody keeps a second list of checks in the workflow file.
 - CI posts one status for the whole command, with a fixed name, on the latest commit of the pull request. It posts "pending" when it starts and the final result when every part has ended.
 - A failure names the step that failed, so the agent knows what to fix without reading the whole log.
 
 ### Set for your repo
 
-- **Which checks it includes.** Start with what your repo already runs: the linter, the tests and a security scan. Add a step whenever you turn a repeated review comment into a check. Mark a step as advice only when it should print findings without failing, and say so in a comment beside it.
+- **Which checks it includes, and when each runs.** Start with what your repo already runs: the linter, the tests and a security scan. Add a step whenever you turn a repeated review comment into a check. Mark a step as advice only, with the tool's own option, when it should print findings without failing, and say so in a comment beside it.
+- **Which tools write a structured report.** For each tool, look up the option that writes its findings as data, and give it in the step's `output`.
 
 ### Add your own
 
 - **Brakeman.** A security scanner for Rails. It is one step in the command, like any other.
 - **reek.** A tool that points out design problems in Ruby code. Boswell runs it as advice only.
-- **Any other tool.** Each tool is one more line in `config/ci.rb`. CI picks it up with no change to the workflow file.
+- **Any other tool.** Each tool is one more step in `config/checks.yml`. CI and the git hooks pick it up with no change to the workflow file or the hooks.
 
 If the full run gets slow, split it into groups that CI runs side by side, as Boswell does. The command stays the same; it takes a group name as an option.
 
@@ -55,7 +59,7 @@ def lint_steps
 end
 ```
 
-Notice that the repo's own checks, such as the policy test check, sit beside the standard tools as ordinary steps. In CI, Boswell runs each group of steps as its own job, and a final job that waits for all of them posts the single status `boswell/all-ci-jobs`. The excerpts and a starter workflow are in [examples/ci-and-pull-request/one-command-runs-every-check/](../examples/ci-and-pull-request/one-command-runs-every-check/).
+Notice that the repo's own checks, such as the policy test check, sit beside the standard tools as ordinary steps. In CI, Boswell runs each group of steps as its own job, and a final job that waits for all of them posts the single status `boswell/all-ci-jobs`. The starter list `checks.yml`, the command that runs it (`checks`, with a one-line `bin/ci`), a starter workflow and the Boswell excerpt are in [examples/ci-and-pull-request/one-command-runs-every-check/](../examples/ci-and-pull-request/one-command-runs-every-check/).
 
 ## Review by a second agent
 <!-- concept: review-by-second-agent -->

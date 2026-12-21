@@ -4,6 +4,8 @@ Examples for the section [One command runs every check](../../../docs/07-ci-and-
 
 | File | What it is |
 | --- | --- |
-| [ci.rb](ci.rb) | A starter `config/ci.rb`: the list of checks that `bin/ci` runs. Rails 8.1 and later generate a file like it. |
+| [checks.yml](checks.yml) | A starter `config/checks.yml`: the one list of checks. Each step has a name, a command, the moments it runs at (commit, push, ci), the kinds of files it checks, an optional structured report, and an optional `fail_fast`. The comment at the top explains each key. |
+| [checks](checks) | A starter `bin/checks`, in plain Ruby with no gems: `bin/checks commit`, `push` or `ci` runs the steps for that moment, writes each step's output to `tmp/checks/`, and exits 0, 1 or 2. `test/checks_runner_test.rb`, at the root of this repo, proves it. |
+| [ci](ci) | A starter `bin/ci`: one line that runs `bin/checks ci`. |
 | [ci.yml](ci.yml) | A starter GitHub Actions workflow. It runs `bin/ci` on every push to a pull request and posts one status named `ci` on the latest commit. |
 | [boswell-ci-result.yml](boswell-ci-result.yml) | An excerpt from Boswell's workflow: the last job, which waits for every group of checks and then posts the single status. |

@@ -1,27 +1,5 @@
 #!/usr/bin/env bash
-# A starter pre-push hook. Save it as .githooks/pre-push next to pre-commit and make it executable.
-#
-# A rebase or a merge creates commits without running pre-commit, so this hook runs pre-commit's checks
-# again over everything the push sends. For each branch pushed, it judges the files changed since the
-# branch left main, which is the same range CI judges. It fixes nothing; the agent commits the fix.
-if ! git rev-parse --verify -q 'origin/main^{commit}' >/dev/null; then
-  echo "[pre-push] origin/main is missing. Run git fetch origin main, then push again."
-  exit 1
-fi
-INDEX="$(mktemp)"; trap 'rm -f "$INDEX"' EXIT
-FAILED=0
-
-# git passes one line per branch pushed: local ref, local commit, remote ref, remote commit.
-while read -r _ commit _ _; do
-  case "$commit" in *[!0]*) ;; *) continue ;; esac # all zeros: the branch is being deleted
-  if ! base="$(git merge-base origin/main "$commit")"; then
-    echo "[pre-push] $commit shares no history with origin/main, so it cannot be checked. Rebase it onto main."
-    FAILED=1
-    continue
-  fi
-  # Stage the pushed commit in a separate index, then run pre-commit against it. Every branch is
-  # checked, even after one fails, so one push reports every problem.
-  GIT_INDEX_FILE="$INDEX" git read-tree "$commit"
-  GIT_INDEX_FILE="$INDEX" LINT_BASE="$base" "$(dirname "$0")/pre-commit" </dev/null || FAILED=1
-done
-exit "$FAILED"
+# .githooks/pre-push: runs the `push` steps of config/checks.yml on every commit being pushed. A rebase
+# or a merge creates commits without running pre-commit, so the push checks them. git passes the
+# pushed branches on standard input, and bin/checks reads them.
+exec "$(git rev-parse --show-toplevel)/bin/checks" push

@@ -169,7 +169,7 @@ concepts:
     name: Checks at commit and push
     column: git-hooks
     chapter: git-hooks
-    keep_as_is: A git hook checks the staged files at commit, and everything being pushed at push, before anything leaves the machine.
+    keep_as_is: A one-line git hook runs the commit steps of the list on the staged files at commit, and the push steps on everything being pushed at push, before anything leaves the machine.
     set_for_your_repo: [which linters run]
     add_your_own: [RuboCop, Herb, i18n-tasks, Prettier, your custom linter rules]
     boswell_example: [.githooks/pre-commit, .githooks/pre-push]
@@ -188,7 +188,7 @@ concepts:
     name: One command runs every check
     column: ci-and-pull-request
     chapter: ci-and-pull-request
-    keep_as_is: The same command runs all checks on the agent's machine and in CI. CI posts the result as the first status.
+    keep_as_is: One list of checks, run by one command on the agent's machine, in the git hooks and in CI. Every step runs and each writes its output to a file. CI posts the result as the first status.
     set_for_your_repo: [which checks it includes]
     add_your_own: [Brakeman, reek, any other tool]
     boswell_example: [bin/ci, config/ci.rb, .github/workflows/ci.yml]
