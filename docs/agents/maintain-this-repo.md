@@ -86,16 +86,16 @@ CI runs all of them on every pull request, in `.github/workflows/check.yml`. Whe
 
 The file [VERSION](../../VERSION) holds the current version, such as `0.1.0`. On every push to `main`, the workflow `.github/workflows/release.yml` reads it. If that version has no git tag yet, the workflow creates the tag (`v0.1.0`) and the GitHub release. Never create a tag or a release by hand.
 
-This repo and [agents-on-rails-example](https://github.com/bcasci/agents-on-rails-example) always release the same version number, and the example goes first. Open the release pull requests when every issue in the milestone named after the version, such as `v0.2.0`, is closed.
+This repo and [agents-on-rails-example](https://github.com/bcasci/agents-on-rails-example) each release on their own. This repo goes first. The example follows once it matches the new version, and its release takes the same number. Neither workflow checks the other repo. Open the release pull request when every issue in the milestone named after the version, such as `v0.2.0`, is closed.
 
 1. Finish the list. In a pull request that the owner merges, remove each issue number from [deliverables.yml](../../deliverables.yml) after you confirm that the issue is closed and its result is there, and list the files that deliver it. Then read the whole list back to the owner, each promise with where to find it, and wait for the owner to agree. The self-check fails the release pull request while an issue number is left.
 2. Pick the number. While the version starts with 0, raise the middle number when a reader gets something new or must change something (`0.1.0` to `0.2.0`), and the last number when the release only has fixes (`0.1.0` to `0.1.1`).
-3. Release the example. Update it to match the blueprint, change the blueprint version its README names, and follow "Releases" in its `AGENTS.md`.
-4. Release this repo with a pull request that changes `VERSION` and, in [CHANGELOG.md](../../CHANGELOG.md), moves the entries under `## [Unreleased]` to a new heading such as `## [0.2.0] - 2027-01-15`. Those entries become the release notes, so use full web addresses for links there.
-5. After the merge, read the result of the `release` workflow and confirm that the release exists.
+3. Release this repo with a pull request that changes `VERSION` and, in [CHANGELOG.md](../../CHANGELOG.md), moves the entries under `## [Unreleased]` to a new heading such as `## [0.2.0] - 2027-01-15`. Those entries become the release notes, so use full web addresses for links there.
+4. After the merge, read the result of the `release` workflow and confirm that the release exists.
+5. Bring the example up to this version in its own repo, and follow "Releases" in its `AGENTS.md`.
 6. Start the next list. When the next version's scope is agreed, set `version:` in deliverables.yml to that version and add its promises. Keep the entries of the last release, so the self-check still notices when one of their files disappears.
 
-The workflow does nothing when the tag already exists. It creates no tag, and fails with the reason, unless all of these are true: `CHANGELOG.md` has entries for the version, the version's milestone has no open issues (a version without a milestone is fine), the `check` workflow passed on that commit, and the example has the same version's tag, a README that names this version, and a latest CI run on `main` that passed. After a failed run, fix what it reports. The next push to `main` tries again, or you can re-run the failed run.
+The workflow does nothing when the tag already exists. It creates no tag, and fails with the reason, unless all of these are true: `CHANGELOG.md` has entries for the version, the version's milestone has no open issues (a version without a milestone is fine), and the `check` workflow passed on that commit. That workflow runs the self-check, which includes the list of deliverables. After a failed run, fix what it reports. The next push to `main` tries again, or you can re-run the failed run.
 
 ## What never to do
 
