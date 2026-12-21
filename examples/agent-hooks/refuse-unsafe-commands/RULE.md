@@ -17,7 +17,9 @@ Refuse any command that could read, decrypt or edit a secret. For a Rails app, t
 - runs `credentials:show`, `credentials:edit` or `credentials:diff`;
 - reads `Rails.application.credentials` (for example through `bin/rails runner`);
 - names `config/master.key`, a `config/credentials/*.key` file, or the `RAILS_MASTER_KEY` variable;
-- touches the encrypted credentials file (`*.yml.enc`), unless the whole command is a single git command, such as `git add` or `git diff`, with no redirect to a file. Git may stage and commit the encrypted file, because it holds only encrypted text.
+- touches the encrypted credentials file (`*.yml.enc`), unless the whole command is a single git command that only stages, commits, moves or removes it (`git add`, `git commit`, `git mv`, `git rm`, `git status`), with no redirect to a file. Git may stage and commit the encrypted file, because it holds only encrypted text. Refuse `git diff`, `git show`, `git log -p` and other git commands that print a file's content: a new Rails app sets `diff=rails_credentials` in `.gitattributes`, and once a person runs `bin/rails credentials:diff --enroll`, these commands print the credentials decrypted.
+
+A *single git command* is one command whose first word is `git`, with nothing joined to it by `&&`, `;`, `|` or a newline.
 
 This check reads the whole command, quoted text included, because a secret is often read through a quoted snippet of Ruby.
 
@@ -37,7 +39,14 @@ These are allowed:
 - other options that start the same way, such as `git push --no-verbose` or `git commit -uno`;
 - `-n` in other git commands, such as `git log -n 3`.
 
-Before this check, blank out quoted text and the body of a heredoc, so that a commit message can mention a flag. Still check the script inside `bash -c '...'` or `sh -c "..."`, because it runs.
+Read each command the way the shell does. The shell removes quotes before git sees the words, so a quoted word is still an option: `git -c 'core.hooksPath=/dev/null' commit` and `git commit '--no-verify'` both skip the hooks. Text in quotes is safe only when it is the value of an option that takes one, such as the message after `-m` or `--message`; that is how a commit message can mention a flag. Do not blank out all quoted text: that is how a quoted `-c` setting slips through.
+
+Also check every script that runs:
+
+- the script inside `bash -c '...'` or `sh -c "..."`;
+- the body of a heredoc fed to a shell, such as `bash <<'SH'`.
+
+The body of a heredoc fed to a command that only reads text, such as `git commit -F - <<'MSG'`, is a message, not a script.
 
 Every other command is allowed.
 
@@ -45,7 +54,11 @@ Every other command is allowed.
 
 A refusal message says what was refused, why, and what to do instead, and quotes the part of the command that matched:
 
-- For a secret: "Agents may not read, decrypt or edit the Rails credentials. Ask the owner to change them. Matched: `<the matching text>`"
-- For a skip: "Agents may not skip the git hooks. Fix what the hook reports and run the command without the skip. Matched: `<the matching text>`"
+- For a secret: "secret-guard: agents may not read, decrypt or edit the Rails credentials or their keys. Ask the owner to change them. Matched: `<the matching text>`"
+- For a skip: "skip-guard: agents may not skip the git hooks. Run the command again without the skip, and fix what the git hook's own message names. Matched: `<the matching text>`"
 
-Word the messages for your repo, but keep the three parts.
+Word the messages for your repo, but keep the three parts, and keep the name of the check (`secret` or `skip`) in the message: the cases check for it.
+
+## When the hook cannot decide
+
+If the hook cannot read its input, or its own code fails, it refuses. In Claude Code an error that is not a refusal lets the command run, so a crash must never be the hook's answer.

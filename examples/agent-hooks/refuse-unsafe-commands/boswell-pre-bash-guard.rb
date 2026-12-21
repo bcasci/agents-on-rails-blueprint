@@ -1,4 +1,8 @@
 # .claude/hooks/pre-bash-guard.rb (excerpt: the patterns of the hook-skip check)
+# Read this for its shape, and build from RULE.md and cases.yml, not from this file. It fails three
+# cases: it blanks all quoted text, so a quoted `-c 'core.hooksPath=...'` or `"--no-verify"` slips
+# through, and it does not check a heredoc fed to a shell. Its `it` block parameter needs Ruby 3.4;
+# on older Ruby the hook crashes, and a crashed hook lets the command run.
 # Refused: --no-verify or a prefix of it as an option of git, not after -- or in git grep; commit -n,
 # also bundled (-an); a change of core.hooksPath (git -c, --config-env, GIT_CONFIG_KEY_<n> or
 # _PARAMETERS, git config set or unset). A read passes. Quoted text and a heredoc body are blanked

@@ -132,13 +132,13 @@ Without the last rule, merging is also releasing. An agent that may merge would 
 - Merge only when every required status is a pass on the latest commit of the pull request. Pending, failed, error and missing all refuse.
 - Read the statuses at the moment of the merge, and merge that exact commit. If a new commit arrived in between, the merge is refused.
 - The pull request is up to date with its base branch, so the checks ran against the code it will merge into.
-- A pull request that changes a rule file is marked for the owner, and no script or agent merges it. The rule files are the instruction files, REVIEW.md, the limits and the list of approved exceptions to linter rules.
+- A pull request that changes a rule file is marked for the owner, and no script or agent merges it. The rule files are the instruction files, REVIEW.md, the limits, the list of approved exceptions to linter rules, and the checks that act on the agent's own machine: the agent hooks with the coding tool's settings file (`.claude/`), and the git hooks (`.githooks/`).
 - The merge script enforces these rules for every caller, so no agent has to remember them.
 - Merging never deploys. Deploying is a separate command, run on the main branch, and only on a commit whose checks passed.
 
 ### Set for your repo
 
-- **Which files only the owner may merge.** List the files whose change would loosen a rule: your AGENTS.md files, REVIEW.md, any file of limits, and any list of approved exceptions. Match them by path. Check the old path of a renamed file too, so that renaming a rule file does not slip past the rule.
+- **Which files only the owner may merge.** List the files whose change would loosen a rule: your AGENTS.md files, REVIEW.md, any file of limits, any list of approved exceptions, the agent hooks and the coding tool's settings file, and the git hooks. Without the last two, an agent can delete the hook that refuses it. Boswell's own list, in the excerpt below, leaves the hooks out; its weekly cleanup refuses any change to `.claude/` instead. Match them by path. Check the old path of a renamed file too, so that renaming a rule file does not slip past the rule.
 - **Who merges.** Choose whether the agent merges a green pull request by itself, or stops at green and waits for a person. Boswell's agents merge their own green pull requests into feature branches, and wait for the owner's go-ahead to merge into main.
 
 ### Add your own
