@@ -1,10 +1,10 @@
 # 04 · The agent's work and the acceptance checklist
 
-This chapter covers the agent session column of the grid: the steps the agent takes from receiving a task to opening a pull request. It has two concepts. The first is the acceptance checklist, which the agent writes before it edits any code; a hook enforces it before a tool runs (Claude Code: PreToolUse). The second is the agent testing its own work at step 4, before it commits and pushes, so that the checks on the pull request rarely find anything new.
+This chapter covers the agent session column of the grid: the steps the agent takes from receiving a task to opening a pull request. It has three concepts. The first is the acceptance checklist, which the agent writes before it edits any code; a hook enforces it before a tool runs (Claude Code: PreToolUse). The second is a separate agent for each task of a large change, at step 3. The third is the agent testing its own work at step 4, before it commits and pushes, so that the checks on the pull request rarely find anything new.
 
-The checklist hook belongs to the first stage of the order in [chapter 10](10-getting-started.md#the-order-to-build-in); testing its own work, with a REVIEW.md, belongs to the next stage.
+The checklist hook belongs to the first stage of the order in [chapter 10](10-getting-started.md#the-order-to-build-in); testing its own work, with a REVIEW.md, belongs to the next stage. One agent per task belongs to the later stage.
 
-Together they give the agent a clear target and a way to confirm it reached that target. The later columns check the same work again, but each finds less when these two steps are done well.
+Together they give the agent a clear target, a small enough piece of work at a time, and a way to confirm it reached the target. The later columns check the same work again, but each finds less when these steps are done well.
 
 ## Acceptance checklist before any edit
 <!-- concept: acceptance-checklist-first -->
@@ -80,6 +80,54 @@ A ticked checklist in a Boswell pull request looks like this:
 ```
 
 The folder [examples/agent-hooks/acceptance-checklist-first/](../examples/agent-hooks/acceptance-checklist-first/) also has a template for the checklist, a [filled-in checklist](../examples/agent-hooks/acceptance-checklist-first/acceptance-checklist.example.md) from the real change that [chapter 09](09-one-change.md) follows, the hook's registration in Claude Code, and the short script Boswell uses to count ticked and unticked lines.
+
+## One agent per task
+<!-- concept: one-agent-per-task -->
+
+**When it acts:** Step 3 · Build · Claude Code: no event; the main agent starts each task's agent as a step of its work.
+
+When a change is large enough to have separate tasks, the main agent, the one the person gave the change to, does not write all of it itself. It splits the change into tasks and starts a separate agent for each one. That agent begins with a fresh context: it knows its task and the repo's instruction files, and nothing else of the conversation. It writes the code and the tests for its one task, commits, returns a short report and ends. A small change needs none of this; the main agent writes it.
+
+### The mistake it prevents
+
+An agent that builds a large change in one long session carries everything it read and tried for the first task into the last one. The details of the current task compete with old ones, a rule read at the start is easier to miss, and one task's unfinished idea leaks into another task's code. A separate agent starts each task with only what that task needs. The main agent reads short reports instead of every file and test run, so it can keep the whole change in view.
+
+### Keep as is
+
+- **The main agent owns the whole change.** It writes the acceptance checklist, splits the work, decides the order, answers questions, ticks the lines, runs the review, pushes and opens the pull request.
+- **Each task's agent is given everything it needs in its prompt**, because it cannot see the conversation: the task, the lines of the checklist it delivers, the files to start from, what earlier tasks already did, and what it may not touch.
+- **It does one task.** Something else it notices goes in its report, not in its commit.
+- **It returns a short report:** its commit, the checklist lines it delivered with their proof, the choices it made, its questions, and anything it could not do. It asks instead of guessing. The main agent answers, or asks the person, and starts it again.
+- **The same checks apply to it.** The git hooks run on its commits. In Claude Code, the hooks in `.claude/settings.json` that act before a tool runs (Claude Code: PreToolUse) also run for the agents that the main agent starts.
+
+### Set for your repo
+
+- **When to split.** Boswell splits only a change that has a written plan with a list of tasks. The main agent writes a small change itself.
+- **One after another, or side by side.** Start with one after another, in the same copy of the repo. Side by side is faster, but each agent then needs its own copy (a git worktree), and the main agent must merge the results. Only tasks that change different files suit it. In Claude Code, such a copy starts from the default branch unless a setting says otherwise, so it would miss the earlier tasks' commits.
+- **What the agent may use.** Give it only the tools the task needs. The starter can edit files and run commands, and its instructions tell it never to push or merge. You can also choose a smaller, cheaper model for it.
+
+### Add your own
+
+- **Agents for other kinds of task**, defined the same way: one that tests screens, one that only reads the code and answers a design question. Give an agent that only reads no tool that edits files.
+- **A written plan.** A file that lists the tasks, which task depends on which, and the files each one changes. A new session can then see what is left.
+
+### In Boswell
+
+In Boswell, the main agent of a planned change starts one `boswell-coder` agent for each code task. This is what its instructions say:
+
+```markdown
+<!-- .claude/skills/boswell-build/SKILL.md (excerpt, shortened) -->
+- `code`: one `boswell-coder` through the Agent tool. Its prompt names the spec, the plan, the task id,
+  the base, and says: build only this task, by `boswell-code-writer`, and commit with the trailer
+  `Task: T<n>`. A task alone runs in this checkout. Tasks side by side: commit first, then one Agent
+  call per task in one message, each with `isolation: "worktree"`. When all have returned, merge
+  each task's branch into the build branch in task order with `git merge --no-ff <branch>`, which keeps
+  its `Task:` commit. A merge conflict stops the build: report the files and the tasks to the caller.
+```
+
+A spec is Boswell's written requirement for a change, and a trailer is a line at the end of a commit message. Notice the trailer: it marks which task a commit finished, so a build that was interrupted skips the finished tasks when it starts again. The coder returns product and design questions to the main agent, which asks another agent: one for product questions, or one for design questions.
+
+The folder [examples/agent-session/one-agent-per-task/](../examples/agent-session/one-agent-per-task/) has a starter agent definition, `coder.md`, a template for the prompt the main agent gives it, and part of Boswell's own definition.
 
 ## The agent tests its own work
 <!-- concept: agent-tests-own-work -->

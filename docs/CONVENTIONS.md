@@ -14,7 +14,7 @@ The IDs in use:
 | Steps | `1` to `8`, and `weekly` |
 | Moments | `session-starts`, `before-a-tool-runs`, `agent-tries-to-finish`, `at-commit`, `at-push`, `on-pull-request-push`, `on-schedule` |
 | Chapters | `principles`, `the-grid`, `instructions`, `the-agents-work`, `agent-hooks`, `git-hooks`, `ci-and-pull-request`, `weekly`, `one-change`, `getting-started` |
-| Concepts | `instructions-first`, `acceptance-checklist-first`, `agent-tests-own-work`, `refuse-unsafe-commands`, `new-files-from-generators`, `cannot-stop-until-done`, `checks-at-commit-and-push`, `numbers-only-improve`, `one-command-runs-every-check`, `review-by-second-agent`, `merge-rules`, `weekly-cleanup` |
+| Concepts | `instructions-first`, `acceptance-checklist-first`, `one-agent-per-task`, `agent-tests-own-work`, `refuse-unsafe-commands`, `new-files-from-generators`, `cannot-stop-until-done`, `checks-at-commit-and-push`, `numbers-only-improve`, `one-command-runs-every-check`, `review-by-second-agent`, `merge-rules`, `weekly-cleanup` |
 | Boxes | the `boxes` list in grid.yml; in the SVG each is a group with `id="box-<id>"` |
 
 ## File paths

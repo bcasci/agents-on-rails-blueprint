@@ -34,10 +34,11 @@ Build these when you see the problem they solve, not before.
 
 - **More custom linter rules** ([06 · Git hooks](06-git-hooks.md#add-your-own)), one each time the agent repeats a mistake that a pattern in the code can show.
 - **New files come from generators** ([05 · Agent hooks](05-agent-hooks.md#new-files-come-from-generators)), for a kind of file the agent has written by hand and got wrong more than once. Start from the [generator library](../examples/agent-session/generator-library/).
-- **A check for repeated database queries** ([04 · The agent's work](04-the-agents-work.md#add-your-own-1)), once the app has pages that list records together with their related records. The [starter check](../examples/agent-session/agent-tests-own-work/README.md#turning-on-the-check-for-repeated-queries) fails a test when a query runs once per row.
-- **Mutation testing** ([04 · The agent's work](04-the-agents-work.md#add-your-own-1)), which makes small deliberate bugs in the code to see whether a test notices. Add it when bugs get through although the tests pass. It is slow, so run it only on the lines a change touched.
-- **Screen testing by an agent** ([04 · The agent's work](04-the-agents-work.md#add-your-own-1)), when changes pass every test and still look wrong or cannot be used at some screen size.
+- **A check for repeated database queries** ([04 · The agent's work](04-the-agents-work.md#add-your-own-2)), once the app has pages that list records together with their related records. The [starter check](../examples/agent-session/agent-tests-own-work/README.md#turning-on-the-check-for-repeated-queries) fails a test when a query runs once per row.
+- **Mutation testing** ([04 · The agent's work](04-the-agents-work.md#add-your-own-2)), which makes small deliberate bugs in the code to see whether a test notices. Add it when bugs get through although the tests pass. It is slow, so run it only on the lines a change touched.
+- **Screen testing by an agent** ([04 · The agent's work](04-the-agents-work.md#add-your-own-2)), when changes pass every test and still look wrong or cannot be used at some screen size.
 - **Numbers that only improve** ([06 · Git hooks](06-git-hooks.md#numbers-that-only-improve)), when you want to turn on a strict linter rule the code already breaks, or when a number such as test size starts to drift.
+- **One agent per task** ([04 · The agent's work](04-the-agents-work.md#one-agent-per-task)), when changes grow so large that one agent loses track of the details before it finishes.
 - **The weekly cleanup** ([08 · The weekly cleanup](08-weekly.md)), once the repo has enough agent-written code for slow decay to show.
 
 ### If your coding tool is not Claude Code

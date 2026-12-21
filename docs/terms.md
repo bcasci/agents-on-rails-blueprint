@@ -12,6 +12,7 @@ These are the words the blueprint uses, with the meaning it gives them. Every ch
 - **Issue**: a written task in the repo's tracker, such as a GitHub issue, that says what a change must deliver.
 - **Setup script**: the script a person runs once after cloning the repo, `bin/setup` in Rails.
 - **Agent**: an AI model working inside a coding tool, such as Claude Code, that reads, edits and runs code in a repo.
+- **Main agent**: the agent a person gave the change to. In a large change it starts a separate agent for each task, and owns everything around them: the acceptance checklist, the review, the push and the pull request.
 - **Coding tool**: the program the agent works in, such as Claude Code. Other tools include Codex, Cursor and Gemini CLI.
 - **Hook**: a small script that a tool runs automatically at a set moment. Agent hooks run inside the coding tool, for example before the agent edits a file. Git hooks run when git commits or pushes.
 - **Moment**: a point in the life of a change at which a check can run, such as "before a tool runs" or "at commit". The blueprint gives each moment a plain name, and names the matching Claude Code event beside it.

@@ -21,7 +21,7 @@ Each row is a step in the life of one change. The agent session column lists the
 
 1. **Session starts.** The agent receives the task: an issue, a written requirement, or a prompt.
 2. **Write the acceptance checklist.** Before editing any code, the agent writes the list of results the change must deliver.
-3. **Build.** The agent writes the code and its tests. New files of chosen kinds come from generators.
+3. **Build.** The agent writes the code and its tests. For a large change, it starts one agent per task. New files of chosen kinds come from generators.
 4. **Check.** The agent runs the tests of what it changed, and the same code review the pull request will get. A failure sends it back to step 3. Just before the push (step 6), it runs the review again on the final commit. The full CI run, every check in the list, runs in CI after the push (step 7).
 5. **Commit.** Each delivered line of the checklist is ticked, with proof.
 6. **Push and open a pull request.** The pull request description carries the acceptance checklist.
@@ -80,6 +80,7 @@ Each box holds one or more concepts. A concept is one idea of the blueprint, wit
 | --- | --- | --- |
 | Instructions the agent reads first | Agent session: 1 · Session starts | [03 · Instructions](03-instructions.md) |
 | Acceptance checklist before any edit | Agent hooks: Before a file edit | [04 · The agent's work](04-the-agents-work.md) |
+| One agent per task | Agent session: 3 · Build | [04 · The agent's work](04-the-agents-work.md) |
 | The agent tests its own work | Agent session: 4 · Check | [04 · The agent's work](04-the-agents-work.md) |
 | Refusing unsafe commands | Agent hooks: Before a tool runs | [05 · Agent hooks](05-agent-hooks.md) |
 | New files come from generators | Agent hooks: Before a tool runs | [05 · Agent hooks](05-agent-hooks.md) |
