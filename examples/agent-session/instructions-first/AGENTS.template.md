@@ -31,6 +31,6 @@ Stack: [FILL: Rails version, database, front end, and the main gems an agent wil
 
 ## Merging
 
-- A pull request merges only when [FILL: the names of the required statuses] pass on its latest commit.
-- A change to [FILL: the rule files: this file, REVIEW.md, the limits, the approved exceptions] merges only by the owner.
+- A pull request merges only when [FILL: each required status, by name: `ci` alone at first, `ci` and `review` once the review runs in CI] passes on its latest commit.
+- A change to [FILL: the rule files: this file, REVIEW.md, the limits, the approved exceptions, the agent hooks with their settings, the git hooks] merges only by the owner.
 - A merge never deploys. [FILL: the deploy command and who runs it.]
