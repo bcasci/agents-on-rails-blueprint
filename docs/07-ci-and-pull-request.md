@@ -48,6 +48,7 @@ A second mistake is a status that does not say what it covers. If each CI job po
 ### Add your own
 
 - **Brakeman.** A security scanner for Rails. It is one step in the command, like any other.
+- **A check of approved exceptions.** It fails when code turns off one of your custom linter rules without the owner's approval, and when an approval is past its end date. Chapter [06](06-git-hooks.md#add-your-own) describes it. It runs only in CI: in the commit hook, one exception past its date would stop every commit until the owner renews it.
 - **reek.** A tool that points out design problems in Ruby code. Boswell runs it as advice only.
 - **Any other tool.** Each tool is one more step in the `checks` section of `config/harness.yml`. Its own settings stay in its own file, such as `.rubocop.yml`. CI and the git hooks pick it up with no change to the workflow file or the hooks.
 

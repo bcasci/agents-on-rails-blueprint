@@ -142,6 +142,8 @@ The starter `checks` runner, `harness.yml` and `ci.rb` in `examples/ci-and-pull-
 
 The rules in `examples/git-hooks/checks-at-commit-and-push/custom-linter-rules/` are working code too. Each file sits at the path it has in a Rails repo. `test/custom_linter_rules_test.rb` runs the tests that ship with them, then runs RuboCop, StandardRB and Herb on code that breaks each rule. It needs the rubocop and standard gems, and Node. The example repo has the same rules: when you change one here, change it there.
 
+The starter `check-exceptions`, beside that folder, reads the comments that turn these rules off. `test/check_exceptions_test.rb` runs it in a throwaway repo with the rules, and needs the same gems and Node.
+
 ## Tests of the starter agent hooks and the generator library
 
 These are working code too:
