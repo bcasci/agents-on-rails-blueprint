@@ -105,7 +105,7 @@ A generator fixes the parts that never change, but some decisions still belong t
 
 ### Keep as is
 
-- A list in a configuration file names each kind of file: its name, the path patterns it covers, the generator to run, and why the generator matters. Adding or removing a kind needs no code change.
+- A list names each kind of file: its name, the path patterns it covers, the generator to run, and why the generator matters. In the blueprint the list is the `generators` section of `config/harness.yml`; Boswell keeps it in its own file, shown below. Adding or removing a kind needs no code change.
 - Before a file is written, the hook refuses a **new** file whose path matches a pattern, and the refusal shows the generator and the reason. An existing file passes.
 - The generator runs as a shell command, so the hook on file writes never sees it, and the generator's own output is never refused.
 - If the hook cannot read its list, it refuses every new file in the repo and says why. A broken list must not silently allow everything.

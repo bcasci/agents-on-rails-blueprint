@@ -1,7 +1,8 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
-# bin/checks: a starter. It runs the steps listed in config/checks.yml. Needs only Ruby, no gems.
+# bin/checks: a starter. It runs the steps in the `checks` section of config/harness.yml. Needs only Ruby,
+# no gems.
 #
 #   bin/checks commit   the steps for `commit`, on the staged files. The pre-commit hook runs this.
 #   bin/checks push     the steps for `push`, on the commits being pushed. The pre-push hook runs this.
@@ -12,8 +13,9 @@
 # Every step that applies runs, so one run reports every problem. A failed step marked `fail_fast`
 # stops the run. Each step writes its output to tmp/checks/; the screen shows pass or fail and the file.
 #
-# Exit: 0 every step passed or was skipped; 1 a step failed; 2 the command or config/checks.yml is wrong.
+# Exit: 0 every step passed or was skipped; 1 a step failed; 2 the command or the `checks` section is wrong.
 
+require "date"
 require "fileutils"
 require "open3"
 require "shellwords"
@@ -29,10 +31,11 @@ NEXT_STEP = {
 
 # Commit and push read the list from the commit being checked, not from the working folder.
 MISSING_LIST = {
-  "commit" => "config/checks.yml is not in this commit. Stage it with the commit (git add config/checks.yml), " \
-              "then commit again. Commit the list before you turn the hooks on.",
-  "push" => "config/checks.yml is not in a commit being pushed. Commit it, then push again.",
-  "ci" => "config/checks.yml is missing. Add the list of checks there; the starter shows the shape."
+  "commit" => "config/harness.yml is not in this commit. Stage it with the commit (git add config/harness.yml), " \
+              "then commit again. Commit it before you turn the hooks on.",
+  "push" => "config/harness.yml is not in a commit being pushed. Commit it, then push again.",
+  "ci" => "config/harness.yml is missing. Add it, with the list of checks in its `checks` section; the starter " \
+          "shows the shape."
 }.freeze
 
 def usage(message)
@@ -114,13 +117,16 @@ def check_step(step)
 end
 
 def load_steps(dir, mode)
-  path = File.join(dir, "config/checks.yml")
+  path = File.join(dir, "config/harness.yml")
   usage(MISSING_LIST.fetch(mode)) unless File.exist?(path)
-  steps = YAML.safe_load_file(path).fetch("steps")
+  # The other sections hold dates (an exception's `until`), so YAML may read a Date.
+  harness = YAML.safe_load_file(path, permitted_classes: [Date])
+  steps = harness["checks"] if harness.is_a?(Hash)
+  usage("config/harness.yml needs a `checks` section: a list of steps") unless steps.is_a?(Array)
   steps.each { |step| check_step(step) }
   steps.select { |step| step["when"].include?(mode) }
 rescue Psych::Exception, KeyError, NoMethodError => e
-  usage("config/checks.yml cannot be read: #{e.message}")
+  usage("config/harness.yml cannot be read: #{e.message}")
 end
 
 def run_step(step, dir, files, out_dir, env)

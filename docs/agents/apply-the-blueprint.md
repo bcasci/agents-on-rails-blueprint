@@ -30,7 +30,7 @@ The blueprint describes a design, not a package. You will build each part in the
 - Claude Code runs the agent hooks you add only after the person trusts the repo's folder. When you finish, tell the person to open the repo in Claude Code once and accept the trust prompt.
 - Every refusal message you write says what is wrong and what to do instead, in one or two sentences.
 - Use the repo's coding tool for agent hooks. grid.yml names the Claude Code event for each moment (`claude_code_event`). For another coding tool, find its matching event in that tool's own documentation. If it has none, run the same check in a git hook instead, and say so in your plan.
-- The rule files belong to the person who owns the repo: the instruction files, REVIEW.md, the limits, the list of approved exceptions to linter rules, and the agent hooks (with the coding tool's settings file) and git hooks you add. Propose changes to them; do not merge them yourself.
+- The rule files belong to the person who owns the repo: the instruction files, REVIEW.md, `config/harness.yml` (the checks, the limits and the approved exceptions), and the agent hooks (with the coding tool's settings file) and git hooks you add. Put the settings of the blueprint's concepts in `config/harness.yml`, one section per concept, and leave each tool's own settings file where the tool expects it. Propose changes to them; do not merge them yourself.
 - Do not add a check that can be skipped by the agent. A hook that refuses commands that skip git hooks is one of the first parts to build. It stops a skip through a shell command. An agent could still edit a hook file itself; the merge rules of the Next stage stop that, because the hooks are rule files. Say so in your plan.
 
 ## Where each part is

@@ -1,4 +1,4 @@
 #!/usr/bin/env bash
-# .githooks/pre-commit: runs the `commit` steps of config/checks.yml on the staged files.
+# .githooks/pre-commit: runs the `commit` steps of config/harness.yml on the staged files.
 # Turn it on with setup.sh. The steps and the runner are in examples/ci-and-pull-request/one-command-runs-every-check/.
 exec "$(git rev-parse --show-toplevel)/bin/checks" commit

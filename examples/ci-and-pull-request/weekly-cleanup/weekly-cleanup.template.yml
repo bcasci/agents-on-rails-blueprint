@@ -31,7 +31,7 @@ jobs:
 
       # Step 1: measure with code. Write findings.json (one entry per finding: what measured it,
       # the file or test, and a detail), and keep this week's numbers for next week's comparison.
-      # Leave out findings that have an exception whose end date has not passed.
+      # Leave out findings that have an exception whose end date has not passed (the exceptions section of config/harness.yml).
       # Open or update one issue with the findings; close it on a clean week.
       - name: Measure
         id: measure
