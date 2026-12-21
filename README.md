@@ -43,7 +43,7 @@ If you are a person, read the chapters in order. Each one is short.
 5. Agent hooks (coming soon)
 6. Git hooks (coming soon)
 7. CI and the pull request (coming soon)
-8. The weekly cleanup (coming soon)
+8. [The weekly cleanup](docs/08-weekly.md): the scheduled job that finds slow decay across the repo, and how the rules stay current.
 9. One change from start to merge (coming soon)
 10. Getting started (coming soon)
 
