@@ -128,3 +128,7 @@ Every case needs a `name`, an `input` and an `expected`. The self-check parses e
 - every term on the terms list has a definition, and no word from the "do not use" list appears outside a code block;
 - every relative link in a Markdown file points to a file that exists;
 - every `cases.yml` parses and gives each case a name, an input and an expected result; a written chapter's rule folder exists and has both files.
+
+## Tests of the starter git hooks
+
+The starter hooks in `examples/git-hooks/checks-at-commit-and-push/` are working code. `test/git_hooks_starter_test.rb` commits and pushes in a throwaway repo to prove them, and CI runs it. When you change a starter hook, run `ruby test/git_hooks_starter_test.rb`.

@@ -21,6 +21,7 @@ A commit hook alone has a gap. Some git commands create commits without running 
 
 - **A commit hook checks what is being committed.** It runs on the staged files only, meaning the changes the agent has marked with `git add` for this commit. That keeps it fast enough to run on every commit. It reads a copy of the staged content, not the files on disk, so an edit that is not part of the commit cannot make it pass or fail.
 - **A push hook checks everything being pushed.** For each branch pushed, it runs the same checks over all files changed since the branch left the main branch. This is the same range CI looks at.
+- **One block per linter, and every block runs.** The commit hook is a list of blocks, one per linter. Each block first asks whether any file of its kind is staged, such as Ruby files for RuboCop or ERB templates for the ERB linter, and skips only itself when none is. A block that fails records the failure, and the blocks after it still run, so one commit reports every problem. The hook exits once, at the end. A hook that stops early, for example with `exit 0` when no Ruby file is staged, silently skips every linter below that line.
 - **The hooks are part of the repo.** They live in a folder in the repo, such as `.githooks/`, so they are reviewed and versioned like any other code.
 - **The hooks are turned on everywhere the agent works.** git does not install hooks when a repo is cloned. Each copy must run `git config core.hooksPath .githooks` once. The setup script runs it for people, and an agent hook runs it each time a session starts (Claude Code: SessionStart), so every agent session has the hooks, even in a fresh copy. This is the "Session starts" box of the agent hooks column.
 - **The agent cannot skip them.** git lets anyone skip its hooks with `--no-verify`. An agent hook refuses that command, and any command that changes where git looks for hooks. Chapter [05 · Agent hooks](05-agent-hooks.md) describes it.
@@ -32,7 +33,7 @@ A commit hook alone has a gap. Some git commands create commits without running 
 
 ### Add your own
 
-Each of these runs at the same moment, as one more block in the commit hook. The push hook needs no change, because it runs the commit hook.
+Each of these runs at the same moment, as one more block in the commit hook, with its own test for the kinds of files it checks. The push hook needs no change, because it runs the commit hook.
 
 - **RuboCop**, the usual Ruby linter, on staged Ruby files.
 - **Herb**, a linter for the HTML in ERB templates, on staged `.erb` files.
@@ -68,7 +69,7 @@ done
 
 Notice that the push hook has no linters of its own. The commit hook is the one list of what runs, so a linter added there is checked at both moments. Boswell's commit hook runs RuboCop, Herb, i18n-tasks and Prettier, and lints the written requirements (specs) that the agent writes in Markdown. It copies the staged files to a temporary folder first, so the linters never see an unstaged edit.
 
-The folder [examples/git-hooks/checks-at-commit-and-push/](../examples/git-hooks/checks-at-commit-and-push/) has a starter commit hook and push hook to copy, the setup line in the three places it belongs, how to load your own linter rules, and the Boswell files these come from.
+The folder [examples/git-hooks/checks-at-commit-and-push/](../examples/git-hooks/checks-at-commit-and-push/) has a starter commit hook and push hook to copy, written as a skeleton with the RuboCop block filled in and an empty ERB block to complete, the setup line in the three places it belongs, how to load your own linter rules, and the Boswell files these come from.
 
 ## Numbers that only improve
 <!-- concept: numbers-only-improve -->
