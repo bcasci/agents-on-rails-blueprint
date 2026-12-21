@@ -19,6 +19,8 @@ Refuse any command that could read, decrypt or edit a secret. For a Rails app, t
 - names `config/master.key`, a `config/credentials/*.key` file, or the `RAILS_MASTER_KEY` variable;
 - touches the encrypted credentials file (`*.yml.enc`), unless the whole command is a single git command that only stages, commits, moves or removes it (`git add`, `git commit`, `git mv`, `git rm`, `git status`), with no redirect to a file. Git may stage and commit the encrypted file, because it holds only encrypted text. Refuse `git diff`, `git show`, `git log -p` and other git commands that print a file's content: a new Rails app sets `diff=rails_credentials` in `.gitattributes`, and once a person runs `bin/rails credentials:diff --enroll`, these commands print the credentials decrypted.
 
+Do not enroll the credentials diff driver for an agent's checkout. Once it is enrolled, `git log -p` or `git show` with no path also print the credentials, and no check on the command's text can tell.
+
 A *single git command* is one command whose first word is `git`, with nothing joined to it by `&&`, `;`, `|` or a newline.
 
 This check reads the whole command, quoted text included, because a secret is often read through a quoted snippet of Ruby.
@@ -34,7 +36,7 @@ Refuse any git command that skips the git hooks:
 These are allowed:
 
 - reading the setting, such as `git config core.hooksPath` or `git config get core.hooksPath`;
-- setting it to the repo's own hooks folder, such as `git config core.hooksPath .githooks`;
+- setting it to the repo's own hooks folder, written `.githooks` or `./.githooks`, through `git config` or `git -c`, such as `git config core.hooksPath .githooks`;
 - a flag after `--`, which git reads as a file name, and a flag that `git grep` or `git log --grep` searches for;
 - other options that start the same way, such as `git push --no-verbose` or `git commit -uno`;
 - `-n` in other git commands, such as `git log -n 3`.
