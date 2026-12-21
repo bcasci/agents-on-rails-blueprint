@@ -16,12 +16,15 @@ Refuse any command that could read, decrypt or edit a secret. For a Rails app, t
 
 - runs `credentials:show`, `credentials:edit` or `credentials:diff`;
 - reads `Rails.application.credentials` (for example through `bin/rails runner`);
-- names `config/master.key`, a `config/credentials/*.key` file, or the `RAILS_MASTER_KEY` variable;
+- names `config/master.key`, any other key file under `config/`, also through a wildcard such as `config/*.key`, or the `RAILS_MASTER_KEY` variable;
+- runs `kamal secrets`, or names `.kamal/secrets`, the file where Kamal, Rails' deploy tool, reads the key;
 - touches the encrypted credentials file (`*.yml.enc`), unless the whole command is a single git command that only stages, commits, moves or removes it (`git add`, `git commit`, `git mv`, `git rm`, `git status`), with no redirect to a file. Git may stage and commit the encrypted file, because it holds only encrypted text. Refuse `git diff`, `git show`, `git log -p` and other git commands that print a file's content: a new Rails app sets `diff=rails_credentials` in `.gitattributes`, and once a person runs `bin/rails credentials:diff --enroll`, these commands print the credentials decrypted.
 
 Do not enroll the credentials diff driver for an agent's checkout. Once it is enrolled, `git log -p` or `git show` with no path also print the credentials, and no check on the command's text can tell.
 
 A *single git command* is one command whose first word is `git`, with nothing joined to it by `&&`, `;`, `|` or a newline.
+
+This list cannot catch every way to read a file: `grep -r . config` names no key. The sure protection is to keep the keys off the agent's machine.
 
 This check reads the whole command, quoted text included, because a secret is often read through a quoted snippet of Ruby.
 
