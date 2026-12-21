@@ -103,6 +103,10 @@ class Check
       end
       %w[set_for_your_repo add_your_own boswell_example].each do |key|
         problem(where, "needs a non-empty #{key} list") unless concept[key].is_a?(Array) && concept[key].any?
+        # Without quotes, YAML splits "extra reviewers, such as a security review" into two items.
+        Array(concept[key]).grep(/\Asuch as\b/).each do |item|
+          problem(where, "#{key} has an item split at a comma, #{item.inspect}: put the whole item in quotes")
+        end
       end
       problem(where, "names an unknown column #{concept["column"]}") unless column_ids.include?(concept["column"])
       problem(where, "names an unknown chapter #{concept["chapter"]}") unless chapter_ids.include?(concept["chapter"])
