@@ -2,8 +2,11 @@
   "permissions": {
     "deny": [
       "Read(./.env*)",
+      "Read(./config/credentials.yml.enc)",
       "Read(./config/credentials/**)",
       "Read(./config/master.key)",
+      "Edit(./.env*)",
+      "Edit(./config/credentials.yml.enc)",
       "Edit(./config/credentials/**)",
       "Edit(./config/master.key)"
     ]
@@ -15,7 +18,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/pre-bash-guard.rb"
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/pre-bash-guard.rb"
           }
         ]
       }
