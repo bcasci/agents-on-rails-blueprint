@@ -118,7 +118,7 @@ A generator fixes the parts that never change, but some decisions still belong t
 
 ### Add your own
 
-- **Your own generators.** Each one is a new entry in the list and a new generator; the hook does not change. A generator for custom linter rules is a good example: every rule needs its code, its test and its settings, and one is easy to forget. Rails' built-in generators can be listed too, for kinds of files where they already produce the right shape.
+- **Your own generators.** Each one is a new entry in the list and a new generator; the hook does not change. Rails' built-in generators can be listed too, for kinds of files where they already produce the right shape.
 
 ### In Boswell
 
@@ -146,7 +146,7 @@ Why: The file starts with a marker for each case choice ...
 Editing an existing file stays allowed. The blocked paths are in .claude/create-blocks.yml.
 ```
 
-The folder [examples/agent-hooks/new-files-from-generators/](../examples/agent-hooks/new-files-from-generators/) has a working hook, the settings entry, and excerpts of Boswell's hook, list, template and marker check. The folder [examples/agent-session/generator-library/](../examples/agent-session/generator-library/) has working generators for a model, a test file and a custom linter rule, the base class that looks up the rules they cite, and the marker check.
+The folder [examples/agent-hooks/new-files-from-generators/](../examples/agent-hooks/new-files-from-generators/) has a working hook, the settings entry, and excerpts of Boswell's hook, list, template and marker check. The folder [examples/agent-session/generator-library/](../examples/agent-session/generator-library/) has working generators for a model and its test file, the base class that looks up the rules they cite, and the marker check.
 
 ## The agent cannot stop until done
 <!-- concept: cannot-stop-until-done -->

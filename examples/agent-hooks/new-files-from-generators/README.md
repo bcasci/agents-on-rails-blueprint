@@ -6,7 +6,7 @@ Working code to copy:
 
 - [pre-write-generators.rb](pre-write-generators.rb): the hook. It reads the `generators` section of `config/harness.yml` and refuses a new file of a listed kind, with the generator to run and why.
 - [settings.json](settings.json): how Claude Code registers the hook for the tools that write files.
-- [The generator library](../../agent-session/generator-library/): generators for a model, a test file and a custom linter rule, and the check that fails while a mark remains.
+- [The generator library](../../agent-session/generator-library/): generators for a model and its test file, and the check that fails while a mark remains.
 
 How Boswell does it:
 

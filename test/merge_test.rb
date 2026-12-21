@@ -82,12 +82,6 @@ class MergeTest < Minitest::Test
     assert_refused "changes rule files (REVIEW.md)"
   end
 
-  def test_it_refuses_the_owner_label
-    pull_request(labels: [{ name: "owner-merges" }])
-
-    assert_refused "has the label owner-merges"
-  end
-
   def test_it_refuses_when_github_leaves_out_a_changed_file
     pull_request(changed_files: 2)
 

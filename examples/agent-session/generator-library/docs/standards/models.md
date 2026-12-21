@@ -19,7 +19,7 @@ Write one validation for each such rule, in the model, so every form, job and im
 <a name="scopes"></a>
 ## A query that has a name is a scope
 
-A controller or a view asks for `Order.recent`; it does not build the query itself. A scope is one line, and its name says what it returns. Never use `default_scope`: it changes every query, also the ones nobody meant to change.
+A controller or a view asks for `Order.recent`; it does not build the query itself. The scope's name says what it returns.
 
 <a name="callbacks"></a>
 ## A callback changes only its own record

@@ -83,9 +83,9 @@ Notice that the agent never decides whether a number is too high, and never deci
 
 ### A starter to run
 
-The same folder has a starter that runs as it is: a measuring script, saved as `bin/weekly-cleanup`, and its workflow. It looks for slow tests: it runs the test suite, reads the time of each test, and lists the ones slower than `slow_test_seconds` in the `limits` section of `config/harness.yml` (one second when there is no such limit). It leaves out a test that has an entry in the `exceptions` section of the same file.
+The same folder has a starter that runs as it is: a measuring script, saved as `bin/weekly-cleanup`, and its workflow. It looks for slow tests: it runs the test suite, reads the time of each test, and lists the ones slower than `slow_test_seconds` in the `limits` section of `config/harness.yml` (without that limit it does not look for them, so set one first). It leaves out a test that has an entry in the `exceptions` section of the same file.
 
-It writes its findings to one issue that the workflow keeps: the first run with findings opens it, the next run updates it, and a clean run closes it. The job fails only when it could not measure or could not write the issue, never because of a finding. The workflow also runs when the job itself or `config/harness.yml` changes on the main branch, so you see the effect of a new limit at once. To look for more, add a method that returns a list of findings at the marked place in the script. A second one, for long files, is there in comments.
+It writes its findings to one issue that the workflow keeps: the first run with findings opens it, the next run updates it, and a clean run closes it. The job fails only when it could not measure or could not write the issue, never because of a finding. A person can also start the workflow by hand, to see the effect of a new limit at once. To look for more, add a method that returns a list of findings at the marked place in the script. A second one, for long files, is there in comments.
 
 ## How the rules stay current
 
