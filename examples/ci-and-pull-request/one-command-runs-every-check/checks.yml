@@ -1,0 +1,56 @@
+# config/checks.yml: a starter. The one list of every check the repo runs. bin/checks reads it,
+# the git hooks run it at commit and push, and bin/ci runs it in CI. Add a check by adding a step.
+#
+# Each step:
+#   name:      a short name. Its output goes to tmp/checks/<name>.<format> or tmp/checks/<name>.log.
+#   command:   the command and its arguments, as you would type them.
+#   when:      the moments it runs at: commit, push, ci.
+#   files:     optional. Patterns such as "*.rb". At commit and push the step runs only when a changed
+#              file matches, and gets those files as arguments. In CI it checks the whole repo.
+#              Leave it out for a step that always checks the whole repo.
+#   output:    optional. The tool's own structured report, in any format it supports.
+#     format:  the report's file extension: json, xml, sarif, html, ...
+#     args:    the arguments that make the tool write it. {output} is replaced by the report's path.
+#              Without {output}, the tool's standard output is saved as the report.
+#   fail_fast: optional. true stops the run when this step fails. Otherwise every step runs, so one run
+#              reports every problem, and the run fails at the end.
+
+steps:
+  - name: rubocop
+    command: bin/rubocop --force-exclusion
+    files: ["*.rb", "*.rake", "Gemfile"]
+    when: [commit, push, ci]
+    output:
+      format: json
+      args: --format json --out {output}
+
+  - name: erb-lint
+    command: "[FILL: your ERB linter, such as npx --yes @herb-tools/linter]"
+    files: ["*.erb"]
+    when: [commit, push, ci]
+
+  - name: brakeman
+    command: bin/brakeman --quiet --no-pager --exit-on-warn --exit-on-error
+    when: [ci]
+    output:
+      format: sarif
+      args: --format sarif --output {output}
+
+  - name: importmap-audit
+    command: bin/importmap audit
+    when: [ci]
+
+  - name: tests
+    command: bin/rails test
+    when: [ci]
+
+  - name: system-tests
+    command: bin/rails test:system
+    when: [ci]
+
+  # [FILL: one step for each other check: i18n-tasks, Prettier, your own scripts.]
+  # An advice-only step prints findings and never fails: pass the tool's own flag for that, and
+  # say so in a comment, for example:
+  # - name: reek            # advice only
+  #   command: bin/reek --failure-exit-code 0 app
+  #   when: [ci]

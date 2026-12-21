@@ -1,4 +1,4 @@
-# .rubocop.yml: load your own linter rules next to RuboCop's. The pre-commit hook then runs them on
+# .rubocop.yml: load your own linter rules next to RuboCop's. The rubocop step then runs them on
 # every commit, with no change to the hook.
 require:
   - ./lib/rubocop/cop/[FILL: your team's folder]/no_validate_false.rb

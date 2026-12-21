@@ -129,6 +129,6 @@ Every case needs a `name`, an `input` and an `expected`. The self-check parses e
 - every relative link in a Markdown file points to a file that exists;
 - every `cases.yml` parses and gives each case a name, an input and an expected result; a written chapter's rule folder exists and has both files.
 
-## Tests of the starter git hooks
+## Tests of the starter checks runner
 
-The starter hooks in `examples/git-hooks/checks-at-commit-and-push/` are working code. `test/git_hooks_starter_test.rb` commits and pushes in a throwaway repo to prove them, and CI runs it. When you change a starter hook, run `ruby test/git_hooks_starter_test.rb`.
+The starter `checks` runner and `checks.yml` in `examples/ci-and-pull-request/one-command-runs-every-check/`, and the git hooks in `examples/git-hooks/checks-at-commit-and-push/` that call it, are working code. `test/checks_runner_test.rb` commits, pushes and runs `bin/ci` in a throwaway repo to prove them, and CI runs it. When you change any of them, run `ruby test/checks_runner_test.rb`.

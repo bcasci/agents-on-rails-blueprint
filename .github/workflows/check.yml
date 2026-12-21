@@ -20,7 +20,7 @@ jobs:
           ruby-version: "3.3"
       - name: Test the self-check
         run: ruby test/check_blueprint_test.rb
-      - name: Test the starter git hooks
-        run: ruby test/git_hooks_starter_test.rb
+      - name: Test the starter checks runner and hooks
+        run: ruby test/checks_runner_test.rb
       - name: Run the self-check
         run: ruby bin/check-blueprint
