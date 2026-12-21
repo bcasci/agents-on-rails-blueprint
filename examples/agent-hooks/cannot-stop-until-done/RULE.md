@@ -1,6 +1,6 @@
 # Rule: the agent cannot stop until done
 
-This rule belongs to [The agent cannot stop until done](../../../docs/05-agent-hooks.md#the-agent-cannot-stop-until-done). Build it as a hook that runs each time the agent tries to finish, in your repo's language. Then run every case in [cases.yml](cases.yml) through it; each must give the expected answer.
+This rule belongs to [The agent cannot stop until done](../../../docs/05-agent-hooks.md#the-agent-cannot-stop-until-done). Start from [the starter hook](stop-until-done.rb), or build it in your repo's language, as a hook that runs each time the agent tries to finish. Then run every case in [cases.yml](cases.yml) through it; each must give the expected answer.
 
 ## What the hook receives
 

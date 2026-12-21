@@ -4,7 +4,7 @@ A hook runs before each tool that writes a file (Claude Code: PreToolUse, with t
 
 ## What the check receives
 
-- **change_in_progress**: whether a change is in progress on the current branch. Your repo decides how this is known. Boswell knows it from a state file in a folder per branch, which its build command creates when a change starts.
+- **change_in_progress**: whether a change is in progress on the current branch. Your repo decides how this is known. Boswell knows it from a state file in a folder per branch, which its build command creates when a change starts. The starter hook is simpler: every branch except `main` and `master` is a change.
 - **checklist**: the text of the acceptance checklist of that change, or nothing when it has not been written.
 - **tool**: the tool the agent is about to run, such as `Edit` or `Bash`.
 - **path**: the file the tool would write, as the tool gave it.
@@ -33,10 +33,15 @@ When it refuses, the hook says what to do instead:
 
 ```text
 Write the acceptance checklist first: one line per result this change must deliver, as "- [ ] <result>", in <path of the checklist file>. Then edit the code.
+Example line: - [ ] The customers page shows "No orders yet" for a customer with no order
 ```
 
 Boswell's own message names the command that writes its list, because Boswell writes the list with a command instead of a file edit.
 
+## When the hook cannot decide
+
+When the hook crashes or cannot read its input, it refuses, and says so. The `|| exit 2` in [settings.json](settings.json) covers a crash the script cannot catch itself.
+
 ## Proving it
 
-Build the hook in your repo's language. For each case in [cases.yml](cases.yml), give the hook the input and confirm the decision and, for a refusal, the message.
+Start from [the starter hook](pre-edit-acceptance-checklist.rb), or build the hook in your repo's language. For each case in [cases.yml](cases.yml), give the hook the input and confirm the decision and, for a refusal, the message.

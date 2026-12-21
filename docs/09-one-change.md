@@ -21,7 +21,7 @@ The agent opens the standards documents for views and for tests, because the cha
 The agent tries to edit the customers page first. A hook refuses the edit before the tool runs (Claude Code: PreToolUse), because no acceptance checklist exists for this change yet:
 
 ```text
-Write the acceptance checklist first: the issue's results, one per line.
+Write the acceptance checklist first: one line per result this change must deliver, as "- [ ] <result>", in tmp/changes/last-order-date/checklist.md. Then edit the code.
 ```
 
 The agent goes back to the issue and writes two lines, both unticked:

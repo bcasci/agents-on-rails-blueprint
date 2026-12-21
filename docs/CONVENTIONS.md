@@ -88,6 +88,8 @@ Each folder under `examples/<column id>/<concept id>/` holds one or more of thes
 | --- | --- | --- |
 | Short excerpt from Boswell | `boswell-<name>.<ext>`, with a first-line comment naming its path in Boswell | How a part looks in practice |
 | Template with blanks | `<name>.template.md` (or the file's own extension), each blank written as `[FILL: what goes here]` | Instruction files such as AGENTS.md or REVIEW.md |
+| Filled-in template | `<name>.example.md` | What a template looks like once an agent has filled it in |
+| Working starter | `<name>.<ext>`, such as `stop-until-done.rb`, with a test in `test/` | A script the reader copies and then sets for their repo. Mark each part they set |
 | Configuration snippet | `<name>.<ext>`, such as `settings.json` or `ci.yml` | Registering hooks, pointing git at the hooks folder, a CI workflow |
 | Rule with example inputs | `RULE.md` and `cases.yml` | Only the four rules with exact behavior |
 | Folder guide | `README.md` | One or two sentences per file in the folder |
