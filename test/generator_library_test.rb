@@ -51,6 +51,18 @@ class GeneratorLibraryTest < Minitest::Test
     assert_match(/[1-9]\d* runs, .* 0 failures, 0 errors, 0 skips/, output)
   end
 
+  # The tests make an Invoice, and a reader's app may well have one.
+  def test_the_tests_pass_when_the_app_has_a_model_with_the_same_name
+    model = File.join(self.class.app, "app/models/invoice.rb")
+    File.write(model, "class Invoice\nend\n")
+    output, status = run_in_app("bin/rails", "test", "test/lib/generators")
+
+    assert status.success?, output
+    assert_match(/[1-9]\d* runs, .* 0 failures, 0 errors, 0 skips/, output)
+  ensure
+    FileUtils.rm_f(model)
+  end
+
   def test_the_generated_model_migrates_loads_and_saves
     [%w[Customer name:string], %w[Order customer:references total_cents:integer]].each do |arguments|
       output, status = run_in_app("bin/rails", "generate", "custom:model", *arguments)
