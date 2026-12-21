@@ -131,4 +131,4 @@ Every case needs a `name`, an `input` and an `expected`. The self-check parses e
 
 ## Tests of the starter checks runner
 
-The starter `checks` runner and `checks.yml` in `examples/ci-and-pull-request/one-command-runs-every-check/`, and the git hooks in `examples/git-hooks/checks-at-commit-and-push/` that call it, are working code. `test/checks_runner_test.rb` commits, pushes and runs `bin/ci` in a throwaway repo to prove them, and CI runs it. When you change any of them, run `ruby test/checks_runner_test.rb`.
+The starter `checks` runner, `checks.yml` and `ci.rb` in `examples/ci-and-pull-request/one-command-runs-every-check/`, and the git hooks in `examples/git-hooks/checks-at-commit-and-push/` that call it, are working code. `test/checks_runner_test.rb` commits, pushes and runs `bin/ci`, whole and one group at a time, in a throwaway repo to prove them, and CI runs it. When you change any of them, run `ruby test/checks_runner_test.rb`. It needs the activesupport gem (`gem install activesupport`) for Rails' `bin/ci`.

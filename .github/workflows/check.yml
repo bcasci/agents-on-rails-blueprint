@@ -20,6 +20,8 @@ jobs:
           ruby-version: "3.3"
       - name: Test the self-check
         run: ruby test/check_blueprint_test.rb
+      - name: Install activesupport, for Rails' bin/ci in the runner test
+        run: gem install activesupport -v '~> 8.1.0' --no-document
       - name: Test the starter checks runner and hooks
         run: ruby test/checks_runner_test.rb
       - name: Run the self-check

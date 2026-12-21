@@ -21,10 +21,11 @@ A second mistake is a status that does not say what it covers. If each CI job po
 
 ### Keep as is
 
-- One list of checks, one command. Each check is a step with a name, a command, the moments it runs at (commit, push, CI) and, optionally, the kinds of files it checks. Rails 8.1 and later generate a `bin/ci` with its own list in `config/ci.rb`; the starter here replaces that list with `config/checks.yml`, so the git hooks can share it. Keep only one list.
+- One list of checks, one command. Each check is a step with a name, a command, the moments it runs at (commit, push, CI) and, optionally, the kinds of files it checks. The list is a YAML file, `config/checks.yml`, so the git hooks can read it as well as CI.
+- The one command is Rails' own `bin/ci`. Rails 8.1 and later generate it, and it runs `config/ci.rb`. The starter `config/ci.rb` reads the `ci` steps of `config/checks.yml` and gives each one to Rails as a step, so `bin/ci` stays as Rails made it and there is still only one list. Each step runs through `bin/checks`, a small script that also runs the commit and push steps for the git hooks.
 - Every step runs, even after one fails, so one run reports every problem, and the run fails at the end. A step that is slow or that later steps depend on can be marked to stop the run when it fails.
 - Each step's output goes to a file, one per step: the tool's own structured report in whatever format it supports (JSON, XML, SARIF and so on), or else everything it printed. The screen shows only pass or fail and the file's path, so the agent reads the exact findings without searching a long log.
-- The command exits 0 when every step passed, 1 when a step failed, and 2 when it was called wrongly or the list cannot be read.
+- `bin/ci` exits 0 when every step passed and 1 when any step failed. `bin/checks`, which the git hooks call, also exits 2 when it was called wrongly or the list cannot be read.
 - The agent runs this command before it pushes, and CI runs the same command after it pushes. Nobody keeps a second list of checks in the workflow file.
 - CI posts one status for the whole command, with a fixed name, on the latest commit of the pull request. It posts "pending" when it starts and the final result when every part has ended.
 - A failure names the step that failed, so the agent knows what to fix without reading the whole log.
@@ -40,7 +41,7 @@ A second mistake is a status that does not say what it covers. If each CI job po
 - **reek.** A tool that points out design problems in Ruby code. Boswell runs it as advice only.
 - **Any other tool.** Each tool is one more step in `config/checks.yml`. CI and the git hooks pick it up with no change to the workflow file or the hooks.
 
-If the full run gets slow, split it into groups that CI runs side by side, as Boswell does. The command stays the same; it takes a group name as an option.
+If the full run gets slow, split it into groups that CI runs side by side, as Boswell does. Give a step a `group` in `config/checks.yml`; a step without one is in the group `checks`. `bin/ci` still runs every group, and `bin/ci --group tests` runs one. In the workflow, run one job per group with `bin/ci --group <name>`, and add a final job that waits for all of them and posts the one status.
 
 ### In Boswell
 
@@ -59,7 +60,7 @@ def lint_steps
 end
 ```
 
-Notice that the repo's own checks, such as the policy test check, sit beside the standard tools as ordinary steps. In CI, Boswell runs each group of steps as its own job, and a final job that waits for all of them posts the single status `boswell/all-ci-jobs`. The starter list `checks.yml`, the command that runs it (`checks`, with a one-line `bin/ci`), a starter workflow and the Boswell excerpt are in [examples/ci-and-pull-request/one-command-runs-every-check/](../examples/ci-and-pull-request/one-command-runs-every-check/).
+Notice that the repo's own checks, such as the policy test check, sit beside the standard tools as ordinary steps. In CI, Boswell runs each group of steps as its own job, and a final job that waits for all of them posts the single status `boswell/all-ci-jobs`. The starter list `checks.yml`, the script that runs it (`checks`), the `config/ci.rb` that hands its `ci` steps and groups to Rails' `bin/ci`, a starter workflow and the Boswell excerpt are in [examples/ci-and-pull-request/one-command-runs-every-check/](../examples/ci-and-pull-request/one-command-runs-every-check/).
 
 ## Review by a second agent
 <!-- concept: review-by-second-agent -->

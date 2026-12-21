@@ -1,6 +1,8 @@
 # .github/workflows/ci.yml: a starter. It runs bin/ci on every push to a pull request and posts
 # one status, named "ci", on the pull request's latest commit. The merge rules read that status.
 # Replace "ci" with your own name, and use the same name in the merge script.
+# To run the groups of config/checks.yml side by side, make one job per group that runs
+# bin/ci --group <name>, and post the status from a last job that needs them all (see boswell-ci-result.yml).
 name: ci
 
 on:

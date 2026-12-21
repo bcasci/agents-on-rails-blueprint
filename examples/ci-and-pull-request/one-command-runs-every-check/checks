@@ -5,7 +5,8 @@
 #
 #   bin/checks commit   the steps for `commit`, on the staged files. The pre-commit hook runs this.
 #   bin/checks push     the steps for `push`, on the commits being pushed. The pre-push hook runs this.
-#   bin/checks ci       the steps for `ci`, on the whole repo. bin/ci, and so CI, run this.
+#   bin/checks ci       the steps for `ci`, on the whole repo.
+#   bin/checks ci NAME  only the step with that name. Rails' bin/ci runs each `ci` step this way.
 #
 # Every step that applies runs, so one run reports every problem. A failed step marked `fail_fast`
 # stops the run. Each step writes its output to tmp/checks/; the screen shows pass or fail and the file.
@@ -116,8 +117,8 @@ end
 
 # --- The run ---------------------------------------------------------------------------------------
 
-mode = ARGV.first
-usage("say when the checks run: bin/checks #{MODES.join("|")}") unless MODES.include?(mode)
+mode, only = ARGV
+usage("say when the checks run: bin/checks #{MODES.join("|")} [step name]") unless MODES.include?(mode)
 root = git("rev-parse", "--show-toplevel", dir: Dir.pwd).strip
 out_dir = File.join(root, "tmp/checks")
 FileUtils.mkdir_p(out_dir)
@@ -128,6 +129,8 @@ failed = []
 skipped = 0
 targets(mode, root).each do |dir, changed_files|
   steps = load_steps(dir, mode)
+  steps = steps.select { |step| step["name"] == only } if only
+  usage("no #{mode} step is named #{only}") if steps.empty? && only
   steps.each_with_index do |step, i|
     files = changed_files && step["files"] &&
             changed_files.select { |f| Array(step["files"]).any? { |p| File.fnmatch?(p, f, File::FNM_EXTGLOB) } }
