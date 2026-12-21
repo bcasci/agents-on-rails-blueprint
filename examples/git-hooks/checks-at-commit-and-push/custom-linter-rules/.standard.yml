@@ -1,0 +1,4 @@
+# .standard.yml, for a repo that runs StandardRB: add this to the file you have. StandardRB runs on
+# RuboCop, so the same rules work in both.
+extend_config:
+  - .rubocop_custom.yml

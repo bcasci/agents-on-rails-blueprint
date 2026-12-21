@@ -24,5 +24,9 @@ jobs:
         run: gem install activesupport -v '~> 8.1.0' --no-document
       - name: Test the starter checks runner and hooks
         run: ruby test/checks_runner_test.rb
+      - name: Install the linters for the example linter rules
+        run: gem install rubocop:1.91.0 standard:1.57.0 --no-document
+      - name: Test the example linter rules
+        run: ruby test/custom_linter_rules_test.rb
       - name: Run the self-check
         run: ruby bin/check-blueprint

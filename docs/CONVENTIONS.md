@@ -132,3 +132,7 @@ Every case needs a `name`, an `input` and an `expected`. The self-check parses e
 ## Tests of the starter checks runner
 
 The starter `checks` runner, `harness.yml` and `ci.rb` in `examples/ci-and-pull-request/one-command-runs-every-check/`, and the git hooks in `examples/git-hooks/checks-at-commit-and-push/` that call it, are working code. `test/checks_runner_test.rb` commits, pushes and runs `bin/ci`, whole and one group at a time, in a throwaway repo to prove them, and CI runs it. When you change any of them, run `ruby test/checks_runner_test.rb`. It needs the activesupport gem (`gem install activesupport`) for Rails' `bin/ci`.
+
+## Tests of the example linter rules
+
+The rules in `examples/git-hooks/checks-at-commit-and-push/custom-linter-rules/` are working code too. Each file sits at the path it has in a Rails repo. `test/custom_linter_rules_test.rb` runs the tests that ship with them, then runs RuboCop, StandardRB and Herb on code that breaks each rule. It needs the rubocop and standard gems, and Node. The example repo has the same rules: when you change one here, change it there.

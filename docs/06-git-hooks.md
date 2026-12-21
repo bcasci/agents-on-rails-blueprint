@@ -50,6 +50,15 @@ Do not pass `validate: false`: it skips every rule. Give the skipped rule a name
 
 The rule's message points to the standards document that explains it, so the agent can read the reason as well as the fix.
 
+A linter for ERB templates can have custom rules too. Boswell has four for Herb. One refuses text typed straight into a view, because text that a visitor reads comes from the translation files.
+
+The folder [custom-linter-rules/](../examples/git-hooks/checks-at-commit-and-push/custom-linter-rules/) has five working rules to copy or learn from, based on Boswell's and made general. Each has its code, a test and the document its message points to:
+
+- Three check Ruby, through RuboCop or StandardRB: no `save(validate: false)`, no data change in a migration, and no `sleep` or `skip` in a test.
+- Two check ERB templates, through Herb: no text typed into a view, and no `if`, `unless` or `case` inside `<%= %>`.
+
+The folder's README shows the line that loads them, what to keep, what to set for your repo, and how to add a rule of your own.
+
 ### In Boswell
 
 Boswell's push hook is short. It hands each pushed branch to the commit hook, with the range to check:
@@ -69,7 +78,7 @@ done
 
 Notice that the push hook has no linters of its own. The commit hook is the one list of what runs, so a linter added there is checked at both moments. Boswell's commit hook runs RuboCop, Herb, a check that each translation has its Spanish twin, i18n-tasks and Prettier, and lints the written requirements (specs) that the agent writes in Markdown. Unlike the blueprint's starter, it stops at the first linter that fails. It copies the staged files to a temporary folder first, so the linters never see an unstaged edit.
 
-The folder [examples/git-hooks/checks-at-commit-and-push/](../examples/git-hooks/checks-at-commit-and-push/) has the two one-line hooks to copy (the list of steps and the command that runs them are with chapter [07](07-ci-and-pull-request.md#one-command-runs-every-check)), the setup line in the three places it belongs, how to load your own linter rules, and the Boswell files these come from.
+The folder [examples/git-hooks/checks-at-commit-and-push/](../examples/git-hooks/checks-at-commit-and-push/) has the two one-line hooks to copy (the list of steps and the command that runs them are with chapter [07](07-ci-and-pull-request.md#one-command-runs-every-check)), the setup line in the three places it belongs, five custom linter rules with their tests, and the Boswell files these come from.
 
 ## Numbers that only improve
 <!-- concept: numbers-only-improve -->
