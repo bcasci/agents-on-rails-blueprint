@@ -23,7 +23,7 @@ A commit hook alone has a gap. Some git commands create commits without running 
 - **A push hook checks everything being pushed.** For each branch pushed, it runs the same checks over all files changed since the branch left the main branch. This is the same range CI looks at.
 - **The hooks are part of the repo.** They live in a folder in the repo, such as `.githooks/`, so they are reviewed and versioned like any other code.
 - **The hooks are turned on everywhere the agent works.** git does not install hooks when a repo is cloned. Each copy must run `git config core.hooksPath .githooks` once. The setup script runs it for people, and an agent hook runs it each time a session starts (Claude Code: SessionStart), so every agent session has the hooks, even in a fresh copy. This is the "Session starts" box of the agent hooks column.
-- **The agent cannot skip them.** git lets anyone skip its hooks with `--no-verify`. An agent hook refuses that command, and any command that changes where git looks for hooks. Chapter 05 · Agent hooks describes it.
+- **The agent cannot skip them.** git lets anyone skip its hooks with `--no-verify`. An agent hook refuses that command, and any command that changes where git looks for hooks. Chapter [05 · Agent hooks](05-agent-hooks.md) describes it.
 - **Each refusal says what to do.** For example: "RuboCop found problems in the staged files. Run `bin/rubocop -A`, then stage the fixes."
 
 ### Set for your repo
