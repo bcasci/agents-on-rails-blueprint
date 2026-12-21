@@ -79,7 +79,7 @@ A ticked checklist in a Boswell pull request looks like this:
 <!-- done:end -->
 ```
 
-The folder [examples/agent-hooks/acceptance-checklist-first/](../examples/agent-hooks/acceptance-checklist-first/) also has a template for the checklist, a [filled-in checklist](../examples/agent-hooks/acceptance-checklist-first/acceptance-checklist.example.md) for the change of chapter 09, the hook's registration in Claude Code, and the short script Boswell uses to count ticked and unticked lines.
+The folder [examples/agent-hooks/acceptance-checklist-first/](../examples/agent-hooks/acceptance-checklist-first/) also has a template for the checklist, a [filled-in checklist](../examples/agent-hooks/acceptance-checklist-first/acceptance-checklist.example.md) from the real change that [chapter 09](09-one-change.md) follows, the hook's registration in Claude Code, and the short script Boswell uses to count ticked and unticked lines.
 
 ## The agent tests its own work
 <!-- concept: agent-tests-own-work -->

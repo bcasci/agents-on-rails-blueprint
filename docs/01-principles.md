@@ -27,6 +27,20 @@ Refusing a bad file edit costs seconds. Finding the same problem in review costs
 
 **The mistake it prevents.** When a problem is found only in CI, the agent has already committed and pushed. It waits minutes for the result, fixes the problem, and pushes again. Each extra round costs time and tokens, and a change can need several.
 
+**How Boswell applies it.** Its commit hook runs the linters on the files being committed, with Boswell's own rules for Ruby and for ERB templates. The agent hears about a problem in seconds, before it pushes anything. This is the part for Ruby, shortened:
+
+```bash
+# .githooks/pre-commit (excerpt)
+if [ ${#RB[@]} -gt 0 ]; then
+  if ! (cd "$STAGED_TREE" && bin/rubocop --force-exclusion --fail-level=convention -- "${RB[@]}"); then
+    echo "[pre-commit] RuboCop found offenses in the staged content. Run bin/rubocop -A, then $FIX."
+    exit 1
+  fi
+fi
+```
+
+The push hook runs the same linters over everything being pushed, and CI runs them on the whole repo, so a problem that slips past one moment is caught at the next. The review of the pull request also has an earlier copy: the agent runs the same code review on its own machine before it pushes. [Chapter 09](09-one-change.md) shows both at work in one real change.
+
 ## 3. When a check stops the agent, its message says exactly what to change
 
 A refusal that only says "no" leaves the agent to guess, and a guessing agent often tries a way around the check. A refusal that names the fix lets the agent correct itself without help from a person.

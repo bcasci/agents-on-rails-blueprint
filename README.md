@@ -44,7 +44,7 @@ If you are a person, read the chapters in order. Each one is short.
 6. [Git hooks](docs/06-git-hooks.md): the checks that run when the agent commits and pushes, and numbers that only improve.
 7. [CI and the pull request](docs/07-ci-and-pull-request.md): one command for every check, the review by a second agent, and the rules for merging.
 8. [The weekly cleanup](docs/08-weekly.md): the scheduled job that finds slow decay across the repo, and how the rules stay current.
-9. [One change from start to merge](docs/09-one-change.md): one change followed through every column, with each refusal the agent meets and what it does next.
+9. [One change from start to merge](docs/09-one-change.md): one real change from Boswell followed through every column, with each refusal the agent met and what it did next.
 10. [Getting started](docs/10-getting-started.md): which parts to build first, what the owner does, and how to tell the design is working.
 
 Chapters 03 to 08 describe the concepts. A concept is one idea of the blueprint, placed in a box of the grid, such as "the agent cannot stop until done". Each concept has the same sections: when it acts, the mistake it prevents, how Boswell does it, and these three, so you can see what to keep and what to change:

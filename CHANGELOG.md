@@ -10,7 +10,7 @@ name, built from that version of the blueprint. A pull request adds its entry un
 - Chapter 06 links the examples. Chapter 10 and the guide for AI agents now include a first custom rule in the First stage, so an agent that applies the blueprint proposes one.
 - A working starter of the hook that refuses file edits until the acceptance checklist has a line, `pre-edit-acceptance-checklist.rb`, and a filled-in checklist that shows what a good one looks like.
 - A working starter of the hook that sends the agent back while its work is unfinished, `stop-until-done.rb`. You write one method, `done?`; three real checks are in it as commented code.
-- A starter check that fails a test when a page runs the same database query once per row of a list, in `examples/agent-session/agent-tests-own-work/`. Chapter 09 shows the failure an agent sees.
+- A starter check that fails a test when a page runs the same database query once per row of a list, in `examples/agent-session/agent-tests-own-work/`. The folder has the failure an agent sees.
 - Two new templates in `examples/agent-session/instructions-first/`: an AGENTS.md for one folder, and a skill. Chapter 03 says where Claude Code looks for each, checked against its documentation.
 - The review starter works without a credential: `review.yml` counts the acceptance checklist and posts the `review` status, which says that no agent reviewed the code. The reviewing agent stays in the file, commented out, with the steps to turn it on. Editing the description runs the count again. Pull requests from Dependabot pass without a checklist.
 - A starter `pull_request_template.md` that holds the acceptance checklist.
@@ -24,6 +24,8 @@ name, built from that version of the blueprint. A pull request adds its entry un
 - A list of everything this version promises, [deliverables.yml](https://github.com/bcasci/agents-on-rails-blueprint/blob/main/deliverables.yml), with the files that deliver each promise. The self-check fails when one of those files is missing, and a version cannot be released while a promise on the list still waits for an issue. Version 0.1.0 shipped without things it had promised, and no check noticed.
 - Chapter 10's build order now includes the acceptance checklist and the hook that does not let the agent stop until done in the First stage, and the check for repeated database queries, mutation testing and screen testing in the Later stage. Version 0.1.0 left the last three out and put the first two in the Next stage. The guide for AI agents gives the same order.
 - Chapter 10 names four numbers that show whether the setup works, says where each comes from, and has the commands that read them from GitHub.
+- Chapter 09 now follows a real change from Boswell, from its records, instead of an invented one. It shows two of Boswell's custom linter rules refusing the agent's work, and says what was removed, what was shortened and what is not recorded. The filled-in acceptance checklist in the examples comes from the same change.
+- Principle 2 in chapter 01 has an example of how Boswell applies it, like the other four.
 
 ## [0.1.0] - 2026-12-21
 
