@@ -66,8 +66,15 @@ If you are an AI agent, start with [AGENTS.md](AGENTS.md). It sends you to one o
 | [grid.yml](grid.yml) | The grid as data, one entry per box, with stable IDs |
 | [docs/](docs/) | The chapters, the terms list, the diagram and the two agent guides |
 | [examples/](examples/) | Excerpts, templates, configuration snippets, and rules with example inputs, grouped by column |
+| [CHANGELOG.md](CHANGELOG.md) | What each version holds |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | How to help |
 | [bin/check-blueprint](bin/check-blueprint) | The repo's self-check, which keeps the documents consistent; CI runs it on every pull request |
+
+## Versions and the example app
+
+The blueprint is versioned with git tags. [CHANGELOG.md](CHANGELOG.md) lists what each version holds.
+
+[agents-on-rails-example](https://github.com/bcasci/agents-on-rails-example) is a new Rails app built from v0.1.0 of this blueprint, the First stage only. It shows one possible result, not a template.
 
 ## License
 

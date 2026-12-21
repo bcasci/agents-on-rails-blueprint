@@ -1,0 +1,16 @@
+# Changelog
+
+Each version of the blueprint is a git tag and a GitHub release in this repo. The example app,
+[agents-on-rails-example](https://github.com/bcasci/agents-on-rails-example), gets a tag with the same
+name, built from that version of the blueprint.
+
+## v0.1.0 (2026-12-21)
+
+The first version.
+
+- The grid: four columns (the agent session, agent hooks, git hooks, and CI and the pull request), the eight steps of one change, and a weekly job. It is drawn in `docs/grid.svg` and written as data in `grid.yml`.
+- Ten chapters, from the principles to getting started, and a list of terms in `docs/terms.md`.
+- Examples for each concept in `examples/`: short excerpts from Boswell, templates, starter files, and four rules with example inputs (RULE.md and cases.yml).
+- One list of checks, `config/checks.yml`, run by one small runner, `bin/checks`, at commit, at push and in CI. Rails' own `bin/ci` reads the same list through `config/ci.rb`.
+- `AGENTS.md` for AI agents, with two guides: applying the blueprint to a Rails repo, and maintaining this repo.
+- Proved by an AI agent (Claude Code) that applied the First stage to a new Rails 8.1 app. The result is [agents-on-rails-example v0.1.0](https://github.com/bcasci/agents-on-rails-example/tree/v0.1.0). Other coding tools are marked "To be explored".
