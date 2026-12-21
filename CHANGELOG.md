@@ -11,6 +11,7 @@ name, built from that version of the blueprint. A pull request adds its entry un
 - The review starter works without a credential: `review.yml` counts the acceptance checklist and posts the `review` status, which says that no agent reviewed the code. The reviewing agent stays in the file, commented out, with the steps to turn it on. Editing the description runs the count again. Pull requests from Dependabot pass without a checklist.
 - A starter `pull_request_template.md` that holds the acceptance checklist.
 - The two workflow files that post the statuses are now rule files, listed under `owner_files`, because GitHub runs the pull request's own copy of them.
+- The merge starter has tests for each refusal, a clear refusal for an old commit and for a pull request that is not open, a marked place for your own conditions, and an answer for Dependabot. It is saved as `bin/merge`, and is now a rule file itself.
 
 ## [0.1.0] - 2026-12-21
 

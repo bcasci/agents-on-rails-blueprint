@@ -156,8 +156,9 @@ Without the last rule, merging is also releasing. An agent that may merge would 
 - Merge only when every required status is a pass on the latest commit of the pull request. Pending, failed, error and missing all refuse.
 - Read the statuses at the moment of the merge, and merge that exact commit. If a new commit arrived in between, the merge is refused.
 - The pull request is up to date with its base branch, so the checks ran against the code it will merge into.
-- A pull request that changes a rule file is marked for the owner, and no script or agent merges it. The rule files are the instruction files, REVIEW.md, the harness file `config/harness.yml` (the checks, the limits and the approved exceptions to linter rules), the two workflow files that post the statuses, and the checks that act on the agent's own machine: the agent hooks with the coding tool's settings file (`.claude/`), and the git hooks (`.githooks/`).
-- The merge script enforces these rules for every caller, so no agent has to remember them.
+- A pull request that changes a rule file is marked for the owner, and no script or agent merges it. The rule files are the instruction files, REVIEW.md, the harness file `config/harness.yml` (the checks, the limits and the approved exceptions to linter rules), the two workflow files that post the statuses, the merge script, and the checks that act on the agent's own machine: the agent hooks with the coding tool's settings file (`.claude/`), and the git hooks (`.githooks/`).
+- The merge script enforces these rules for every caller, so no agent has to remember them. The instruction file tells the agent to merge only through it. The script itself is a rule file.
+- Each refusal names what stopped the merge: the status and its state, the rule file, or the unticked line.
 - Merging never deploys. Deploying is a separate command, run on the main branch, and only on a commit whose checks passed.
 
 ### Set for your repo
@@ -168,6 +169,7 @@ Without the last rule, merging is also releasing. An agent that may merge would 
 ### Add your own
 
 - **More required statuses.** Add each one to the list the merge script reads, for example a check that screenshots each changed screen.
+- **Your own conditions.** The starter script has a marked place for them, with one example in comments: no database migration merges on a Friday afternoon.
 - **GitHub branch protection.** GitHub's own setting that refuses a merge until named statuses pass. It enforces the same rule on GitHub's side, for people as well as scripts.
 - **CODEOWNERS.** A GitHub file that names who must approve changes to which paths. It is GitHub's own way to give the rule files an owner.
 

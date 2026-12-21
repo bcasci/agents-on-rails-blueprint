@@ -21,6 +21,7 @@ It has two kinds of readers. People read the README and the chapters to understa
 | [bin/check-blueprint](../../bin/check-blueprint) | The self-check, which keeps the documents consistent with grid.yml. Its tests are in `test/check_blueprint_test.rb`. |
 | `test/checks_runner_test.rb` | Tests of the starter checks runner, the starter `config/harness.yml` it reads, and the starter git hooks, which are working code. |
 | `test/review_workflow_test.rb` | Tests of the starter review workflow: it runs the workflow's own steps against a stand-in for GitHub. |
+| `test/merge_test.rb` | Tests of the starter merge script, with the same stand-in for GitHub. |
 
 ## How to write
 
@@ -43,6 +44,7 @@ ruby bin/check-blueprint            # the self-check: grid.yml, diagram, chapter
 ruby test/check_blueprint_test.rb   # needed when you change bin/check-blueprint
 ruby test/checks_runner_test.rb     # needed when you change the starter checks runner, harness.yml or git hooks (needs the activesupport gem)
 ruby test/review_workflow_test.rb   # needed when you change review.yml, count-checklist or the pull request template (needs jq)
+ruby test/merge_test.rb             # needed when you change the merge script or count-checklist (needs jq)
 ```
 
 CI runs all of them on every pull request, in `.github/workflows/check.yml`. When you change the self-check, add a test for the new rule. When you add a file, the self-check already covers it if it is a Markdown file (links and words to avoid) or a `cases.yml` under `examples/`.
