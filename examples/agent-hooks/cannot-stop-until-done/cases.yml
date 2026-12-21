@@ -1,0 +1,156 @@
+# Example inputs for RULE.md. Each case lists only the fields that differ from their finished values
+# (see the table in RULE.md). The expected message names the item that refused, or the stuck message.
+rule: When the agent tries to finish, refuse while the change has an unfinished item, and allow it when the work is merged, finished, waiting on checks, blocked by a recorded problem, or stuck after repeated refusals.
+cases:
+  # When the hook does not check
+  - name: a session that is not working on a change
+    input:
+      working_on_a_change: false
+      uncommitted_files: [app/models/visit.rb]
+    expected:
+      decision: allow
+  - name: a second agent the agent started is still running
+    input:
+      working_on_a_change: true
+      other_work_running: true
+      uncommitted_files: [app/models/visit.rb]
+    expected:
+      decision: allow
+
+  # Each unfinished item, in order
+  - name: an uncommitted file
+    input:
+      working_on_a_change: true
+      uncommitted_files: [app/models/visit.rb]
+    expected:
+      decision: refuse
+      message: "Commit or remove the uncommitted changes: app/models/visit.rb."
+  - name: uncommitted files come before an unticked line
+    input:
+      working_on_a_change: true
+      uncommitted_files: [app/models/visit.rb]
+      checklist: {ticked: 1, unticked: 2}
+    expected:
+      decision: refuse
+      message: "Commit or remove the uncommitted changes: app/models/visit.rb."
+  - name: an unticked line on the acceptance checklist
+    input:
+      working_on_a_change: true
+      checklist: {ticked: 2, unticked: 1}
+    expected:
+      decision: refuse
+      message: "The acceptance checklist is not finished: 1 unticked line. Tick each line with its proof, or record the blocker."
+  - name: an acceptance checklist with no ticked line
+    input:
+      working_on_a_change: true
+      checklist: {ticked: 0, unticked: 0}
+    expected:
+      decision: refuse
+      message: "The acceptance checklist is not finished: nothing ticked. Tick each line with its proof, or record the blocker."
+  - name: no pull request
+    input:
+      working_on_a_change: true
+      pull_request: none
+    expected:
+      decision: refuse
+      message: "Push the branch and open the pull request."
+  - name: a pull request closed without merging
+    input:
+      working_on_a_change: true
+      pull_request: closed
+    expected:
+      decision: refuse
+      message: "The pull request is closed: reopen it, or record the blocker."
+  - name: the latest commit is not pushed
+    input:
+      working_on_a_change: true
+      latest_commit_pushed: false
+    expected:
+      decision: refuse
+      message: "Push: your latest commit is not on the pull request."
+  - name: a failed status
+    input:
+      working_on_a_change: true
+      statuses: {checks: failure, review: success}
+    expected:
+      decision: refuse
+      message: "checks failed: fix what it reports, commit, and push."
+  - name: a failed review while the other checks still run
+    input:
+      working_on_a_change: true
+      statuses: {checks: pending, review: failure}
+    expected:
+      decision: refuse
+      message: "review failed: fix what it reports, commit, and push."
+
+  # When the agent may stop
+  - name: statuses still running
+    input:
+      working_on_a_change: true
+      statuses: {checks: pending, review: missing}
+    expected:
+      decision: allow
+  - name: everything finished
+    input:
+      working_on_a_change: true
+    expected:
+      decision: allow
+  - name: a merged pull request
+    input:
+      working_on_a_change: true
+      pull_request: merged
+    expected:
+      decision: allow
+  - name: a recorded blocker with an unticked line
+    input:
+      working_on_a_change: true
+      blocker_recorded: true
+      checklist: {ticked: 1, unticked: 1}
+    expected:
+      decision: allow
+
+  # Repeated refusals
+  - name: the same refusal a second time on the same commit
+    input:
+      working_on_a_change: true
+      statuses: {checks: failure, review: success}
+      continuing_after_refusal: true
+      previous_refusal: {message: "checks failed: fix what it reports, commit, and push.", same_commit: true, times: 1}
+    expected:
+      decision: refuse
+      message: "checks failed: fix what it reports, commit, and push."
+  - name: the same refusal a third time on the same commit
+    input:
+      working_on_a_change: true
+      statuses: {checks: failure, review: success}
+      continuing_after_refusal: true
+      previous_refusal: {message: "checks failed: fix what it reports, commit, and push.", same_commit: true, times: 2}
+    expected:
+      decision: refuse
+      message: "Stuck: this step was refused three times with no new commit: checks failed: fix what it reports, commit, and push. Report what you tried and what stops you, record it as a blocker, then stop."
+  - name: the same refusal a fourth time on the same commit
+    input:
+      working_on_a_change: true
+      statuses: {checks: failure, review: success}
+      continuing_after_refusal: true
+      previous_refusal: {message: "checks failed: fix what it reports, commit, and push.", same_commit: true, times: 3}
+    expected:
+      decision: allow
+  - name: a new commit starts the count again
+    input:
+      working_on_a_change: true
+      statuses: {checks: failure, review: success}
+      continuing_after_refusal: true
+      previous_refusal: {message: "checks failed: fix what it reports, commit, and push.", same_commit: false, times: 3}
+    expected:
+      decision: refuse
+      message: "checks failed: fix what it reports, commit, and push."
+  - name: a fresh attempt to finish starts the count again
+    input:
+      working_on_a_change: true
+      statuses: {checks: failure, review: success}
+      continuing_after_refusal: false
+      previous_refusal: {message: "checks failed: fix what it reports, commit, and push.", same_commit: true, times: 3}
+    expected:
+      decision: refuse
+      message: "checks failed: fix what it reports, commit, and push."

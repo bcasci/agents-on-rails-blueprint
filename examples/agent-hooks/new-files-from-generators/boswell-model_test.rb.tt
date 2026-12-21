@@ -1,0 +1,15 @@
+# lib/generators/boswell/test/templates/model_test.rb.tt (excerpt)
+# <%= source_path %>
+class <%= test_class_name %> < <%= base_class %>
+  # TODO(boswell-gen): list the outcomes of each method a user or caller can tell apart, and write one it per outcome; no it pins a rounding, a table entry or a constant (testing.md section 2 step 3).
+  # TODO(boswell-gen): give a comparison the value on each side of it, and no third value (testing.md section 2 step 3).
+  # TODO(boswell-gen): test here each rule this class decides, not through a request; a rule another class decides gets only an it that this class calls it (testing.md section 3.1).
+  # TODO(boswell-gen): give each public method its outer describe (#name, .name), validations and associations one describe each, a rule across methods its own, with # rule across methods at the end of its line; an inner describe per behavior or input it varies; each it one outcome and its cause (testing.md section 3.3).
+  describe "#method_name" do
+    describe "for the input on one side of the rule" do
+      it "gives the rule's outcome for that side, because of its cause" do
+        flunk "write the rule's case of one branch"
+      end
+    end
+  end
+end

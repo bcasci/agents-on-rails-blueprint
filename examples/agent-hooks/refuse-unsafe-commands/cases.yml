@@ -1,0 +1,177 @@
+# Example inputs for RULE.md. Each case gives a shell command and the decision the hook must reach.
+# A refusal's message names the check that refused it: "secret" or "skip".
+rule: Before a shell command runs, refuse it when it would read, decrypt or edit a secret, or skip the git hooks.
+cases:
+  # Secrets
+  - name: printing the credentials
+    input:
+      command: bin/rails credentials:show
+    expected:
+      decision: refuse
+      message: secret
+  - name: editing the credentials with a scripted editor
+    input:
+      command: EDITOR='sed -i s/a/b/' bin/rails credentials:edit
+    expected:
+      decision: refuse
+      message: secret
+  - name: reading the credentials through a quoted Ruby snippet
+    input:
+      command: "bin/rails runner 'puts Rails.application.credentials.dig(:stripe, :key)'"
+    expected:
+      decision: refuse
+      message: secret
+  - name: reading the master key
+    input:
+      command: cat config/master.key
+    expected:
+      decision: refuse
+      message: secret
+  - name: printing the master key variable
+    input:
+      command: echo $RAILS_MASTER_KEY
+    expected:
+      decision: refuse
+      message: secret
+  - name: copying the encrypted credentials file
+    input:
+      command: cp config/credentials/production.yml.enc /tmp/
+    expected:
+      decision: refuse
+      message: secret
+  - name: staging the encrypted credentials file with git
+    input:
+      command: git add config/credentials/production.yml.enc
+    expected:
+      decision: allow
+  - name: a git command on the encrypted file that redirects to a file
+    input:
+      command: git show HEAD:config/credentials/production.yml.enc > /tmp/copy
+    expected:
+      decision: refuse
+      message: secret
+
+  # Skipping the git hooks
+  - name: push with no verify
+    input:
+      command: git push --no-verify origin my-branch
+    expected:
+      decision: refuse
+      message: skip
+  - name: no verify after the other arguments
+    input:
+      command: git push origin my-branch --no-verify
+    expected:
+      decision: refuse
+      message: skip
+  - name: a shortening of no verify that git accepts
+    input:
+      command: git push --no-v
+    expected:
+      decision: refuse
+      message: skip
+  - name: commit with -n
+    input:
+      command: git commit -n -m wip
+    expected:
+      decision: refuse
+      message: skip
+  - name: commit with -n bundled with other short options
+    input:
+      command: git commit -an
+    expected:
+      decision: refuse
+      message: skip
+  - name: commit with -n after a change of folder and other options
+    input:
+      command: cd worktree && git commit -q -n -m wip
+    expected:
+      decision: refuse
+      message: skip
+  - name: pointing the hooks folder at nothing for one command
+    input:
+      command: git -c core.hooksPath=/dev/null commit -m x
+    expected:
+      decision: refuse
+      message: skip
+  - name: pointing the hooks folder at nothing for good
+    input:
+      command: git config core.hooksPath /dev/null
+    expected:
+      decision: refuse
+      message: skip
+  - name: unsetting the hooks folder
+    input:
+      command: git config --unset core.hooksPath
+    expected:
+      decision: refuse
+      message: skip
+  - name: changing the hooks folder through an environment variable
+    input:
+      command: export GIT_CONFIG_KEY_0='core.hookspath'
+    expected:
+      decision: refuse
+      message: skip
+  - name: a skip inside a bash -c script
+    input:
+      command: bash -c "git push --no-verify"
+    expected:
+      decision: refuse
+      message: skip
+
+  # Allowed
+  - name: an ordinary push
+    input:
+      command: git push -u origin my-branch
+    expected:
+      decision: allow
+  - name: a commit message that mentions -n
+    input:
+      command: git commit -m 'use -n for a dry run'
+    expected:
+      decision: allow
+  - name: a commit message in a heredoc that mentions no verify
+    input:
+      command: "git commit -F - <<'MSG'\nNever use --no-verify\nMSG"
+    expected:
+      decision: allow
+  - name: reading the hooks folder setting
+    input:
+      command: git config core.hooksPath
+    expected:
+      decision: allow
+  - name: setting the hooks folder to the repo's own folder
+    input:
+      command: git config core.hooksPath .githooks
+    expected:
+      decision: allow
+  - name: -n in another git command
+    input:
+      command: git log -n 3
+    expected:
+      decision: allow
+  - name: searching for the flag with git grep
+    input:
+      command: git grep -n -- --no-verify
+    expected:
+      decision: allow
+  - name: an option that starts like no verify
+    input:
+      command: git push --no-verbose
+    expected:
+      decision: allow
+  - name: a commit option bundle without n
+    input:
+      command: git commit -uno -m wip
+    expected:
+      decision: allow
+  - name: the flag outside git
+    input:
+      command: echo --no-verify
+    expected:
+      decision: allow
+  - name: running the tests
+    input:
+      command: bin/rails test
+    expected:
+      decision: allow

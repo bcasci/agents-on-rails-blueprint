@@ -86,7 +86,7 @@ chapters:
     status: written
   - id: agent-hooks
     path: docs/05-agent-hooks.md
-    status: planned
+    status: written
   - id: git-hooks
     path: docs/06-git-hooks.md
     status: planned
