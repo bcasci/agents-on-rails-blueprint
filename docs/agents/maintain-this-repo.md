@@ -49,12 +49,22 @@ CI runs all three on every pull request, in `.github/workflows/check.yml`. When 
 
 - Keep each pull request to one subject, and say in its description what you checked and how.
 - A pull request merges only when CI passes. The repo owner decides who merges.
+- Add an entry under `## [Unreleased]` in [CHANGELOG.md](../../CHANGELOG.md) when a reader would notice the change.
 - Rebase on `main` right before merging. Several pull requests often change the README's reading list at the same time, and they conflict on those lines.
 - If you rename an ID, rename it everywhere in the same pull request: grid.yml, the diagram, every chapter and every example folder.
 
-## Versions
+## Releasing a version
 
-Each version is a git tag, such as `v0.1.0`, with a GitHub release and an entry in [CHANGELOG.md](../../CHANGELOG.md). Tag this repo and [agents-on-rails-example](https://github.com/bcasci/agents-on-rails-example) together, with the same version name. The example's README states which version of the blueprint it matches. When a change to the blueprint changes what the example would contain, update the example before both repos get the next tag.
+The file `VERSION` holds the current version, such as `0.1.0`. When a change to `VERSION` reaches `main`, the workflow `.github/workflows/release.yml` creates the git tag (`v0.1.0`) and the GitHub release. Never create a tag or a release by hand.
+
+This repo and [agents-on-rails-example](https://github.com/bcasci/agents-on-rails-example) always release the same version number, and the example goes first. Open the release pull requests when every issue in the milestone named after the version, such as `v0.2.0`, is closed.
+
+1. Pick the number. While the version starts with 0, raise the middle number when a reader gets something new or must change something (`0.1.0` to `0.2.0`), and the last number when the release only has fixes (`0.1.0` to `0.1.1`).
+2. Release the example. Update it to match the blueprint, change the blueprint version its README names, and follow "Releases" in its `AGENTS.md`.
+3. Release this repo with a pull request that changes `VERSION` and, in [CHANGELOG.md](../../CHANGELOG.md), moves the entries under `## [Unreleased]` to a new heading such as `## [0.2.0] - 2027-01-15`. Those entries become the release notes, so use full web addresses for links there.
+4. After the merge, read the result of the `release` workflow and confirm that the release exists.
+
+The workflow does nothing when the tag already exists. It creates no tag, and fails with the reason, unless all of these are true: `CHANGELOG.md` has entries for the version, the version's milestone has no open issues (a version without a milestone is fine), the `check` workflow passed on that commit, and the example's latest CI run on `main` passed and its README names this version. If a run failed for a reason outside this repo, such as the example's CI, fix that and re-run the failed run. If the fix is a commit to this repo that does not change `VERSION`, a person starts the workflow from the Actions tab.
 
 ## What never to do
 
