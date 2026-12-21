@@ -10,7 +10,7 @@ This chapter has three concepts:
 - **New files come from generators**: before a file is written, a hook refuses a hand-written new file of chosen kinds and names the generator to run.
 - **The agent cannot stop until done**: when the agent tries to finish, a hook checks git, the acceptance checklist, the pull request and its statuses, and sends the agent back to work while anything is unfinished.
 
-Two other hooks sit in the same column but belong to other chapters. The hook at "session starts" points git at the repo's own git hooks; chapter 06 (git hooks) describes it. The hook that refuses file edits until the acceptance checklist has a line acts before a tool runs; [chapter 04](04-the-agents-work.md#acceptance-checklist-before-any-edit) describes it.
+Two other hooks sit in the same column but belong to other chapters. The hook at "session starts" points git at the repo's own git hooks; [chapter 06](06-git-hooks.md#checks-at-commit-and-push) describes it. The hook that refuses file edits until the acceptance checklist has a line acts before a tool runs; [chapter 04](04-the-agents-work.md#acceptance-checklist-before-any-edit) describes it.
 
 ## How an agent hook works
 
@@ -216,4 +216,4 @@ Notice the split: the hook only decides whether to stop, and a separate script, 
 
 ## What follows
 
-The next chapter, git hooks, covers the checks that run when the agent commits and pushes, which the first hook in this chapter keeps the agent from skipping.
+The next chapter, [06 · Git hooks](06-git-hooks.md), covers the checks that run when the agent commits and pushes, which the first hook in this chapter keeps the agent from skipping.

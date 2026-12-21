@@ -78,19 +78,19 @@ Each box holds one or more concepts. A concept is one idea of the blueprint, wit
 
 | Concept | Box where it acts | Chapter |
 | --- | --- | --- |
-| Instructions the agent reads first | 1 · Session starts | 03 · Instructions |
-| Acceptance checklist before any edit | Before a file edit | 04 · The agent's work |
-| The agent tests its own work | 4 · Check | 04 · The agent's work |
-| Refusing unsafe commands | Before a tool runs | 05 · Agent hooks |
-| New files come from generators | Before a tool runs | 05 · Agent hooks |
-| The agent cannot stop until done | Tries to finish | 05 · Agent hooks |
-| Checks at commit and push | pre-commit, pre-push | 06 · Git hooks |
-| Numbers that only improve | pre-commit, On push: checks | 06 · Git hooks |
-| One command runs every check | On push: checks | 07 · CI and the pull request |
-| Review by a second agent | On push: review | 07 · CI and the pull request |
-| Merge rules | Results on the PR, 8 · Merge | 07 · CI and the pull request |
-| Weekly cleanup | Every week, separately | 08 · The weekly cleanup |
+| Instructions the agent reads first | 1 · Session starts | [03 · Instructions](03-instructions.md) |
+| Acceptance checklist before any edit | Before a file edit | [04 · The agent's work](04-the-agents-work.md) |
+| The agent tests its own work | 4 · Check | [04 · The agent's work](04-the-agents-work.md) |
+| Refusing unsafe commands | Before a tool runs | [05 · Agent hooks](05-agent-hooks.md) |
+| New files come from generators | Before a tool runs | [05 · Agent hooks](05-agent-hooks.md) |
+| The agent cannot stop until done | Tries to finish | [05 · Agent hooks](05-agent-hooks.md) |
+| Checks at commit and push | pre-commit, pre-push | [06 · Git hooks](06-git-hooks.md) |
+| Numbers that only improve | pre-commit, On push: checks | [06 · Git hooks](06-git-hooks.md) |
+| One command runs every check | On push: checks | [07 · CI and the pull request](07-ci-and-pull-request.md) |
+| Review by a second agent | On push: review | [07 · CI and the pull request](07-ci-and-pull-request.md) |
+| Merge rules | Results on the PR, 8 · Merge | [07 · CI and the pull request](07-ci-and-pull-request.md) |
+| Weekly cleanup | Every week, separately | [08 · The weekly cleanup](08-weekly.md) |
 
 ## What follows
 
-The chapters after this one follow the columns of the grid from left to right, starting with the instructions the agent reads when its session starts.
+The chapters after this one follow the columns of the grid from left to right, starting with [the instructions the agent reads when its session starts](03-instructions.md). Chapter [09](09-one-change.md) then follows one change through every column, and chapter [10](10-getting-started.md) says where to start in your own repo.

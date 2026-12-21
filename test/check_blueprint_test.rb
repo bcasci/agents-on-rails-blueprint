@@ -61,7 +61,7 @@ class CheckBlueprintTest < Minitest::Test
   end
 
   def test_a_written_chapter_that_is_missing_fails
-    edit("grid.yml") { _1.sub("path: docs/03-instructions.md\n    status: planned", "path: docs/03-instructions.md\n    status: written") }
+    File.delete(File.join(@dir, "docs/03-instructions.md"))
     assert_fails_with("docs/03-instructions.md: is missing")
   end
 
@@ -71,8 +71,6 @@ class CheckBlueprintTest < Minitest::Test
   end
 
   def test_a_concept_section_missing_a_heading_fails
-    edit("grid.yml") { _1.sub("path: docs/03-instructions.md\n    status: planned", "path: docs/03-instructions.md\n    status: written") }
-    edit("README.md") { _1.sub("3. Instructions the agent reads first (coming soon)", "3. [Instructions](docs/03-instructions.md)") }
     File.write(File.join(@dir, "docs/03-instructions.md"), <<~MARKDOWN)
       # 03 · Instructions
 

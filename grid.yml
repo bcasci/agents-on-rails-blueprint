@@ -80,7 +80,7 @@ chapters:
     status: written
   - id: instructions
     path: docs/03-instructions.md
-    status: planned
+    status: written
   - id: the-agents-work
     path: docs/04-the-agents-work.md
     status: written
@@ -98,10 +98,10 @@ chapters:
     status: written
   - id: one-change
     path: docs/09-one-change.md
-    status: planned
+    status: written
   - id: getting-started
     path: docs/10-getting-started.md
-    status: planned
+    status: written
 
 # The ideas of the blueprint. Each concept has one section in one chapter, with the
 # headings "Keep as is", "Set for your repo" and "Add your own".

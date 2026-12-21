@@ -15,7 +15,7 @@ The hook reads the state of the change, from git, from the state file the agent'
 | `checklist` | The acceptance checklist: how many lines are ticked with proof, and how many are not. | `{ticked: 1 or more, unticked: 0}` |
 | `pull_request` | `none`, `open`, `closed` or `merged`. | `open` |
 | `latest_commit_pushed` | The pull request's latest commit is the agent's latest commit. | `true` |
-| `statuses` | Each status on that commit: `success`, `pending`, `failure`, or `missing` when not posted yet. | all `success` |
+| `statuses` | Each required status on that commit, by name (`ci` and `review`, as in the starters of [chapter 07](../../../docs/07-ci-and-pull-request.md)): `success`, `pending`, `failure`, or `missing` when not posted yet. | all `success` |
 | `continuing_after_refusal` | The agent is trying to finish right after this hook refused it. Claude Code passes this as `stop_hook_active`. | `false` |
 | `previous_refusal` | The last refusal: its message, the commit it was given on, and how many times in a row it was given. | none |
 
