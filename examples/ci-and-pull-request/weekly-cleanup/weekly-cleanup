@@ -27,7 +27,7 @@ class WeeklyCleanup
   # A line of the verbose test run: "OrderTest#test_is_paid = 0.01 s = ."
   TEST_LINE = /^(\S+#.+) = (\d+\.\d+) s = \S+$/
 
-  def initialize(harness, today: Date.today)
+  def initialize(harness, today: Time.now.utc.to_date)
     @limits = harness["limits"] || {}
     @exceptions = harness["exceptions"] || []
     @today = today
@@ -128,7 +128,7 @@ class WeeklyIssue
 
       To keep a finding on purpose, propose an entry under `exceptions` in `config/harness.yml`, with a reason and an end date. The owner merges it.
       #{"\nKept on purpose for now:\n\n#{exceptions.map { |e| "- **#{e["check"]}** `#{e["subject"]}`, until #{e["until"]}: #{e["reason"]}" }.join("\n")}\n" if exceptions.any?}
-      Measured on #{ENV.fetch("GITHUB_SHA", "a local copy")[0, 12]}, #{Date.today}.
+      Measured on #{ENV.fetch("GITHUB_SHA", "a local copy")[0, 12]}, #{Time.now.utc.to_date}.
     MARKDOWN
   end
 

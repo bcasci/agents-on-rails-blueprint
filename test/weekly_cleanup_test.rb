@@ -50,7 +50,7 @@ class WeeklyCleanupTest < Minitest::Test
   end
 
   def test_an_exception_hides_its_finding_through_its_end_date
-    [Date.today, Date.today + 30].each do |date|
+    [Time.now.utc.to_date, Time.now.utc.to_date + 30].each do |date|
       harness "exceptions" => [exception(date)]
       run_script
 
@@ -59,16 +59,16 @@ class WeeklyCleanupTest < Minitest::Test
   end
 
   def test_an_exception_past_its_end_date_is_a_finding_and_hides_nothing
-    harness "exceptions" => [exception(Date.today - 1)]
+    harness "exceptions" => [exception(Time.now.utc.to_date - 1)]
     run_script
 
     assert_equal ["slow-test", "expired-exception"], findings.map { |finding| finding["check"] }
-    assert_includes findings.last["detail"], "ended on #{Date.today - 1}"
+    assert_includes findings.last["detail"], "ended on #{Time.now.utc.to_date - 1}"
   end
 
   def test_an_exception_for_another_test_or_check_hides_nothing
-    harness "exceptions" => [exception(Date.today + 1).merge("subject" => "OtherTest#test_x"),
-                             exception(Date.today + 1).merge("check" => "long-file")]
+    harness "exceptions" => [exception(Time.now.utc.to_date + 1).merge("subject" => "OtherTest#test_x"),
+                             exception(Time.now.utc.to_date + 1).merge("check" => "long-file")]
     run_script
 
     assert_equal [SLOW], findings.map { |finding| finding["subject"] }
@@ -145,10 +145,10 @@ class WeeklyCleanupTest < Minitest::Test
 
   def test_the_issue_lists_the_exceptions_that_still_hold
     tests({ SLOW => 2.5, "OrderTest#test_another" => 3.0 })
-    harness "exceptions" => [exception(Date.today + 9)]
+    harness "exceptions" => [exception(Time.now.utc.to_date + 9)]
     run_script("--issue")
 
-    assert_includes @github.writes.first.last, "`#{SLOW}`, until #{Date.today + 9}: It waits for a real clock."
+    assert_includes @github.writes.first.last, "`#{SLOW}`, until #{Time.now.utc.to_date + 9}: It waits for a real clock."
   end
 
   # --- The workflow ---
