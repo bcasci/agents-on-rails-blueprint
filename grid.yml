@@ -83,7 +83,7 @@ chapters:
     status: planned
   - id: the-agents-work
     path: docs/04-the-agents-work.md
-    status: planned
+    status: written
   - id: agent-hooks
     path: docs/05-agent-hooks.md
     status: planned

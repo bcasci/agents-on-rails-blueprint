@@ -1,0 +1,135 @@
+# 04 · The agent's work and the acceptance checklist
+
+This chapter covers the agent session column of the grid: the steps the agent takes from receiving a task to opening a pull request. It has two concepts. The first is the acceptance checklist, which the agent writes before it edits any code; a hook enforces it before a tool runs (Claude Code: PreToolUse). The second is the agent testing its own work at step 4, before it commits and pushes, so that the checks on the pull request rarely find anything new.
+
+Together they give the agent a clear target and a way to confirm it reached that target. The later columns check the same work again, but each finds less when these two steps are done well.
+
+## Acceptance checklist before any edit
+<!-- concept: acceptance-checklist-first -->
+
+**When it acts:** Before a tool runs · Claude Code: PreToolUse, limited to the tools that write files.
+
+Before the agent edits any code, it writes the acceptance checklist: the list of results the change must deliver, one per line, each as an unticked box. A hook (a script the coding tool runs automatically) refuses every file edit in the repo until the checklist has at least one line. As the agent delivers each result, it ticks the line and adds proof, such as the name of the test that shows it. The checklist then travels with the change: it goes into the pull request description at step 6, and later checks read it there.
+
+### The mistake it prevents
+
+Without a written target, the agent starts coding from its own reading of the task and stops when the code feels finished. Nothing records what "finished" meant, so nothing can confirm it. A requirement that the agent skipped looks the same as one it delivered. The reviewer, person or agent, has to rebuild the target from the issue before it can judge the change.
+
+Writing the checklist first also makes the agent read the requirements before it reads the code. Once it is deep in the code, it tends to treat what the code already does as the requirement.
+
+### Keep as is
+
+- The agent writes the acceptance checklist before editing code.
+- A hook refuses file edits until the checklist has at least one line. The refusal tells the agent to write the checklist first, and how.
+- Each line names one result, in words a person can check. It is ticked only when the result is delivered, with proof beside it.
+- The checklist goes into the pull request description, so the checks that run later read the same list. Work is not finished while any line is unticked (see [the grid](02-the-grid.md#the-loop-that-keeps-the-agent-working)).
+
+The exact rule the hook applies, with example inputs and the expected decision for each, is in [examples/agent-hooks/acceptance-checklist-first/](../examples/agent-hooks/acceptance-checklist-first/).
+
+### Set for your repo
+
+- **Where the checklist is stored.** It needs a home the hook can find while the agent works, and a place in the pull request. Boswell keeps a working copy in a folder per branch under `tmp/`, ignored by git, and copies it into the pull request description between two marker comments. A file in the repo, or the description of a draft pull request opened early, also works. Pick a place that belongs to one branch, so two changes never share a list.
+- **What counts as proof.** Decide what the agent must write beside a ticked line. Boswell asks for the test file and test name that show the result, or a command and its output, or the number of a case from manual testing. Name the kinds you accept in your instruction files, so the reviewing agent can hold the agent to them.
+
+### Add your own
+
+- **Extra required lines.** Some repos want the same line on every checklist, such as "summary of the result written for the issue" or "manual testing notes attached". Add them when the checklist is created, so the agent cannot leave them out.
+- **Where the lines come from.** Boswell fills the first lines from the numbered acceptance criteria of the issue or written requirement, and lets the agent add lines only when the task has none. If your issues have criteria in a fixed format, copy them the same way.
+
+### In Boswell
+
+```ruby
+# .claude/hooks/pre-edit-done-criteria.rb (excerpt)
+# Runs before Write, Edit, MultiEdit and NotebookEdit. While a job is open for this
+# branch and its done list has no task line, it refuses a write anywhere in the checkout.
+dir = input["cwd"] || Dir.pwd
+root, status = Open3.capture2("git", "rev-parse", "--show-toplevel", chdir: dir)
+exit 0 unless status.success?
+
+root = File.realpath(root.strip)
+path = DoneState.path(root, DoneState.branch(dir))
+exit 0 unless path && File.exist?(path)
+done = File.join(File.dirname(path), DoneState::FILES[:done])
+exit 0 if File.exist?(done) && File.read(done).match?(/^[ \t]*[-*] \[[ xX]\]/)
+
+tool = input["tool_input"] || {}
+target = File.expand_path(tool["file_path"] || tool["notebook_path"] || "", dir)
+exit 0 if target == path || !target.start_with?("#{root}/")
+
+puts JSON.generate({ hookSpecificOutput: {
+  hookEventName: "PreToolUse", permissionDecision: "deny",
+  permissionDecisionReason: "Write the done list first: the issue's criteria, plain text " \
+    "(`.claude/scripts/check-done criteria \"<one>\" \"<two>\" ...`)"
+} })
+```
+
+Notice that the hook allows every edit when no change is in progress, so it never gets in the way of other work. It looks only for a checkbox line, not for good lines; judging the lines is the reviewing agent's job. It sees only the tools that write files, so a shell command that writes a file passes. Boswell accepts that gap, because the checks at push and on the pull request still read the checklist.
+
+A ticked checklist in a Boswell pull request looks like this:
+
+```markdown
+## Done
+
+<!-- done:start -->
+- [x] AC1 The phone menu scrolls to the items below the screen — `test/system/navigation_sheet_test.rb` "scrolls the phone menu to the items below the screen"; QA case 2
+- [x] AC2 A press outside the phone menu closes it — `test/system/navigation_sheet_test.rb` "closes the phone menu on a press outside it"; QA case 3
+<!-- done:end -->
+```
+
+The folder [examples/agent-hooks/acceptance-checklist-first/](../examples/agent-hooks/acceptance-checklist-first/) also has a template for the checklist, the hook's registration in Claude Code, and the short script Boswell uses to count ticked and unticked lines.
+
+## The agent tests its own work
+<!-- concept: agent-tests-own-work -->
+
+**When it acts:** Step 4 · Check, before each commit and push · Claude Code: no event; the agent runs it as a step of its work, and a script can refuse the push until it has run.
+
+Before the agent commits, it runs the tests of what it changed. Before it pushes, it runs the same review the pull request will get, against REVIEW.md, the file that says what counts as a problem that blocks a merge. Any failure or blocking finding sends the agent back to building. The aim is that CI and the reviewing agent on the pull request confirm the work instead of finding its problems.
+
+### The mistake it prevents
+
+Each problem found only on the pull request costs a full round: a fix, a commit, a push, and several minutes of waiting for CI and the review. A change can need several rounds, and each one costs time and tokens.
+
+Two cases from Boswell show the kind of problem this step catches. First, a change edited the text on a screen, and its own tests passed, but an older test in another file still expected the old text. CI found it after the push. Boswell's instructions now tell the agent to search the tests for every string it changed, old and new, and run each file the search finds. Second, the agent ran the local review and the full test suite at the same time in one checkout. They shared the test databases, and the run reported hundreds of failures that did not exist when each ran alone. The instructions now say to run them one after the other.
+
+### Keep as is
+
+- The agent runs the tests of the files it changed after each change, and reads the exit code of the test command for pass or fail.
+- Before every push, the agent runs the review the pull request will get, with the same instructions (REVIEW.md) and on the latest commit. It fixes each blocking finding, or answers it with a reason when a fix would be wrong.
+- A failure sends the agent back to step 3. It does not push work it knows fails.
+- The checks on the pull request still run. Testing its own work makes them faster to pass; it does not replace them.
+
+### Set for your repo
+
+- **Which tests run.** Choose what the agent runs while it works and what it runs once at the end. Boswell runs only the test files of changed code during the work, plus every test file that mentions text the change touched. The full suite runs once, through the one command that runs every check, on the final commit. A small repo can run the full suite every time.
+- **Which reviews run.** Choose the reviews the agent runs before a push. Boswell runs the same script CI runs, given the pull request's draft description, so the local review judges the same acceptance checklist and the same REVIEW.md. If your CI has no review yet, start with a review against REVIEW.md alone. The folder [examples/agent-session/agent-tests-own-work/](../examples/agent-session/agent-tests-own-work/) has a REVIEW.md template.
+
+### Add your own
+
+- **A check for repeated database queries.** A tool such as Bullet or Prosopite reports a query that runs once per row of a list. Run it in the test suite so the agent sees the report before it pushes.
+- **Mutation testing.** A mutation testing tool changes the code one small step at a time and runs the tests after each change. A change the tests do not notice shows a missing test. It is slow, so Boswell runs it only on the lines the change touched, and reports the result in the pull request as advice that blocks nothing.
+- **An agent that tests screens.** A second agent opens each changed screen at desktop and phone sizes, in each state (loaded, empty, many items, an error), and records what it saw with screenshots. Its case numbers can serve as proof on the acceptance checklist, as in the example above.
+
+### In Boswell
+
+The push command refuses until the local review has run on the latest commit, and until the acceptance checklist has no unticked line:
+
+```bash
+# .claude/scripts/build-gh (excerpt)
+publishable() {
+  local count mark
+  if [ -n "${CLAUDE_CODE_SESSION_ID:-}" ] && ! context_only "$3"; then
+    mark="$(cat "$(git rev-parse --show-toplevel)/tmp/build/jobs/$4/reviewed" 2>/dev/null)"
+    [ "$mark" = "$4 $(git rev-parse HEAD)" ] || { clean_base_merge "$3" && [ "$mark" = "$4 $(git rev-parse HEAD^1)" ]; } ||
+      { echo "run the boswell-review skill first: it runs .claude/scripts/review-before-push on HEAD"; return 1; }
+  fi
+  render "$1" "$2" "$4" || { echo "could not render the PR body"; return 1; }
+  count="$("$ROOT/.claude/scripts/done-count" "$1")" ||
+    { echo "the done list is not done: $count; check each box, or record why with check-done blocker \"<why>\""; return 1; }
+}
+```
+
+Notice that the review leaves a mark naming the commit it reviewed. A new commit needs a new review, so the agent cannot review once and keep changing the code. The review itself writes the mark; the agent does not. More excerpts, including the test steps from Boswell's instructions and part of its REVIEW.md, are in [examples/agent-session/agent-tests-own-work/](../examples/agent-session/agent-tests-own-work/).
+
+## What follows
+
+The next chapter, on agent hooks, covers the checks the coding tool runs while the agent works: refusing unsafe commands, new files from generators, and the loop that keeps the agent working until the checks pass.
