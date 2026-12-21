@@ -39,6 +39,9 @@ jobs:
         with:
           bundler-cache: true
 
+      # [FILL: install the system packages the app needs, such as libvips. Copy them from the
+      # workflow Rails generated. This is machine setup, not a check, so it stays in this file.]
+
       # The same command the agent runs. No list of checks lives in this file.
       - name: Run bin/ci
         id: ci
@@ -56,3 +59,13 @@ jobs:
             *)         state=failure description="A check failed: see the run" ;;
           esac
           gh api --silent "$STATUS_PATH" -f state="$state" -f context=ci -f description="$description" -f target_url="$RUN_URL"
+
+      # Keep the reports in tmp/checks/, so an agent can download the findings of a failed run
+      # (gh run download <run id> -n checks).
+      - name: Keep the reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: checks
+          path: tmp/checks/
+          if-no-files-found: ignore
