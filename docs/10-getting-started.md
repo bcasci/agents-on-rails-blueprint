@@ -16,6 +16,7 @@ These parts take a day or two, and every later part depends on them.
 2. **One command that runs every check** ([07 · CI and the pull request](07-ci-and-pull-request.md#one-command-runs-every-check)). Make it the only list of checks, run it in CI on every push, and post one status. In a new app, run `bin/rails db:migrate` once and commit `db/schema.rb` first: without it, the tests hang with no message once they run in parallel.
 3. **Git hooks at commit and push** ([06 · Git hooks](06-git-hooks.md#checks-at-commit-and-push)), turned on by a setup script and by an agent hook when the session starts. Commit `config/harness.yml`, the file whose `checks` section is the list, and `bin/checks` before you turn the hooks on: the commit hook reads the list from the commit, and refuses every commit while the file is not in it.
 4. **The hook that refuses unsafe commands** ([05 · Agent hooks](05-agent-hooks.md#refusing-unsafe-commands)). Without it, the agent can skip the git hooks you just added. Build it in the same week.
+5. **Your first custom linter rule** ([06 · Git hooks](06-git-hooks.md#add-your-own)). Choose one mistake you do not want the agent to make, and write a rule that refuses it. The [example rules](../examples/git-hooks/checks-at-commit-and-push/custom-linter-rules/) are a starting point. One rule in place shows the whole path: the agent makes the mistake, the commit is refused, and the message says how to fix it.
 
 ### Next: the acceptance checklist, from the first edit to the merge
 

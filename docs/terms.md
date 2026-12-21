@@ -20,6 +20,8 @@ These are the words the blueprint uses, with the meaning it gives them. Every ch
 - **Refusal**: what a check does when it stops the agent. The refusal message says what is wrong and what to do instead.
 - **Linter**: a program that checks code for style and known patterns. RuboCop is the usual linter for Ruby.
 - **Custom linter rule**: a linter rule a team writes for its own conventions, such as "every controller action checks permissions".
+- **Cop**: RuboCop's word for one linter rule. StandardRB runs on RuboCop, so its rules are cops too.
+- **Herb**: a linter for ERB templates, the files that mix HTML and Ruby in a Rails app.
 - **Acceptance checklist**: the list of results a change must deliver, one per line. The agent writes it before editing any code. When a result is delivered, the agent ticks its line and adds proof, such as the name of the test that shows it. Checks confirm that every line is ticked with proof before the work can finish or merge.
 - **Proof**: the evidence beside a ticked line of the acceptance checklist, such as the name of a test or the output of a command.
 - **Pull request**: a request to merge one branch into another, usually main. On GitHub it is where checks post their results and where the review happens.
