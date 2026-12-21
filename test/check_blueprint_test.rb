@@ -1,0 +1,122 @@
+# frozen_string_literal: true
+
+# Tests for bin/check-blueprint. Each test copies the repo to a temporary folder, breaks one
+# rule, and confirms that the self-check fails with a message naming the problem.
+#
+# Usage: ruby test/check_blueprint_test.rb
+
+require "minitest/autorun"
+require "fileutils"
+require "open3"
+require "tmpdir"
+
+class CheckBlueprintTest < Minitest::Test
+  ROOT = File.expand_path("..", __dir__)
+
+  def setup
+    @dir = Dir.mktmpdir("blueprint")
+    %w[README.md AGENTS.md CONTRIBUTING.md LICENSE grid.yml bin docs examples].each do |entry|
+      FileUtils.cp_r(File.join(ROOT, entry), @dir)
+    end
+  end
+
+  def teardown
+    FileUtils.rm_rf(@dir)
+  end
+
+  def run_check
+    output, status = Open3.capture2e("ruby", File.join(@dir, "bin/check-blueprint"))
+    [output, status.success?]
+  end
+
+  def edit(relative)
+    file = File.join(@dir, relative)
+    File.write(file, yield(File.read(file, encoding: "UTF-8")))
+  end
+
+  def assert_fails_with(text)
+    output, success = run_check
+    refute success, "expected the check to fail, got:\n#{output}"
+    assert_includes output, text
+  end
+
+  def test_the_repo_as_it_is_passes
+    output, success = run_check
+    assert success, output
+  end
+
+  def test_a_box_missing_from_the_svg_fails
+    edit("docs/grid.svg") { _1.sub('id="box-merge"', 'id="box-merged"') }
+    assert_fails_with('has no group id="box-merge"')
+  end
+
+  def test_a_box_label_that_differs_from_the_svg_fails
+    edit("grid.yml") { _1.sub("label: 8 · Merge", "label: 8 · Merge it") }
+    assert_fails_with("box-merge shows")
+  end
+
+  def test_an_unknown_concept_in_a_box_fails
+    edit("grid.yml") { _1.sub("concepts: [merge-rules]", "concepts: [merge-rule]") }
+    assert_fails_with("names an unknown concept merge-rule")
+  end
+
+  def test_a_written_chapter_that_is_missing_fails
+    edit("grid.yml") { _1.sub("path: docs/03-instructions.md\n    status: planned", "path: docs/03-instructions.md\n    status: written") }
+    assert_fails_with("docs/03-instructions.md: is missing")
+  end
+
+  def test_a_chapter_file_not_in_the_grid_fails
+    File.write(File.join(@dir, "docs/11-extra.md"), "# 11 · Extra\n")
+    assert_fails_with("docs/11-extra.md: is a chapter file that grid.yml does not list")
+  end
+
+  def test_a_concept_section_missing_a_heading_fails
+    edit("grid.yml") { _1.sub("path: docs/03-instructions.md\n    status: planned", "path: docs/03-instructions.md\n    status: written") }
+    edit("README.md") { _1.sub("3. Instructions the agent reads first (coming soon)", "3. [Instructions](docs/03-instructions.md)") }
+    File.write(File.join(@dir, "docs/03-instructions.md"), <<~MARKDOWN)
+      # 03 · Instructions
+
+      ## Instructions the agent reads first
+      <!-- concept: instructions-first -->
+
+      ### The mistake it prevents
+      ### Keep as is
+      ### Add your own
+      ### In Boswell
+    MARKDOWN
+    assert_fails_with("the section for instructions-first needs the headings")
+  end
+
+  def test_a_term_without_a_definition_fails
+    edit("docs/terms.md") { _1.sub(/^- \*\*Proof\*\*:.*$/, "- **Proof**:") }
+    assert_fails_with('the term "Proof" has no definition')
+  end
+
+  def test_a_word_we_do_not_use_fails_in_prose
+    edit("docs/01-principles.md") { "#{_1}\nThe agent writes its done list first.\n" }
+    assert_fails_with('uses "done list"')
+  end
+
+  def test_a_word_we_do_not_use_passes_inside_code
+    edit("docs/01-principles.md") { "#{_1}\nBoswell's hook is `pre-edit-done-criteria.rb`, which reads the `done list`.\n" }
+    output, success = run_check
+    assert success, output
+  end
+
+  def test_a_broken_link_fails
+    edit("README.md") { "#{_1}\nSee [nothing](docs/nothing.md).\n" }
+    assert_fails_with("links to docs/nothing.md, which does not exist")
+  end
+
+  def test_a_case_without_an_expected_result_fails
+    folder = File.join(@dir, "examples/agent-hooks/refuse-unsafe-commands")
+    FileUtils.mkdir_p(folder)
+    File.write(File.join(folder, "cases.yml"), <<~YAML)
+      rule: Refuse a git command that skips the git hooks.
+      cases:
+        - name: commit with --no-verify
+          input: git commit --no-verify -m "wip"
+    YAML
+    assert_fails_with("commit with --no-verify needs expected")
+  end
+end

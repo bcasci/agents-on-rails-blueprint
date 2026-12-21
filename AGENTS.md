@@ -1,0 +1,38 @@
+# AGENTS.md: applying this blueprint to a Rails repo
+
+You are an AI agent, and a person has asked you to set up their Rails repo with this blueprint. This file tells you how. People start with [README.md](README.md) instead.
+
+The blueprint describes a design, not a package. You will build each part in the person's repo, in the language and with the tools that repo already uses. Boswell, the app the blueprint comes from, is an example only. Do not copy its file names or tools unless they fit.
+
+If you are instead editing this blueprint repo itself, read [docs/CONVENTIONS.md](docs/CONVENTIONS.md) and run `ruby bin/check-blueprint` before you push.
+
+## The steps
+
+1. **Read the grid.** Read [docs/02-the-grid.md](docs/02-the-grid.md) and [grid.yml](grid.yml). grid.yml lists every box of the diagram, the moment it acts at, and the concepts it holds. Each concept has three parts: what to keep as is, what to set for the repo, and where the repo can add its own checks.
+2. **Look at the target repo.** List its agent hooks, git hooks, CI workflows, linters and tests, and what each one checks. Read its instruction files (AGENTS.md, CLAUDE.md or similar) if it has any.
+3. **Compare, one concept at a time.** For each concept in grid.yml, note one of three answers: already present, missing, or present with a different tool. Name the file that shows it.
+4. **Propose a plan before changing anything.** Show the person the comparison and the order you suggest. Start with the concepts in the "First" stage of the getting-started chapter. Wait for the person's agreement.
+5. **Build each chosen part from its chapter.** Each concept has one section in one chapter, named in grid.yml under `chapter`. Four concepts are rules with exact behavior; their `rule_with_examples` folder holds a description and a list of example inputs with expected results. Build the rule in the repo's own language, and keep working until every example gives the expected result.
+6. **Fill in the templates** with the repo's own stack, commands and rules. A template marks each blank you must fill. Leave no blank unfilled.
+7. **Prove that each check acts.** For each check you add, make it fail once on purpose and show the person the refusal message. Then make it pass.
+
+## Rules for your work
+
+- Keep any tool the repo already uses for a concept. Add the new check beside it. Replace nothing without the person's agreement.
+- Every refusal message you write says what is wrong and what to do instead, in one or two sentences.
+- Use the repo's coding tool for agent hooks. grid.yml names the Claude Code event for each moment (`claude_code_event`). For another coding tool, find its matching event in that tool's own documentation. If it has none, run the same check in a git hook instead, and say so in your plan.
+- The rule files belong to the person who owns the repo: the instruction files, REVIEW.md, the limits, and the list of approved exceptions to linter rules. Propose changes to them; do not merge them yourself.
+- Do not add a check that can be skipped by the agent. A hook that refuses commands that skip git hooks is one of the first parts to build.
+
+## Where each part is
+
+| You need | Look in |
+| --- | --- |
+| The list of concepts, boxes and moments | [grid.yml](grid.yml) |
+| What each word means | [docs/terms.md](docs/terms.md) |
+| Why each part exists | [docs/01-principles.md](docs/01-principles.md) |
+| How to read the grid | [docs/02-the-grid.md](docs/02-the-grid.md) |
+| The chapter for a concept | the `chapter` of the concept in grid.yml, then the `path` of that chapter |
+| Rules with example inputs | the `rule_with_examples` folder of the concept in grid.yml |
+
+Chapters marked `status: planned` in grid.yml are not written yet. For those concepts, use the `keep_as_is`, `set_for_your_repo` and `add_your_own` lines in grid.yml, and tell the person that the chapter is still to come.
