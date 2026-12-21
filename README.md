@@ -67,6 +67,7 @@ If you are an AI agent, start with [AGENTS.md](AGENTS.md). It sends you to one o
 | [docs/](docs/) | The chapters, the terms list, the diagram and the two agent guides |
 | [examples/](examples/) | Excerpts, templates, configuration snippets, and rules with example inputs, grouped by column |
 | [CHANGELOG.md](CHANGELOG.md) | What each version holds |
+| [VERSION](VERSION) | The current version. When it changes on `main`, a workflow creates the tag and the release |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | How to help |
 | [bin/check-blueprint](bin/check-blueprint) | The repo's self-check, which keeps the documents consistent; CI runs it on every pull request |
 

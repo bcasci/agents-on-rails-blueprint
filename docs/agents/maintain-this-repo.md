@@ -55,7 +55,7 @@ CI runs all three on every pull request, in `.github/workflows/check.yml`. When 
 
 ## Releasing a version
 
-The file `VERSION` holds the current version, such as `0.1.0`. When a change to `VERSION` reaches `main`, the workflow `.github/workflows/release.yml` creates the git tag (`v0.1.0`) and the GitHub release. Never create a tag or a release by hand.
+The file [VERSION](../../VERSION) holds the current version, such as `0.1.0`. On every push to `main`, the workflow `.github/workflows/release.yml` reads it. If that version has no git tag yet, the workflow creates the tag (`v0.1.0`) and the GitHub release. Never create a tag or a release by hand.
 
 This repo and [agents-on-rails-example](https://github.com/bcasci/agents-on-rails-example) always release the same version number, and the example goes first. Open the release pull requests when every issue in the milestone named after the version, such as `v0.2.0`, is closed.
 
@@ -64,7 +64,7 @@ This repo and [agents-on-rails-example](https://github.com/bcasci/agents-on-rail
 3. Release this repo with a pull request that changes `VERSION` and, in [CHANGELOG.md](../../CHANGELOG.md), moves the entries under `## [Unreleased]` to a new heading such as `## [0.2.0] - 2027-01-15`. Those entries become the release notes, so use full web addresses for links there.
 4. After the merge, read the result of the `release` workflow and confirm that the release exists.
 
-The workflow does nothing when the tag already exists. It creates no tag, and fails with the reason, unless all of these are true: `CHANGELOG.md` has entries for the version, the version's milestone has no open issues (a version without a milestone is fine), the `check` workflow passed on that commit, and the example's latest CI run on `main` passed and its README names this version. If a run failed for a reason outside this repo, such as the example's CI, fix that and re-run the failed run. If the fix is a commit to this repo that does not change `VERSION`, a person starts the workflow from the Actions tab.
+The workflow does nothing when the tag already exists. It creates no tag, and fails with the reason, unless all of these are true: `CHANGELOG.md` has entries for the version, the version's milestone has no open issues (a version without a milestone is fine), the `check` workflow passed on that commit, and the example has the same version's tag, a README that names this version, and a latest CI run on `main` that passed. After a failed run, fix what it reports. The next push to `main` tries again, or you can re-run the failed run.
 
 ## What never to do
 
