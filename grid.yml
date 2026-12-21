@@ -127,6 +127,15 @@ concepts:
     boswell_example: [.claude/hooks/pre-edit-done-criteria.rb]
     rule_with_examples: examples/agent-hooks/acceptance-checklist-first/
 
+  - id: one-agent-per-task
+    name: One agent per task
+    column: agent-session
+    chapter: the-agents-work
+    keep_as_is: For a change with several tasks, the main agent starts a separate agent for each task. That agent gets the task and what it needs in its prompt, writes the code and tests for that task only, commits, and returns a short report. The main agent owns the checklist, the review, the push and the pull request.
+    set_for_your_repo: [when to split a change, whether tasks run one after another or side by side, which tools and model the agent has]
+    add_your_own: [agents for other kinds of task, a written plan that lists the tasks]
+    boswell_example: [.claude/agents/boswell-coder.md, .claude/skills/boswell-build/SKILL.md]
+
   - id: agent-tests-own-work
     name: The agent tests its own work
     column: agent-session
@@ -237,7 +246,7 @@ boxes:
     label: 3 · Build
     column: agent-session
     step: 3
-    concepts: [new-files-from-generators]
+    concepts: [one-agent-per-task, new-files-from-generators]
   - id: check
     label: 4 · Check
     column: agent-session
