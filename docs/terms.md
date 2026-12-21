@@ -24,7 +24,10 @@ These are the words the blueprint uses, with the meaning it gives them. Every ch
 - **REVIEW.md**: the file that tells the reviewing agent what counts as a problem that blocks a merge.
 - **Generator**: a command that creates a new file from a template, such as `bin/rails generate`.
 - **Standards document**: a short document about one topic, such as testing or naming, that says how the repo does it. AGENTS.md points to each one.
+- **Standards index**: one short list of the standards documents, with one line each saying when to read it. The root instruction file points to it.
+- **Root instruction file**: the instruction file at the top of the repo, such as AGENTS.md, that the agent reads when its session starts. Claude Code reads CLAUDE.md, which can be a link to AGENTS.md.
 - **Skill**: a saved set of instructions for a task the agent repeats, which the coding tool loads when the task comes up.
+- **Blocker**: a problem only a person can solve, which the agent records and reports. A recorded blocker lets the agent stop before the work is finished.
 - **Owner**: the person responsible for the repo. Some decisions belong only to the owner, including changes to the rule files.
 - **Rule files**: the files that set the rules for the agent: the instruction files (AGENTS.md and similar), REVIEW.md, the limits, and the list of approved exceptions to linter rules. Only the owner merges changes to them.
 - **Limit**: a number the checks enforce, such as lines of test per line of code. It can be lowered but never raised.

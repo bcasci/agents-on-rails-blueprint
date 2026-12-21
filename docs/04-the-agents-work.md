@@ -101,7 +101,7 @@ Two cases from Boswell show the kind of problem this step catches. First, a chan
 ### Set for your repo
 
 - **Which tests run.** Choose what the agent runs while it works and what it runs once at the end. Boswell runs only the test files of changed code during the work, plus every test file that mentions text the change touched. The full suite runs once, through the one command that runs every check, on the final commit. A small repo can run the full suite every time.
-- **Which reviews run.** Choose the reviews the agent runs before a push. Boswell runs the same script CI runs, given the pull request's draft description, so the local review judges the same acceptance checklist and the same REVIEW.md. If your CI has no review yet, start with a review against REVIEW.md alone. The folder [examples/agent-session/agent-tests-own-work/](../examples/agent-session/agent-tests-own-work/) has a REVIEW.md template.
+- **Which reviews run.** Choose the reviews the agent runs before a push. Boswell runs the same script CI runs, given the pull request's draft description, so the local review judges the same acceptance checklist and the same REVIEW.md. If your CI has no review yet, start with a review against REVIEW.md alone. The REVIEW.md template is with the review in CI, in [examples/ci-and-pull-request/review-by-second-agent/](../examples/ci-and-pull-request/review-by-second-agent/REVIEW.template.md); chapter [07](07-ci-and-pull-request.md#review-by-a-second-agent) explains it.
 
 ### Add your own
 
@@ -132,4 +132,4 @@ Notice that the review leaves a mark naming the commit it reviewed. A new commit
 
 ## What follows
 
-The next chapter, on agent hooks, covers the checks the coding tool runs while the agent works: refusing unsafe commands, new files from generators, and the loop that keeps the agent working until the checks pass.
+The next chapter, [05 · Agent hooks](05-agent-hooks.md), covers the checks the coding tool runs while the agent works: refusing unsafe commands, new files from generators, and the loop that keeps the agent working until the checks pass.

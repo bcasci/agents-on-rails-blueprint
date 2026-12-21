@@ -71,14 +71,14 @@ cases:
   - name: a failed status
     input:
       working_on_a_change: true
-      statuses: {checks: failure, review: success}
+      statuses: {ci: failure, review: success}
     expected:
       decision: refuse
-      message: "checks failed: fix what it reports, commit, and push."
+      message: "ci failed: fix what it reports, commit, and push."
   - name: a failed review while the other checks still run
     input:
       working_on_a_change: true
-      statuses: {checks: pending, review: failure}
+      statuses: {ci: pending, review: failure}
     expected:
       decision: refuse
       message: "review failed: fix what it reports, commit, and push."
@@ -87,7 +87,7 @@ cases:
   - name: statuses still running
     input:
       working_on_a_change: true
-      statuses: {checks: pending, review: missing}
+      statuses: {ci: pending, review: missing}
     expected:
       decision: allow
   - name: everything finished
@@ -113,44 +113,44 @@ cases:
   - name: the same refusal a second time on the same commit
     input:
       working_on_a_change: true
-      statuses: {checks: failure, review: success}
+      statuses: {ci: failure, review: success}
       continuing_after_refusal: true
-      previous_refusal: {message: "checks failed: fix what it reports, commit, and push.", same_commit: true, times: 1}
+      previous_refusal: {message: "ci failed: fix what it reports, commit, and push.", same_commit: true, times: 1}
     expected:
       decision: refuse
-      message: "checks failed: fix what it reports, commit, and push."
+      message: "ci failed: fix what it reports, commit, and push."
   - name: the same refusal a third time on the same commit
     input:
       working_on_a_change: true
-      statuses: {checks: failure, review: success}
+      statuses: {ci: failure, review: success}
       continuing_after_refusal: true
-      previous_refusal: {message: "checks failed: fix what it reports, commit, and push.", same_commit: true, times: 2}
+      previous_refusal: {message: "ci failed: fix what it reports, commit, and push.", same_commit: true, times: 2}
     expected:
       decision: refuse
-      message: "Stuck: this step was refused three times with no new commit: checks failed: fix what it reports, commit, and push. Report what you tried and what stops you, record it as a blocker, then stop."
+      message: "Stuck: this step was refused three times with no new commit: ci failed: fix what it reports, commit, and push. Report what you tried and what stops you, record it as a blocker, then stop."
   - name: the same refusal a fourth time on the same commit
     input:
       working_on_a_change: true
-      statuses: {checks: failure, review: success}
+      statuses: {ci: failure, review: success}
       continuing_after_refusal: true
-      previous_refusal: {message: "checks failed: fix what it reports, commit, and push.", same_commit: true, times: 3}
+      previous_refusal: {message: "ci failed: fix what it reports, commit, and push.", same_commit: true, times: 3}
     expected:
       decision: allow
   - name: a new commit starts the count again
     input:
       working_on_a_change: true
-      statuses: {checks: failure, review: success}
+      statuses: {ci: failure, review: success}
       continuing_after_refusal: true
-      previous_refusal: {message: "checks failed: fix what it reports, commit, and push.", same_commit: false, times: 3}
+      previous_refusal: {message: "ci failed: fix what it reports, commit, and push.", same_commit: false, times: 3}
     expected:
       decision: refuse
-      message: "checks failed: fix what it reports, commit, and push."
+      message: "ci failed: fix what it reports, commit, and push."
   - name: a fresh attempt to finish starts the count again
     input:
       working_on_a_change: true
-      statuses: {checks: failure, review: success}
+      statuses: {ci: failure, review: success}
       continuing_after_refusal: false
-      previous_refusal: {message: "checks failed: fix what it reports, commit, and push.", same_commit: true, times: 3}
+      previous_refusal: {message: "ci failed: fix what it reports, commit, and push.", same_commit: true, times: 3}
     expected:
       decision: refuse
-      message: "checks failed: fix what it reports, commit, and push."
+      message: "ci failed: fix what it reports, commit, and push."

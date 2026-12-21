@@ -23,7 +23,7 @@ These parts of the idea are the same in every repo.
 
 - **Code measures; the agent judges.** Plain code, with no AI model, decides whether a number crossed its limit. The agent only decides what to do about a finding, after reading the code and the tests. This is principle 4 in [Principles](01-principles.md).
 - **One issue, not many.** All findings of the week go into one open issue. The next week updates the same issue, and a clean week closes it. People do not have to sort through a pile of automatic issues.
-- **A few small pull requests.** The agent opens only a handful of pull requests a week, each small enough for a person to review in a few minutes. Each pull request goes through the same checks and review as any other change (chapter 07, CI and the pull request).
+- **A few small pull requests.** The agent opens only a handful of pull requests a week, each small enough for a person to review in a few minutes. Each pull request goes through the same checks and review as any other change (chapter [07 · CI and the pull request](07-ci-and-pull-request.md)).
 - **A person merges.** The cleanup pull requests wait for a person. Cleanup is easy to get subtly wrong, such as removing a test that looked like a repeat but was not.
 - **Keeping a finding on purpose needs a reason and an end date.** Sometimes a finding is right but the code should stay as it is. The agent or a person records it as an exception, with a one-line reason and the date it ends. When the date passes, the finding counts again, so a decision to leave something alone is looked at again later instead of being forgotten.
 - **The cleanup cannot change the rules.** Plain code checks each cleanup change before it is pushed, and refuses one that touches CI, the agent's own settings, or the rule files. A cleanup can make the code meet the rules; it cannot loosen them.
@@ -86,7 +86,7 @@ Notice that the agent never decides whether a number is too high, and never deci
 The rules the agent follows are files in the repo: the instruction files, the standards documents, REVIEW.md, the linter settings and the limits. Like the code, they drift. A rule can be ignored by new code, outgrown by the repo, or replaced while its old wording lingers in a file the agent still reads. Boswell keeps them current in four ways. The first three run in the weekly job.
 
 1. **New code is read against the standards every week.** The weekly job hands the agent the list of app files merged that week. The agent reads them against the standards documents that govern them, and opens a cleanup pull request for a clear break of a written rule. A matter of taste is not a finding. This catches what each change's review missed, and it shows where a rule is unclear: if the agent keeps finding the same break, the rule probably needs rewriting.
-2. **Limits and recorded problems only shrink.** Each week the agent may clear the entries for one linter rule from the list of recorded existing problems, or lower a limit to where the code now is. It may never raise a limit. Chapter 06, Git hooks, describes these numbers that only improve.
+2. **Limits and recorded problems only shrink.** Each week the agent may clear the entries for one linter rule from the list of recorded existing problems, or lower a limit to where the code now is. It may never raise a limit. Chapter [06 · Git hooks](06-git-hooks.md#numbers-that-only-improve) describes these numbers that only improve.
 3. **Exceptions expire.** Every finding kept on purpose has an end date, and the weekly issue lists every exception with its date. When the date passes, the finding comes back and someone decides again.
 4. **Retired rules are checked for.** When a rule is retired or its wording changes, the old sentence goes on a list of retired claims. A check in CI fails when any of them appears in a file in the repo. Without it, an old instruction in a forgotten file can keep steering the agent long after the rule changed.
 
@@ -94,4 +94,4 @@ None of these change a rule on their own. The cleanup cannot touch the rule file
 
 ## What follows
 
-The next chapter, One change from start to merge, follows a single change across every column of the grid. It is listed in the reading order in the [README](../README.md).
+The next chapter, [09 · One change from start to merge](09-one-change.md), follows a single change across every column of the grid.

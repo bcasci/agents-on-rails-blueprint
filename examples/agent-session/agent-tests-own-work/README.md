@@ -4,6 +4,7 @@ Examples for the concept explained in [chapter 04](../../../docs/04-the-agents-w
 
 | File | What it is |
 | --- | --- |
-| [REVIEW.template.md](REVIEW.template.md) | A REVIEW.md with blanks to fill. The agent runs a review against it before each push, and CI runs the same review on the pull request. |
 | [boswell-REVIEW.md](boswell-REVIEW.md) | Part of Boswell's REVIEW.md: what blocks a merge, what does not, and the proof a finding needs. |
 | [boswell-code-writer-test-steps.md](boswell-code-writer-test-steps.md) | The test and review steps from the instructions Boswell's agent follows while it writes code. |
+
+The REVIEW.md template is in [examples/ci-and-pull-request/review-by-second-agent/](../../ci-and-pull-request/review-by-second-agent/REVIEW.template.md). The agent's own review before a push and the review in CI read the same file, so there is one template.

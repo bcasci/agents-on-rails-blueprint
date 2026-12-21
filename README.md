@@ -38,14 +38,14 @@ If you are a person, read the chapters in order. Each one is short.
 
 1. [Principles](docs/01-principles.md): the five ideas behind the design, and the mistakes that led to them.
 2. [The grid](docs/02-the-grid.md): how to read the diagram, the plain name of each moment, and the concepts placed on it.
-3. Instructions the agent reads first (coming soon)
+3. [Instructions the agent reads first](docs/03-instructions.md): the short instruction file every agent reads when its session starts, and the standards documents it points to.
 4. [The agent's work and the acceptance checklist](docs/04-the-agents-work.md): the acceptance checklist the agent writes before any edit, and how it tests its own work before pushing.
 5. [Agent hooks](docs/05-agent-hooks.md): the hooks that refuse unsafe commands, require generators for chosen new files, and keep the agent working until the pull request is finished.
 6. [Git hooks](docs/06-git-hooks.md): the checks that run when the agent commits and pushes, and numbers that only improve.
 7. [CI and the pull request](docs/07-ci-and-pull-request.md): one command for every check, the review by a second agent, and the rules for merging.
 8. [The weekly cleanup](docs/08-weekly.md): the scheduled job that finds slow decay across the repo, and how the rules stay current.
-9. One change from start to merge (coming soon)
-10. Getting started (coming soon)
+9. [One change from start to merge](docs/09-one-change.md): one change followed through every column, with each refusal the agent meets and what it does next.
+10. [Getting started](docs/10-getting-started.md): which parts to build first, what the owner does, and how to tell the design is working.
 
 Each concept chapter uses the same three headings, so you can see what to keep and what to change:
 

@@ -11,7 +11,7 @@ If you are instead editing this blueprint repo itself, read [docs/CONVENTIONS.md
 1. **Read the grid.** Read [docs/02-the-grid.md](docs/02-the-grid.md) and [grid.yml](grid.yml). grid.yml lists every box of the diagram, the moment it acts at, and the concepts it holds. Each concept has three parts: what to keep as is, what to set for the repo, and where the repo can add its own checks.
 2. **Look at the target repo.** List its agent hooks, git hooks, CI workflows, linters and tests, and what each one checks. Read its instruction files (AGENTS.md, CLAUDE.md or similar) if it has any.
 3. **Compare, one concept at a time.** For each concept in grid.yml, note one of three answers: already present, missing, or present with a different tool. Name the file that shows it.
-4. **Propose a plan before changing anything.** Show the person the comparison and the order you suggest. Start with the concepts in the "First" stage of the getting-started chapter. Wait for the person's agreement.
+4. **Propose a plan before changing anything.** Show the person the comparison and the order you suggest. Start with the concepts in the "First" stage of [the getting-started chapter](docs/10-getting-started.md#the-order-to-build-in). Wait for the person's agreement.
 5. **Build each chosen part from its chapter.** Each concept has one section in one chapter, named in grid.yml under `chapter`. Four concepts are rules with exact behavior; their `rule_with_examples` folder holds a description and a list of example inputs with expected results. Build the rule in the repo's own language, and keep working until every example gives the expected result.
 6. **Fill in the templates** with the repo's own stack, commands and rules. A template marks each blank you must fill. Leave no blank unfilled.
 7. **Prove that each check acts.** For each check you add, make it fail once on purpose and show the person the refusal message. Then make it pass.
@@ -32,7 +32,9 @@ If you are instead editing this blueprint repo itself, read [docs/CONVENTIONS.md
 | What each word means | [docs/terms.md](docs/terms.md) |
 | Why each part exists | [docs/01-principles.md](docs/01-principles.md) |
 | How to read the grid | [docs/02-the-grid.md](docs/02-the-grid.md) |
+| One change followed through every column | [docs/09-one-change.md](docs/09-one-change.md) |
+| The order to build in, and the owner's role | [docs/10-getting-started.md](docs/10-getting-started.md) |
 | The chapter for a concept | the `chapter` of the concept in grid.yml, then the `path` of that chapter |
 | Rules with example inputs | the `rule_with_examples` folder of the concept in grid.yml |
 
-Chapters marked `status: planned` in grid.yml are not written yet. For those concepts, use the `keep_as_is`, `set_for_your_repo` and `add_your_own` lines in grid.yml, and tell the person that the chapter is still to come.
+If grid.yml marks a chapter `status: planned`, it is not written yet. For its concepts, use the `keep_as_is`, `set_for_your_repo` and `add_your_own` lines in grid.yml, and tell the person that the chapter is still to come.
