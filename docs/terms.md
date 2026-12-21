@@ -26,6 +26,7 @@ These are the words the blueprint uses, with the meaning it gives them. Every ch
 - **CI (continuous integration)**: the service that runs the checks on every push to a pull request, for example GitHub Actions.
 - **Workflow**: a file in the repo that tells the CI service which jobs to run and when, such as a file under `.github/workflows/` for GitHub Actions.
 - **Base branch**: the branch a pull request will merge into, usually main. The review reads its rules from the base branch, so a pull request cannot change its own review.
+- **Pull request template**: a file whose text GitHub puts in the description of each new pull request. In this blueprint it holds the acceptance checklist.
 - **Status**: the pass or fail mark that CI posts on a pull request. The blueprint uses two, called "both statuses": one for the automated checks and one for the review by a second agent.
 - **Reviewing agent**: a second AI agent, started by CI, that judges the change against its requirements and against REVIEW.md. It does not write the change.
 - **REVIEW.md**: the file that tells the reviewing agent what counts as a problem that blocks a merge.
@@ -36,7 +37,7 @@ These are the words the blueprint uses, with the meaning it gives them. Every ch
 - **Skill**: a saved set of instructions for a task the agent repeats, which the coding tool loads when the task comes up.
 - **Blocker**: a problem only a person can solve, which the agent records and reports. A recorded blocker lets the agent stop before the work is finished.
 - **Owner**: the person responsible for the repo. Some decisions belong only to the owner, including changes to the rule files.
-- **Rule files**: the files an agent could change to loosen its own rules: the instruction files (AGENTS.md and similar), REVIEW.md, the harness file, the agent hooks with the coding tool's settings file, and the git hooks. Only the owner merges changes to them. Standards documents and linter settings go through the normal review.
+- **Rule files**: the files an agent could change to loosen its own rules: the instruction files (AGENTS.md and similar), REVIEW.md, the harness file, the two workflow files that post the statuses, the agent hooks with the coding tool's settings file, and the git hooks. Only the owner merges changes to them. Standards documents and linter settings go through the normal review.
 - **Harness file**: `config/harness.yml`, the one file of settings that the blueprint's own checks read. Its sections are the list of checks, the limits, the approved exceptions, the rule files, and the kinds of files that come from a generator. A tool that has its own settings file, such as RuboCop with `.rubocop.yml`, keeps it. The harness file is a rule file.
 - **Limit**: a number the checks enforce, such as lines of test per line of code. It may move only in the better direction: a maximum can be lowered but never raised, and a minimum, such as test coverage, can be raised but never lowered.
 - **Recorded existing problems**: a list of problems that were in the code before a check was added. The check ignores them, so only new problems fail.

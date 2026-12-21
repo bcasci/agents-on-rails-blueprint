@@ -85,6 +85,10 @@ After the push, a separate AI agent reviews the change. This reviewing agent did
 
 CI posts the result as the second status, and writes the findings in a comment on the pull request.
 
+You can start with step 1 alone. It needs no AI model and no credential, so the starter workflow ships with it running and with the reviewing agent commented out. Until you turn the agent on, the status says that only the checklist was counted and that no agent reviewed the code.
+
+The checklist gets into the description through a pull request template, a file whose text GitHub puts in each new pull request. A person who opens a pull request on GitHub's website gets it automatically. An agent that opens one with a command must copy it in, so the instruction file says so.
+
 ### The mistake it prevents
 
 An agent that reviews its own work tends to agree with itself. It remembers what it meant to write, not what it wrote. A second agent reads only the diff, the requirements and the rules, so it sees what is actually there.
@@ -99,12 +103,17 @@ Without the judgment in step 2, a ticked line is only the writing agent's claim.
 - The reviewing agent is a separate run, started by CI, with a fresh context. It never wrote the change.
 - It judges each line of the acceptance checklist against the requirements, then the code against REVIEW.md.
 - The review reads its rules (REVIEW.md, the review script and its prompt) from the base branch, the branch the pull request will merge into, not from the pull request itself. A pull request cannot weaken its own review. The reviewing agent also runs with the pull request's own agent settings, hooks and instruction files left out, because those are files the pull request wrote.
+- The status says what was checked. When only the checklist was counted, it says so, and never says that the code was reviewed.
+- Ticking a line runs the review again, so the status always matches the description as it is now.
 - The code decides the status. If the agent gives no clear verdict, runs out of time or errors, the status is a failure or an error, never a pass.
 - The status has a fixed name and goes on the latest commit of the pull request. Each new push gets a new review.
+- GitHub takes the workflow file itself from the pull request, not from the base branch. So the files `.github/workflows/review.yml` and `.github/workflows/ci.yml` are rule files, which only the owner merges ([merge rules](#merge-rules)).
 
 ### Set for your repo
 
 - **What REVIEW.md says blocks a merge.** Write down the few kinds of problem that must stop a merge in your repo: a bug the change introduces, a broken requirement, a missing permission check, a data leak, a behavior change with no test. Everything else is a suggestion that never blocks. A short, exact list gives steadier reviews than a long one. A template is in the examples folder.
+- **When the reviewing agent starts.** It needs a credential for your coding tool, stored as a secret of the repo. The starter workflow lists the steps.
+- **What happens to pull requests from Dependabot**, the GitHub service that opens pull requests to update gems and actions. It writes its own descriptions, so they never have a checklist. The starter lets them pass without one while every commit is Dependabot's own, because the `ci` status tests the update, and the status text says so. GitHub also gives those runs none of the repo's Actions secrets, so a reviewing agent could not run there.
 
 ### Add your own
 
@@ -125,7 +134,7 @@ checked=$(grep -cE '^[[:space:]]*- \[[xX]\]' <<<"$block")
 echo "done: $checked checked"
 ```
 
-Boswell's review workflow runs this count, then a criteria check (the reviewing agent judges each line), then the code review. It checks out the pull request into one folder and the base branch's rules into another, and the review reads its rules only from the second folder. The status is `boswell/review`. The excerpts, a REVIEW.md template and a starter workflow are in [examples/ci-and-pull-request/review-by-second-agent/](../examples/ci-and-pull-request/review-by-second-agent/).
+Boswell's review workflow runs this count, then a criteria check (the reviewing agent judges each line), then the code review. It checks out the pull request into one folder and the base branch's rules into another, and the review reads its rules only from the second folder. The status is `boswell/review`. The excerpts, a REVIEW.md template, a pull request template and a starter workflow are in [examples/ci-and-pull-request/review-by-second-agent/](../examples/ci-and-pull-request/review-by-second-agent/).
 
 ## Merge rules
 <!-- concept: merge-rules -->
@@ -147,7 +156,7 @@ Without the last rule, merging is also releasing. An agent that may merge would 
 - Merge only when every required status is a pass on the latest commit of the pull request. Pending, failed, error and missing all refuse.
 - Read the statuses at the moment of the merge, and merge that exact commit. If a new commit arrived in between, the merge is refused.
 - The pull request is up to date with its base branch, so the checks ran against the code it will merge into.
-- A pull request that changes a rule file is marked for the owner, and no script or agent merges it. The rule files are the instruction files, REVIEW.md, the harness file `config/harness.yml` (the checks, the limits and the approved exceptions to linter rules), and the checks that act on the agent's own machine: the agent hooks with the coding tool's settings file (`.claude/`), and the git hooks (`.githooks/`).
+- A pull request that changes a rule file is marked for the owner, and no script or agent merges it. The rule files are the instruction files, REVIEW.md, the harness file `config/harness.yml` (the checks, the limits and the approved exceptions to linter rules), the two workflow files that post the statuses, and the checks that act on the agent's own machine: the agent hooks with the coding tool's settings file (`.claude/`), and the git hooks (`.githooks/`).
 - The merge script enforces these rules for every caller, so no agent has to remember them.
 - Merging never deploys. Deploying is a separate command, run on the main branch, and only on a commit whose checks passed.
 

@@ -8,6 +8,9 @@ name, built from that version of the blueprint. A pull request adds its entry un
 
 - A starter check that fails a test when a page runs the same database query once per row of a list, in `examples/agent-session/agent-tests-own-work/`. Chapter 09 shows the failure an agent sees.
 - Two new templates in `examples/agent-session/instructions-first/`: an AGENTS.md for one folder, and a skill. Chapter 03 says where Claude Code looks for each, checked against its documentation.
+- The review starter works without a credential: `review.yml` counts the acceptance checklist and posts the `review` status, which says that no agent reviewed the code. The reviewing agent stays in the file, commented out, with the steps to turn it on. Editing the description runs the count again. Pull requests from Dependabot pass without a checklist.
+- A starter `pull_request_template.md` that holds the acceptance checklist.
+- The two workflow files that post the statuses are now rule files, listed under `owner_files`, because GitHub runs the pull request's own copy of them.
 
 ## [0.1.0] - 2026-12-21
 
