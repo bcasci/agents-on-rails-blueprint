@@ -15,7 +15,7 @@ class CheckBlueprintTest < Minitest::Test
 
   def setup
     @dir = Dir.mktmpdir("blueprint")
-    %w[README.md AGENTS.md CONTRIBUTING.md LICENSE grid.yml bin docs examples].each do |entry|
+    %w[README.md AGENTS.md CONTRIBUTING.md CHANGELOG.md LICENSE grid.yml bin docs examples].each do |entry|
       FileUtils.cp_r(File.join(ROOT, entry), @dir)
     end
   end

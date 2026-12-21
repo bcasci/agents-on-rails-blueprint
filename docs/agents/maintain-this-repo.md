@@ -52,6 +52,10 @@ CI runs all three on every pull request, in `.github/workflows/check.yml`. When 
 - Rebase on `main` right before merging. Several pull requests often change the README's reading list at the same time, and they conflict on those lines.
 - If you rename an ID, rename it everywhere in the same pull request: grid.yml, the diagram, every chapter and every example folder.
 
+## Versions
+
+Each version is a git tag, such as `v0.1.0`, with a GitHub release and an entry in [CHANGELOG.md](../../CHANGELOG.md). Tag this repo and [agents-on-rails-example](https://github.com/bcasci/agents-on-rails-example) together, with the same version name. The example's README states which version of the blueprint it matches. When a change to the blueprint changes what the example would contain, update the example before both repos get the next tag.
+
 ## What never to do
 
 - Never guess another coding tool's event names. For tools other than Claude Code, write "To be explored", and invite a contribution that cites that tool's documentation.
