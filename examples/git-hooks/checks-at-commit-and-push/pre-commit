@@ -1,28 +1,59 @@
 #!/usr/bin/env bash
 # A starter pre-commit hook. Save it as .githooks/pre-commit, make it executable, and point git at the
-# folder (see setup.sh). It runs each linter on the staged files only, so a commit takes seconds.
+# folder (see setup.sh). git runs it before every commit; a non-zero exit refuses the commit.
 #
-# The linters read a copy of what is staged, not the files on disk. An edit that is not staged must not
-# make the commit pass or fail. pre-push sets LINT_BASE to judge everything a push sends instead.
-set -e
-cd "$(git rev-parse --show-toplevel)"
-STAGED=(git diff --cached --name-only -z --diff-filter=ACMR ${LINT_BASE:+"$LINT_BASE"})
+# The hook is a list of blocks, one per linter. Each block asks "is any file of my kind staged?" and
+# skips only itself when none is. A failing block records the failure and the next block still runs,
+# so one run reports every problem. The hook exits once, at the end.
+#
+# The linters read a copy of what is staged, not the files on disk, so an edit that is not staged
+# cannot make the commit pass or fail. pre-push sets LINT_BASE to judge everything a push sends.
+cd "$(git rev-parse --show-toplevel)" || exit 1
+
 FIX="stage the fixes"
 [ -n "${LINT_BASE:-}" ] && FIX="commit the fixes, then push again"
 
-RUBY=()
-while IFS= read -r -d '' f; do RUBY+=("$f"); done < <("${STAGED[@]}" -- '*.rb' '*.rake')
-[ ${#RUBY[@]} -eq 0 ] && exit 0
+# staged PATTERN...: the staged files (added, copied, modified or renamed) that match a pattern,
+# one per line in FILES. With LINT_BASE set, the files changed since that commit instead.
+staged() {
+  FILES=()
+  while IFS= read -r -d '' f; do FILES+=("$f"); done < <(
+    git diff --cached --name-only -z --diff-filter=ACMR ${LINT_BASE:+"$LINT_BASE"} -- "$@"
+  )
+}
 
 # A copy of the staged files, in a temporary folder that is removed when the hook ends.
-COPY="$(mktemp -d)"; trap 'rm -rf "$COPY"' EXIT
+COPY="$(mktemp -d)"
+trap 'rm -rf "$COPY"' EXIT
 git checkout-index -a --prefix="$COPY/"
-export BUNDLE_GEMFILE="$PWD/Gemfile"
 
-if ! (cd "$COPY" && bundle exec rubocop --force-exclusion -- "${RUBY[@]}"); then
-  echo "[pre-commit] RuboCop found problems in the staged files. Run bundle exec rubocop -A, then $FIX."
-  exit 1
+FAILED=0
+
+# --- Ruby: RuboCop ------------------------------------------------------------------------------
+staged '*.rb' '*.rake'
+if [ ${#FILES[@]} -gt 0 ]; then
+  echo "[pre-commit] RuboCop: ${#FILES[@]} file(s)"
+  if ! (cd "$COPY" && BUNDLE_GEMFILE="$OLDPWD/Gemfile" bundle exec rubocop --force-exclusion -- "${FILES[@]}"); then
+    echo "[pre-commit] RuboCop found problems in the staged files. Run bundle exec rubocop -A, then $FIX."
+    FAILED=1
+  fi
 fi
 
-# [FILL: one block like the one above for each other linter, such as Herb for ERB files or
-# i18n-tasks when a locale file is staged. Each block ends with a message that names the fix.]
+# --- ERB: your template linter ------------------------------------------------------------------
+staged '*.erb'
+if [ ${#FILES[@]} -gt 0 ]; then
+  echo "[pre-commit] ERB: ${#FILES[@]} file(s)"
+  # [FILL: run your ERB linter on "${FILES[@]}" inside "$COPY", such as
+  #   if ! (cd "$COPY" && npx --yes @herb-tools/linter "${FILES[@]}"); then
+  #     echo "[pre-commit] Herb found problems in the staged ERB. Fix them, then $FIX."
+  #     FAILED=1
+  #   fi
+  # ]
+  :
+fi
+
+# [FILL: one more block like the two above for each other linter, such as i18n-tasks when a locale
+# file is staged, or Prettier for Markdown, JavaScript and CSS. Each block tests for its own files,
+# records a failure in FAILED, and prints a message that names the fix.]
+
+exit "$FAILED"
