@@ -9,13 +9,13 @@ Nothing in this column depends on the coding tool. It works the same whichever a
 ## One command runs every check
 <!-- concept: one-command-runs-every-check -->
 
-**When it acts:** On every push to a pull request · a CI workflow on `pull_request`. The agent also runs the same command on its own machine before it pushes.
+**When it acts:** On every push to a pull request · a CI workflow on `pull_request`. The agent can run the same command on its own machine, for example to repeat a failure CI reported.
 
-The repo has one list of every automated check, and one command that runs it: the linters, the security scans, the custom checks and the tests. The git hooks run the same list at commit and push (chapter [06](06-git-hooks.md#checks-at-commit-and-push)), each step that applies there. The agent runs the whole list on its own machine before it pushes. CI runs the very same command on every push and posts the result on the pull request as a status, a pass or fail mark tied to one commit.
+The repo has one list of every automated check, and one command that runs it: the linters, the security scans, the custom checks and the tests. In this blueprint that command is Rails' `bin/ci`, and the blueprint calls it the CI run. CI runs it on every push and posts the result on the pull request as a status, a pass or fail mark tied to one commit. The git hooks read the same list, but run only the fast steps marked for commit and push (chapter [06](06-git-hooks.md#checks-at-commit-and-push)). While it works, the agent runs those hooks, the tests of what it changed and the review (chapter [04](04-the-agents-work.md#the-agent-tests-its-own-work)); the full CI run is left to CI.
 
 ### The mistake it prevents
 
-When the agent's checks and CI's checks are different lists, they drift apart. The agent runs what it knows about, sees green, and pushes. Then CI fails on a step the agent never ran. The agent has to read a CI log, guess which local command matches, fix the problem and push again. With one command, a pass on the agent's machine predicts a pass in CI, and a failure in CI can be reproduced with the same command.
+When the git hooks and CI keep different lists of checks, they drift apart. A linter passes in the commit hook with one setting and fails in CI with another, or CI runs a check that no local command matches. The agent has to read a CI log, guess which local command matches, fix the problem and push again. With one list, a step that passed in a hook gives the same result in CI, and a failure in CI can be repeated on the agent's machine with the same command, or with just the step that failed.
 
 A second mistake is a status that does not say what it covers. If each CI job posts its own result, a slow job can still be running while the others show green, and a person or a script reads "all green" too early. One status for all of the checks, posted only after the last job ends, removes that doubt.
 
@@ -26,12 +26,22 @@ A second mistake is a status that does not say what it covers. If each CI job po
 - Every step runs, even after one fails, so one run reports every problem, and the run fails at the end. A step that is slow or that later steps depend on can be marked to stop the run when it fails.
 - Each step's output goes to a file, one per step: the tool's own structured report in whatever format it supports (JSON, XML, SARIF and so on), or else everything it printed. The screen shows only pass or fail and the file's path, so the agent reads the exact findings without searching a long log.
 - `bin/ci` exits 0 when every step passed and 1 when any step failed. `bin/checks`, which the git hooks call, also exits 2 when it was called wrongly or the list cannot be read.
-- The agent runs this command before it pushes, and CI runs the same command after it pushes. Nobody keeps a second list of checks in the workflow file.
+- Each moment runs its own set of steps from the one list. A step's `when` key names the moments it runs at:
+
+  | Moment | Command | Steps it runs | Files it checks |
+  | --- | --- | --- | --- |
+  | Commit (git hook) | `bin/checks commit` | the steps marked `commit`: fast linters | the staged files |
+  | Push (git hook) | `bin/checks push` | the steps marked `push`: usually the same linters | the files changed since the branch left main |
+  | CI, the CI run | `bin/ci` | the steps marked `ci`: every check, the tests and scans included | the whole repo |
+
+  The agent's own checks while it works, the tests of what it changed and the review, are not steps in this list; chapter [04](04-the-agents-work.md#the-agent-tests-its-own-work) covers them.
+- For its checks, the CI workflow runs `bin/ci` and nothing else. Nobody keeps a second list of checks in the workflow file. To repeat a failure, the agent runs `bin/ci`, or `bin/checks ci NAME` for the one step that failed: it is the same command `bin/ci` gives each step.
 - CI posts one status for the whole command, with a fixed name, on the latest commit of the pull request. It posts "pending" when it starts and the final result when every part has ended.
 - A failure names the step that failed, so the agent knows what to fix without reading the whole log.
 
 ### Set for your repo
 
+- **Whether the agent runs the CI run before it pushes.** Boswell does not: the hooks, the tests of changed code and the review run while the agent works, and the full run is left to CI. A small repo whose full run takes a minute or two can have the agent run `bin/ci` before each push.
 - **Which checks it includes, and when each runs.** Start with what your repo already runs: the linter, the tests and a security scan. Add a step whenever you turn a repeated review comment into a check. Mark a step as advice only, with the tool's own option, when it should print findings without failing, and say so in a comment beside it.
 - **Which tools write a structured report.** For each tool, look up the option that writes its findings as data, and give it in the step's `output`.
 
