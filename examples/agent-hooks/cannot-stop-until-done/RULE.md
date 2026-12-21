@@ -27,7 +27,7 @@ The hook answers **allow** (the agent may stop) or **refuse** (the agent must co
 
 First, it allows without checking anything when:
 
-1. the agent is not working on a change (no state file), so a session that only answers a question is never held;
+1. the agent is not working on a change (no state file), so a session that only answers a question is never held; the same goes for an input the hook cannot read, because a refusal it cannot explain would hold the agent in a loop;
 2. other work the agent started is still running; its end wakes the agent, and the hook runs again then.
 
 Then it finds the first unfinished item, in this order, and refuses with that item's message:

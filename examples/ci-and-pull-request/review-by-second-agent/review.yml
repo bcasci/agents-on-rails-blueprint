@@ -79,9 +79,15 @@ jobs:
           cp "$RUNNER_TEMP/description.md" ../rules/REVIEW.md "$dir/"
           npm install -g --silent @anthropic-ai/claude-code
           # The agent may read files and nothing else. It writes its findings, then a last line
-          # "VERDICT: pass" or "VERDICT: fail".
-          prompt="The review files are in $dir."$'\n\n'"$(cat ../rules/.github/review/prompt.md)"
-          claude -p "$prompt" --allowedTools "Read,Grep,Glob" --add-dir "$dir" > "$RUNNER_TEMP/findings.md" || true
+          # "VERDICT: pass" or "VERDICT: fail". The pull request's checkout is data: its settings, hooks
+          # and MCP servers would run code the pull request wrote, so only the user's settings load, every
+          # hook is off, and the model gets no GitHub token (as Boswell's push-review runs it).
+          prompt="The review files are in $dir."$'\n'"The code of the change is in $GITHUB_WORKSPACE/head."$'\n\n'"$(cat ../rules/.github/review/prompt.md)"
+          # It starts in the review folder, so no instruction file of the pull request loads; it reads the
+          # code through --add-dir.
+          (cd "$dir" && env -u GH_TOKEN -u GITHUB_TOKEN claude -p "$prompt" --allowedTools "Read,Grep,Glob" \
+            --add-dir "$GITHUB_WORKSPACE/head" --setting-sources user --settings '{"disableAllHooks":true}' \
+            --strict-mcp-config) > "$RUNNER_TEMP/findings.md" || true
 
       # The code decides the status. No verdict line, or any other text, is an error, never a pass.
       - name: Post review result

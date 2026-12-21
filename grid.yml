@@ -131,7 +131,7 @@ concepts:
     name: The agent tests its own work
     column: agent-session
     chapter: the-agents-work
-    keep_as_is: Before committing, the agent runs the tests and a review against REVIEW.md. Any failure sends it back to building.
+    keep_as_is: While it works, the agent runs the tests of what it changed. Before each push, it runs the code review the pull request will get, against REVIEW.md. Any failure sends it back to building. The full CI run is left to CI.
     set_for_your_repo: [which tests run, which reviews run]
     add_your_own: [a check for repeated database queries, mutation testing, an agent that tests screens at desktop and phone sizes]
     boswell_example: [REVIEW.md]
@@ -188,7 +188,7 @@ concepts:
     name: One command runs every check
     column: ci-and-pull-request
     chapter: ci-and-pull-request
-    keep_as_is: One list of checks, run by one command on the agent's machine, in the git hooks and in CI. Every step runs and each writes its output to a file. CI posts the result as the first status.
+    keep_as_is: One list of checks. The git hooks run its commit and push steps; CI runs every step with one command, the CI run, which the agent can also run to repeat a failure. Every step runs and each writes its output to a file. CI posts the result as the first status.
     set_for_your_repo: [which checks it includes]
     add_your_own: [Brakeman, reek, any other tool]
     boswell_example: [bin/ci, config/ci.rb, .github/workflows/ci.yml]

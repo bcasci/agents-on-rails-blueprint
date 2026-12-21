@@ -18,7 +18,7 @@ This is not a complete solution, and it will not fit every repo as written. Each
 
 The diagram is a grid. Each column is a place where checks can run: the agent session (the agent's own work), agent hooks, git hooks, and CI and the pull request. Each row is a step in the life of one change: 1 session starts, 2 write the acceptance checklist, 3 build, 4 check, 5 commit, 6 push and open a pull request, 7 wait for the checks, and 8 merge. A weekly job sits at the bottom, outside any one change. Each box says what happens at that place and step, gives an example tool in grey, and has a dashed box where you can add your own check. [The grid chapter](docs/02-the-grid.md) explains each part.
 
-The "Tries to finish" box, in the agent hooks column at step 7, is the center of the design. Each time the agent tries to end its work, a hook checks for uncommitted work, an unticked line on the acceptance checklist, a missing or unpushed pull request, and a failed status. CI posts two statuses on the pull request: one for the automated checks and one for the review by a second agent. If anything is unfinished, the hook sends the agent back to work.
+The "Tries to finish" box, in the agent hooks column at step 7, is the center of the design. Each time the agent tries to end its work, at any step from 2 to 7, a hook checks for uncommitted work, an unticked line on the acceptance checklist, a missing or unpushed pull request, and a failed status. CI posts two statuses on the pull request: one for the automated checks and one for the review by a second agent. If anything is unfinished, the hook sends the agent back to work.
 
 [grid.yml](grid.yml) holds the same grid as data, so that an agent can read it.
 

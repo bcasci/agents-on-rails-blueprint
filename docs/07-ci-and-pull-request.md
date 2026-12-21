@@ -98,7 +98,7 @@ Without the judgment in step 2, a ticked line is only the writing agent's claim.
 - A script counts the checklist first. No ticked line, or any unticked line, fails the review before any model runs.
 - The reviewing agent is a separate run, started by CI, with a fresh context. It never wrote the change.
 - It judges each line of the acceptance checklist against the requirements, then the code against REVIEW.md.
-- The review reads its rules (REVIEW.md, the review script and its prompt) from the base branch, the branch the pull request will merge into, not from the pull request itself. A pull request cannot weaken its own review.
+- The review reads its rules (REVIEW.md, the review script and its prompt) from the base branch, the branch the pull request will merge into, not from the pull request itself. A pull request cannot weaken its own review. The reviewing agent also runs with the pull request's own agent settings, hooks and instruction files left out, because those are files the pull request wrote.
 - The code decides the status. If the agent gives no clear verdict, runs out of time or errors, the status is a failure or an error, never a pass.
 - The status has a fixed name and goes on the latest commit of the pull request. Each new push gets a new review.
 

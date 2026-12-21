@@ -94,9 +94,9 @@
   <g id="box-check" font-size="11.5" fill="#1f2328">
     <rect x="34" y="502" width="166" height="132" rx="8" fill="#ffffff" stroke="#24292f" stroke-width="1.5"/>
     <text x="46" y="524" font-size="13" font-weight="600">4 · Check</text>
-    <text x="46" y="542">tests, a repeated-</text>
-    <text x="46" y="558">query check, mutation</text>
-    <text x="46" y="574" fill="#57606a">tests (e.g. Prosopite)</text>
+    <text x="46" y="542">tests, a repeated-query</text>
+    <text x="46" y="558" fill="#57606a">check (e.g. Prosopite),</text>
+    <text x="46" y="574">mutation tests,</text>
     <text x="46" y="590">a QA agent, review</text>
     <text x="46" y="606">by REVIEW.md</text>
     <text x="46" y="622" font-weight="600">failure: back to 3</text>
@@ -160,7 +160,7 @@
   <g id="box-hook-tries-to-finish" font-size="11.5" fill="#1f2328">
     <rect x="214" y="846" width="166" height="208" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
     <text x="226" y="868" font-size="13" font-weight="600">Tries to finish</text>
-    <text x="226" y="886" fill="#57606a">refuses to finish if:</text>
+    <text x="226" y="886" fill="#57606a">each stop, steps 2-7:</text>
     <text x="226" y="902" fill="#c2185b">uncommitted work</text>
     <text x="226" y="918" fill="#c2185b">an unticked line</text>
     <text x="226" y="934" fill="#c2185b">no PR, or not pushed</text>
