@@ -6,6 +6,8 @@ name, built from that version of the blueprint. A pull request adds its entry un
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-21
+
 - Five working custom linter rules in [examples/git-hooks/checks-at-commit-and-push/custom-linter-rules/](https://github.com/bcasci/agents-on-rails-blueprint/tree/main/examples/git-hooks/checks-at-commit-and-push/custom-linter-rules), based on Boswell's. Version 0.1.0 described custom rules but had no working example. Three check Ruby, through RuboCop or StandardRB. Two check ERB templates, through Herb. Each has a test, a message that names the fix, and the document the message points to.
 - Chapter 06 links the examples. Chapter 10 and the guide for AI agents now include a first custom rule in the First stage, so an agent that applies the blueprint proposes one.
 - A working starter of the hook that refuses file edits until the acceptance checklist has a line, `pre-edit-acceptance-checklist.rb`, and a filled-in checklist that shows what a good one looks like.

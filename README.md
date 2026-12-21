@@ -75,7 +75,7 @@ If you are an AI agent, start with [AGENTS.md](AGENTS.md). It sends you to one o
 
 The blueprint is versioned with git tags. [CHANGELOG.md](CHANGELOG.md) lists what each version holds.
 
-[agents-on-rails-example](https://github.com/bcasci/agents-on-rails-example) is an example. It shows what a new Rails repo can look like once the First stage of this blueprint, v0.1.0, has been applied to it. Your own repo will look different, with the standards and tools you choose.
+[agents-on-rails-example](https://github.com/bcasci/agents-on-rails-example) is an example. It shows what a new Rails repo can look like once this blueprint has been applied to it. It is released after the blueprint, with the same version number. Your own repo will look different, with the standards and tools you choose.
 
 ## License
 
