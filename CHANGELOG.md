@@ -6,6 +6,8 @@ name, built from that version of the blueprint. A pull request adds its entry un
 
 ## [Unreleased]
 
+- The README says that Boswell, where the blueprint comes from, is a product run by one person with AI agents, and links to how the rest of it is run.
+
 ## [0.2.0] - 2026-12-21
 
 - Five working custom linter rules in [examples/git-hooks/checks-at-commit-and-push/custom-linter-rules/](https://github.com/bcasci/agents-on-rails-blueprint/tree/main/examples/git-hooks/checks-at-commit-and-push/custom-linter-rules), based on Boswell's. Version 0.1.0 described custom rules but had no working example. Three check Ruby, through RuboCop or StandardRB. Two check ERB templates, through Herb. Each has a test, a message that names the fix, and the document the message points to.

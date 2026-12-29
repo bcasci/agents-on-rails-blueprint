@@ -2,13 +2,15 @@
 
 This repo describes one way to set up a Rails application so that AI coding agents can do most of the development work safely. It describes the overall design. It is not a tool to install.
 
+It comes from Boswell, a product I run by myself, with AI agents. This repo covers the engineering. [How I run the rest](https://www.brandoncasci.com/about.html).
+
 The main idea is simple. At many moments during a change, automated checks run: when the agent's session starts, before it uses a tool such as a file edit, when it tries to finish, when it commits, when it pushes, on every push to a pull request, and once a week. These checks guide the agent, stop it when something is wrong, and decide when the work is finished. The agent does not decide on its own that it is done.
 
 I wrote about the background and the reasons in a blog post: [How I configure a Rails app to be managed by AI](https://www.brandoncasci.com/2026/12/16/how-i-configure-a-rails-app-to-be-managed-by-ai.html).
 
 ## Where this comes from
 
-The blueprint is extracted from my work on Boswell, a Rails app that AI agents build and maintain. Boswell is the example throughout. The tools it uses are examples, not requirements.
+The blueprint is extracted from my work on [Boswell](https://www.boswell.io), case management software for food pantries and shelters. AI agents build and maintain it. Boswell is the example throughout. The tools it uses are examples, not requirements.
 
 This is not a complete solution, and it will not fit every repo as written. Each team will need to do the last part of the work in its own repo. Contributions are welcome: event mappings for other coding tools, fixes, and examples from other repos. See [CONTRIBUTING.md](CONTRIBUTING.md). I am open to working with others to formalize it further.
 
